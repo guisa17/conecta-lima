@@ -6,7 +6,7 @@
 
 An open research project and journey planner for Lima’s public transport, starting with the Metropolitano.
 
-**Status — pilot research.** The [Metropolitano source audit](docs/metropolitano-audit.md) documents gaps in stop and schedule data. No live service or validated coverage yet.
+**Status — pilot research.** The [Metropolitano source audit](docs/metropolitano-audit.md) documents gaps in stop and schedule data. The [service pattern validator](docs/service-patterns.md) uses fictional data for offline checks. No live service or validated coverage yet.
 
 The first pilot will let riders choose two points, compare walking connections and Metropolitano services, and check direction, transfers and data freshness.
 
