@@ -1,6 +1,6 @@
 # Conecta Lima
 
-[![CI](https://github.com/guisa17/conecta-lima/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/guisa17/conecta-lima/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/guisa17/conecta-lima/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/guisa17/conecta-lima/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Español](README.es.md) · [Project context](docs/index.md) · [Contributing](CONTRIBUTING.md)
 
@@ -21,4 +21,8 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-Code is licensed under [Apache 2.0](LICENSE). Third-party data retains its own terms.
+Code is licensed under [MIT](LICENSE). Third-party data retains its own terms.
+
+## How to cite
+
+If you use Conecta Lima in research, please cite Guillermo Salcedo, _Conecta Lima_, and include the commit or release you used. Use [CITATION.cff](CITATION.cff) to export a citation. Conecta Lima is an independent project with no affiliation to ATU.
