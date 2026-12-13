@@ -6,7 +6,7 @@
 
 Proyecto de investigación abierta y planificador de viajes para el transporte público de Lima, empezando por el Metropolitano.
 
-**Estado — preparación de la base técnica.** Aún no hay un servicio publicado ni cobertura validada.
+**Estado — investigación para el piloto.** La [auditoría de fuentes del Metropolitano](docs/metropolitano-audit.md) detalla qué datos faltan sobre paradas y horarios. Aún no hay un servicio publicado ni cobertura validada.
 
 El primer piloto permitirá elegir dos puntos, comparar tramos a pie y servicios del Metropolitano, y consultar el sentido, los transbordos y la fecha de actualización de los datos.
 

@@ -1,8 +1,8 @@
 # Conecta Lima field guide
 
-**Current milestone — engineering foundation.** This repository contains tooling and project decisions. No live service, verified production dataset or route engine exists yet.
+**Current milestone — M1, mobile Metropolitano pilot.** The [source audit](metropolitano-audit.md) found corridor geometry and historical Expreso 1 notices. Current boarding points, calendar coverage and reuse rights remain unverified. No route engine or live service exists yet.
 
-**Next issue — audit Metropolitano data.** Start at the [ATU geovisor](https://geovisor.atumovilidad.pe/). Verify actual downloads, service direction, calendar and stop order against a second dated source. Record reuse terms before committing samples. A corridor line alone does not establish which buses stop where.
+**Next step — validate versioned service patterns.** Use synthetic fixtures to test stop order in each direction, a one-way stop and a calendar exception. Keep real samples out of Git until reuse terms are documented. Verify Matellini ↔ Balta in both directions before claiming coverage.
 
 ## Navigation
 
