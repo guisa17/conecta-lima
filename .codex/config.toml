@@ -1,0 +1,9 @@
+# Project defaults for trusted checkouts. Standalone chats can override them.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+
+[agents]
+default_subagent_model = "gpt-6.2-sol"
+default_subagent_reasoning_effort = "medium"
+max_depth = 1
+max_concurrent_threads_per_session = 2

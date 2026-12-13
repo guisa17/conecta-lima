@@ -10,6 +10,15 @@ Start with [project context](docs/index.md) and the relevant issue. Check the br
 - An authentication failure in a sandbox is inconclusive. On Windows, the credential store and network may be unavailable there. Retry the scoped read in an authorized environment and verify `gh api user --jq .login` and `gh repo view guisa17/conecta-lima --json viewerPermission`. Never print secrets, change credentials, start a login or change global Git settings as a workaround.
 - Keep a permanent review clone on main. Use its docs directory as the Obsidian vault. Do not register temporary worktrees. Refresh the review clone only when clean, on main and with a fast-forward from origin/main. Preserve uncommitted notes. An open PR is visible on its branch until merged.
 
+## Model budget
+
+Use Sol medium for coordination, implementation and review. Start one writer per issue. Select the model and effort explicitly when opening a separate chat. Project settings apply in trusted checkouts and do not change existing chats.
+
+- Prefer direct shell checks and focused diffs. Delegate only on request. Keep at most two independent implementation sessions and one level of delegation.
+- Use the read-only lookup profile (Luna high) for bounded inventories and architect (Sol high) for design trade-offs. Verify model availability before assigning work.
+- After two unsuccessful approaches, isolate a counterexample. Reserve escalation (Astra high) for one unresolved technical question with explicit maintainer approval. Return to Sol for implementation. Handle permissions and unavailable data operationally.
+- For the next five issues, summarize model, retries, CI and observed usage in the handoff. Mark missing measurements unknown. Avoid full logs and duplicate investigations.
+
 ## Issue lifecycle
 
 Use the [Conecta Lima board](https://github.com/users/guisa17/projects/3/views/2). Update the issue automatically as part of the task, without waiting for a reminder. Verify each change by reading the issue's project items.

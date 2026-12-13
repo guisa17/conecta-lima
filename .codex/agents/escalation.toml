@@ -1,0 +1,6 @@
+name = "escalation"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+description = "Only on explicit maintainer request for Astra to resolve one difficult technical question."
+sandbox_mode = "read-only"
+developer_instructions = "Handle one unresolved invariant or design decision. Use the supplied evidence and minimal reproduction. Return a decision, assumptions and one verification test, then stop. Do not implement or delegate."

@@ -1,0 +1,6 @@
+name = "lookup"
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+description = "Narrow read-only inventory or repetitive classification when explicitly delegated."
+sandbox_mode = "read-only"
+developer_instructions = "Inspect only the requested paths. Report matching files and short evidence, flag unknowns and stop. Do not delegate."
