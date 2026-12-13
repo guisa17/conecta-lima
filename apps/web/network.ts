@@ -1,0 +1,39 @@
+export type Station = { id: string; name: string; position: [number, number] };
+export type Route = {
+  id: string;
+  service: string;
+  name: string;
+  north: boolean;
+  stops: string[];
+  week: Partial<Record<string, { windows: { start: string; end: string }[] }>>;
+  link: string | null;
+  date: string;
+};
+export type Network = { pilot: boolean; stations: Station[]; routes: Route[] };
+export function direct(routes: Route[], a: string, b: string) {
+  return routes
+    .filter(
+      (r) => r.stops.includes(a) && r.stops.indexOf(b) > r.stops.indexOf(a),
+    )
+    .sort((p, q) => distance(p) - distance(q));
+  function distance(r: Route) {
+    return r.stops.indexOf(b) - r.stops.indexOf(a);
+  }
+}
+export function hours(r: Route) {
+  const days = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  const groups: { start: number; end: number; text: string }[] = [];
+  ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].forEach((k, i) => {
+    const text = (r.week[k]?.windows ?? [])
+      .map((w) => w.start + " – " + w.end)
+      .join(" / ");
+    if (!text) return;
+    const last = groups.at(-1);
+    if (last && last.end === i - 1 && last.text === text) last.end = i;
+    else groups.push({ start: i, end: i, text });
+  });
+  return groups.map((g) => ({
+    day: days[g.start] + (g.end === g.start ? "" : " a " + days[g.end]),
+    text: g.text,
+  }));
+}
