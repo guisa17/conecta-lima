@@ -1,0 +1,80 @@
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { validateDataset } from "../../scripts/service-patterns.mjs";
+const read = (p) => JSON.parse(readFileSync(p, "utf8"));
+const dir = "../../data/raw/mobile/";
+const pilot = process.argv.includes("--pilot");
+const data = read(
+  pilot
+    ? dir + "service-patterns.observed-draft.json"
+    : "../../data/fixtures/service-patterns.synthetic.json",
+);
+validateDataset(data);
+const coords = pilot
+  ? new Map(
+      read(dir + "stations.osm.geojson").features.map((f) => [
+        f.properties.stationId,
+        f.geometry.coordinates,
+      ]),
+    )
+  : new Map(
+      data.stations.map((s, i) => [
+        s.id,
+        [-77.03 + i * 0.002, -12.12 + i * 0.012],
+      ]),
+    );
+const index = (rows) => new Map(rows.map((x) => [x.id, x]));
+const platforms = index(data.platforms),
+  calendars = index(data.calendars),
+  sources = index(data.sources),
+  services = index(data.services);
+const stations = data.stations.map(({ id, name }) => {
+  const position = coords.get(id);
+  if (
+    !position ||
+    position.length !== 2 ||
+    !position.every(Number.isFinite) ||
+    Math.abs(position[0]) > 180 ||
+    Math.abs(position[1]) > 90
+  )
+    throw Error("Missing coordinates for " + id);
+  return { id, name, position };
+});
+const routes = data.patterns.map((p) => {
+  const source = sources.get(p.sourceIds[0]);
+  return {
+    id: p.id,
+    service: p.serviceId,
+    name: services.get(p.serviceId).name,
+    north: p.direction === "northbound",
+    stops: p.platformIds.map((id) => platforms.get(id).stationId),
+    week: calendars.get(p.calendarId).week,
+    link: pilot ? source.locator : null,
+    date: source.recordedOn,
+  };
+});
+mkdirSync("public", { recursive: true });
+writeFileSync(
+  "public/network.json",
+  JSON.stringify({ pilot, stations, routes }),
+);
+const streets =
+  pilot && existsSync(dir + "streets.json") ? read(dir + "streets.json") : [];
+writeFileSync(
+  "public/streets.json",
+  JSON.stringify({
+    type: "FeatureCollection",
+    features: streets.map(([level, , coordinates]) => ({
+      type: "Feature",
+      properties: { level },
+      geometry: { type: "LineString", coordinates },
+    })),
+  }),
+);
+console.log(
+  routes.length,
+  "patterns,",
+  stations.length,
+  "stations,",
+  streets.length,
+  "street segments",
+);

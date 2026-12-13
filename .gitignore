@@ -11,3 +11,5 @@ graphify-out/
 data/raw/
 docs/.trash/
 docs/private/
+apps/web/public/*.json
+apps/web/test-results/

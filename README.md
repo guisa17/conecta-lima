@@ -6,7 +6,12 @@
 
 An open research project and journey planner for Lima’s public transport, starting with the Metropolitano.
 
-**Status — pilot research.** The [Metropolitano source audit](docs/metropolitano-audit.md) documents gaps in stop and schedule data. The [service pattern validator](docs/service-patterns.md) uses fictional data for offline checks. No live service or validated coverage yet.
+**Mobile explorer · Alpha.** Pick a service, switch directions or compare direct trips between stations. The demo uses fictional data. Lines connect stops in order and only approximate the path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
+
+<p>
+  <img src="docs/explorer.png" width="265" alt="Demo map" />
+  <img src="docs/stops.png" width="265" alt="Stop list in dark mode" />
+</p>
 
 The first pilot will let riders choose two points, compare walking connections and Metropolitano services, and check direction, transfers and data freshness.
 
@@ -19,7 +24,10 @@ Node.js 24 + pnpm 11.1.3
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
+pnpm dev
 ```
+
+The default build uses the synthetic fixture even when local inputs exist. With Chrome installed, run `pnpm build` followed by `pnpm --filter @conecta/web test:ui`. The production build caches the interface and local data after the first load on HTTPS or localhost. Detailed basemap tiles require a connection.
 
 Code is licensed under [MIT](LICENSE). Third-party data retains its own terms.
 

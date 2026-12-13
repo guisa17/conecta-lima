@@ -1,0 +1,185 @@
+import { test, expect } from "@playwright/test";
+for (const width of [320, 390, 1366]) {
+  test("station explorer at " + width, async ({ browser }) => {
+    const page = await browser.newPage({
+      viewport: { width, height: width === 320 ? 640 : 844 },
+      hasTouch: width < 760,
+      reducedMotion: "reduce",
+      isMobile: width < 760,
+    });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.route("https://tiles.openfreemap.org/**", (route) =>
+      route.abort(),
+    );
+    await page.goto("http://localhost:4173");
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    await expect(page.locator(".picker")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    if (
+      await page
+        .locator(".picker")
+        .innerText()
+        .then((t) => t.includes("Datos ficticios"))
+    ) {
+      await page.locator(".picker").click();
+      await expect(page.locator("dialog .row")).toHaveCount(2);
+      await page.locator("dialog .row").first().click();
+      await expect(page.locator(".marker")).toHaveCount(3);
+      await button("Cambiar sentido").click();
+      await expect(page.locator(".marker")).toHaveCount(4);
+      await button("Horarios").click();
+      await expect(page.locator(".hours")).toBeVisible();
+      if (width < 760) await button("Volver al mapa").click();
+      await button("Planificar viaje").click();
+      await page.locator("select").first().selectOption("demo-south");
+      await page.locator("select").last().selectOption("demo-north");
+      await expect(page.locator("dialog .row")).toHaveCount(2);
+      await page.locator("dialog .row").first().click();
+      await expect(page.locator(".stop")).toHaveCount(3);
+      expect(errors).toEqual([]);
+      await page.close();
+      return;
+    }
+    await expect(page.locator(".marker")).toHaveCount(10);
+    await expect(page.locator(".destination strong")).toHaveText("Matellini");
+    await button("Cambiar sentido").click();
+    await expect(page.locator(".destination strong")).toHaveText("Central");
+    await expect(page.locator(".marker")).toHaveCount(9);
+    await page.locator(".picker").click();
+    await expect(page.locator("dialog .row")).toHaveCount(19);
+    for (const [service, first, second] of [
+      ["E8", "17:00 – 20:20", "17:00 – 21:00"],
+      ["Expreso 9", "05:30 – 09:00", "05:30 – 09:00"],
+    ]) {
+      await page.locator("dialog input").fill(service);
+      await page.locator("dialog .row").first().click();
+      await button("Horarios").click();
+      await expect(page.locator(".hours")).toContainText(first);
+      await button("Cambiar sentido").click();
+      await button("Horarios").click();
+      await expect(page.locator(".hours")).toContainText(second);
+      if (width < 760) await button("Volver al mapa").click();
+      await page.locator(".picker").click();
+    }
+    await page.locator("dialog input").fill("Superexpreso Norte");
+    await page.locator("dialog .row").first().click();
+    await button("Cambiar sentido").click();
+    await page
+      .locator("dialog .row")
+      .filter({ hasText: "22 de Agosto" })
+      .click();
+    await expect(page.locator(".origin")).toContainText("22 de Agosto");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    await button("Planificar viaje").click();
+    await page.locator("select").first().selectOption("matellini");
+    await page.locator("select").last().selectOption("balta");
+    await page.locator("dialog .row").filter({ hasText: "Expreso 1" }).click();
+    await expect(page.locator(".stop")).toHaveCount(4);
+    if (width < 760) await button("4 paradas").click();
+    await page.locator(".stop").first().click();
+    await expect(page.locator(".selection")).toContainText("Matellini");
+    await button("Ver todo").click();
+    await expect(page.locator(".stop")).toHaveCount(9);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+}
+
+test("sheet levels, theme and offline reload", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "no-preference",
+    colorScheme: "light",
+  });
+  await page.goto("http://localhost:4173/");
+  const handle = page.locator(".handle");
+  const main = page.locator("main");
+  await expect(handle).toBeVisible();
+  await page.locator(".theme").tap();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const drag = async (distance: number) => {
+    const box = (await handle.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(190, y);
+    await page.mouse.down();
+    await page.mouse.move(190, y + distance, { steps: 8 });
+    await page.mouse.up();
+  };
+  await drag(62);
+  await expect(main).toHaveAttribute("data-level", "0");
+  await handle.tap();
+  await expect(main).toHaveAttribute("data-level", "1");
+  await drag(-475);
+  await expect(main).toHaveAttribute("data-level", "2");
+  await expect(page.locator(".stop").first()).toBeInViewport();
+  await page.getByRole("button", { name: "Volver al mapa" }).tap();
+  await expect(main).toHaveAttribute("data-level", "1");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(page.locator(".plan")).toContainText("Sin conexión");
+  await expect(page.locator(".picker")).toBeVisible();
+  await expect(page.locator(".marker").first()).toBeAttached();
+  await page.getByRole("button", { name: "Horarios" }).tap();
+  await expect(page.locator(".hours")).toBeVisible();
+  await page.close();
+});
+test("the entire service header supports touch drag, swipe and tap", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  await page.goto("http://localhost:4173");
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (selector: string, dx: number, dy: number) => {
+    const target = page.locator(selector);
+    await expect(target).toBeInViewport();
+    const rect = (await target.boundingBox())!;
+    const x = rect.x + rect.width / 2,
+      y = rect.y + rect.height / 2;
+    for (let i = 0; i <= 10; i++) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: i ? "touchMove" : "touchStart",
+        touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }],
+      });
+    }
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  };
+  const main = page.locator("main");
+  await swipe(".destination strong", 0, -425);
+  await expect(main).toHaveAttribute("data-level", "2", { timeout: 2000 });
+  await expect(page.locator("dialog")).not.toBeVisible();
+  await swipe(".service", 0, 520);
+  await expect(main).not.toHaveAttribute("data-level", "2");
+  await expect(page.locator("dialog")).not.toBeVisible();
+  if (
+    (await page.locator(".ends button").count()) &&
+    (await page.locator(".destination strong").innerText()) === "Matellini"
+  ) {
+    await swipe(".ends button", -80, -430);
+    await expect(main).toHaveAttribute("data-level", "2");
+    await expect(page.locator(".destination strong")).toHaveText("Matellini");
+    await swipe(".origin", 135, 8);
+    await expect(page.locator(".destination strong")).toHaveText("Central");
+    await expect(main).toHaveAttribute("data-level", "1");
+  }
+  await page.locator(".destination strong").tap();
+  await expect(page.locator("dialog")).toBeVisible();
+  await page.close();
+});

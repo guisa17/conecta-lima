@@ -1,6 +1,6 @@
 # Conecta Lima field guide
 
-**Current milestone — M1, mobile Metropolitano pilot.** The [source audit](metropolitano-audit.md) found corridor geometry and historical Expreso 1 notices. Current boarding points, calendar coverage and reuse rights remain unverified. No route engine or live service exists yet.
+**Current milestone — M1, mobile Metropolitano pilot.** The [source audit](metropolitano-audit.md) found corridor geometry and historical Expreso 1 notices. Current boarding points, calendar coverage and reuse rights remain unverified. The mobile prototype compares direct station pairs by stop count. Walking, transfers and live service remain out of scope for this preview.
 
 **Next step — verify a two-way pilot segment.** The [versioned service pattern contract](service-patterns.md) validates synthetic stop orders, asymmetric and skipped stops, and calendar exceptions. Keep real samples out of Git until reuse terms are documented. Verify Matellini ↔ Balta in both directions before claiming coverage.
 

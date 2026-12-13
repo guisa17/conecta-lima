@@ -13,7 +13,9 @@
     "validate:service-patterns": "node scripts/validate-service-patterns.mjs data/fixtures/service-patterns.synthetic.json",
     "test": "node --test",
     "check:title": "node scripts/title.mjs",
-    "graph": "node scripts/refresh-graph.mjs"
+    "graph": "node scripts/refresh-graph.mjs",
+    "dev": "pnpm --filter @conecta/web dev",
+    "build": "pnpm --filter @conecta/web build"
   },
   "devDependencies": {
     "prettier": "3.10.2"
