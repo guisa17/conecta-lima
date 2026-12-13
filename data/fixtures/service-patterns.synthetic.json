@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "revision": "synthetic-2026-12-01-r1",
+  "kind": "synthetic",
+  "timeZone": "America/Lima",
+  "validity": {
+    "from": "2026-12-01",
+    "through": "2026-12-31"
+  },
+  "sources": [
+    {
+      "id": "synthetic-design",
+      "title": "Fictional service pattern design for issue #7",
+      "locator": "docs/service-patterns.md",
+      "recordedOn": "2026-12-13",
+      "evidence": "synthetic"
+    }
+  ],
+  "stations": [
+    {
+      "id": "demo-south",
+      "name": "Demo South",
+      "sourceIds": ["synthetic-design"]
+    },
+    {
+      "id": "demo-mid",
+      "name": "Demo Mid",
+      "sourceIds": ["synthetic-design"]
+    },
+    {
+      "id": "demo-local",
+      "name": "Demo Local",
+      "sourceIds": ["synthetic-design"]
+    },
+    {
+      "id": "demo-one-way",
+      "name": "Demo One Way",
+      "sourceIds": ["synthetic-design"]
+    },
+    {
+      "id": "demo-north",
+      "name": "Demo North",
+      "sourceIds": ["synthetic-design"]
+    },
+    {
+      "id": "demo-connection",
+      "name": "Demo Connection",
+      "sourceIds": ["synthetic-design"]
+    }
+  ],
+  "platforms": [
+    {
+      "id": "south-northbound",
+      "name": "Demo South northbound",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-south",
+      "identity": "resolved"
+    },
+    {
+      "id": "mid-northbound",
+      "name": "Demo Mid northbound",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-mid",
+      "identity": "resolved"
+    },
+    {
+      "id": "north-northbound",
+      "name": "Demo North northbound",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-north",
+      "identity": "resolved"
+    },
+    {
+      "id": "north-southbound",
+      "name": "Demo North southbound",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-north",
+      "identity": "resolved"
+    },
+    {
+      "id": "one-way-southbound",
+      "name": "Demo One Way southbound",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-one-way",
+      "identity": "resolved"
+    },
+    {
+      "id": "mid-southbound",
+      "name": "Demo Mid southbound",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-mid",
+      "identity": "resolved"
+    },
+    {
+      "id": "south-southbound",
+      "name": "Demo South southbound",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-south",
+      "identity": "resolved"
+    },
+    {
+      "id": "local-northbound",
+      "name": "Demo Local northbound",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-local",
+      "identity": "resolved"
+    },
+    {
+      "id": "connection-west-bay",
+      "name": "Demo Connection west bay",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-connection",
+      "identity": "unresolved"
+    },
+    {
+      "id": "connection-passage-bay",
+      "name": "Demo Connection passage bay",
+      "sourceIds": ["synthetic-design"],
+      "stationId": "demo-connection",
+      "identity": "unresolved"
+    }
+  ],
+  "services": [
+    {
+      "id": "demo-express",
+      "name": "Demo Express",
+      "sourceIds": ["synthetic-design"]
+    },
+    {
+      "id": "demo-local-service",
+      "name": "Demo Local Service",
+      "sourceIds": ["synthetic-design"]
+    }
+  ],
+  "calendars": [
+    {
+      "id": "northbound-weekdays",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "11:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "11:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "11:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "11:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:00",
+              "end": "11:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {
+        "2026-12-16": {
+          "day": {
+            "status": "unavailable",
+            "windows": []
+          },
+          "sourceIds": ["synthetic-design"]
+        }
+      },
+      "sourceIds": ["synthetic-design"]
+    },
+    {
+      "id": "southbound-weekdays",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:30",
+              "end": "11:30"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:30",
+              "end": "11:30"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:30",
+              "end": "11:30"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:30",
+              "end": "11:30"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "07:30",
+              "end": "11:30"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["synthetic-design"]
+    }
+  ],
+  "patterns": [
+    {
+      "id": "express-northbound",
+      "serviceId": "demo-express",
+      "direction": "northbound",
+      "calendarId": "northbound-weekdays",
+      "platformIds": ["south-northbound", "mid-northbound", "north-northbound"],
+      "sourceIds": ["synthetic-design"]
+    },
+    {
+      "id": "express-southbound",
+      "serviceId": "demo-express",
+      "direction": "southbound",
+      "calendarId": "southbound-weekdays",
+      "platformIds": [
+        "north-southbound",
+        "one-way-southbound",
+        "mid-southbound",
+        "south-southbound"
+      ],
+      "sourceIds": ["synthetic-design"]
+    },
+    {
+      "id": "local-northbound",
+      "serviceId": "demo-local-service",
+      "direction": "northbound",
+      "calendarId": "northbound-weekdays",
+      "platformIds": [
+        "south-northbound",
+        "local-northbound",
+        "mid-northbound",
+        "north-northbound"
+      ],
+      "sourceIds": ["synthetic-design"]
+    }
+  ]
+}
