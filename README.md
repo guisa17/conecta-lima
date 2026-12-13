@@ -1,5 +1,7 @@
 # Conecta Lima
 
+[![CI](https://github.com/guisa17/conecta-lima/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/guisa17/conecta-lima/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
+
 [Español](README.es.md) · [Project context](docs/index.md) · [Contributing](CONTRIBUTING.md)
 
 An open research project and journey planner for Lima’s public transport, starting with the Metropolitano.
