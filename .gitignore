@@ -1,0 +1,11 @@
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+.env*
+!.env.example
+.obsidian/
+graphify-out/
+*.log
+.DS_Store
+data/raw/
