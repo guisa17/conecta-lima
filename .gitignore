@@ -9,3 +9,5 @@ graphify-out/
 *.log
 .DS_Store
 data/raw/
+docs/.trash/
+docs/private/
