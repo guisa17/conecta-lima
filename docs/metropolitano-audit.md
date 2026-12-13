@@ -32,7 +32,7 @@ The December and January ATU notices below describe these historical service win
 
 ## Source register and reuse
 
-All links in the table returned HTTP 200. The publisher is Autoridad de Transporte Urbano para Lima y Callao (ATU) except for the MML notice and the community-maintained WikiRoutes page. Dates below describe the source, separate from the retrieval date above.
+All links in the table returned HTTP 200 after following redirects. The publisher is Autoridad de Transporte Urbano para Lima y Callao (ATU) except for the MML notice and the community-maintained WikiRoutes page. Dates below describe the source, separate from the retrieval date above.
 
 **Reuse remains unverified.** No explicit redistribution grant was found in the reviewed ATU or MML materials. The viewer code credits SIGT and the ZIP's QGIS metadata supplies no license. WikiRoutes reserves all rights. Keep downloaded files, maps and extracted datasets out of Git. Before publishing samples, record the applicable permission, attribution and redistribution conditions for each input.
 
@@ -50,10 +50,33 @@ All links in the table returned HTTP 200. The publisher is Autoridad de Transpor
 | [Holiday HTML](https://www.gob.pe/institucion/atu/noticias/1423019-atu-conoce-los-horarios-de-los-servicios-de-transporte-publico-durante-el-feriado-de-fiestas-patrias)                     | Published 2026-07-27. Special hours for 2026-07-28 and 2026-07-29 only.                                                            | `80c85d6ec73903d2f1ba3d39d21d6c949a36b1b4931ca7b1ea689ed41c531449` |
 | [MML HTML](https://www.gob.pe/institucion/munilima/noticias/575407-alcalde-jorge-munoz-entrego-a-la-ciudad-la-nueva-estacion-andres-reyes-del-metropolitano)                                 | Published 2020-02-21. Andrés Reyes handover. Exact start of boarding unknown.                                                      | `621385144197f06b47c40e74325484be135a86a6085cfbbaa99cf7146a49280e` |
 | [WikiRoutes HTML](https://wikiroutes.info/es/lima?routes=50091)                                                                                                                              | EX1 page last edited 2026-01-22. Operating validity unknown.                                                                       | `837a9e55d2b08f80d7de9920b6d19ce03acb5aead18dc0ade8de82ec27e2a6a0` |
+| [ATU directory HTML](https://www.gob.pe/atu)                                                                                                                                                 | Public links to Metropolitano and COSAC. No service dates.                                                                         | `6ec18351b3a484acca9ddc60f9a0bbda93e5005e01633c9fc037ff570282f77e` |
+| [Metropolitano HTML](https://portal.atu.gob.pe/metropolitano/)                                                                                                                               | Redirect to ATU directory. No service dates.                                                                                       | `fb51b6fbaf02f0a0e35cf7cee34bcfddb9a80cd6a950b21644b57fe61e3257b8` |
+| [Datos abiertos-COSAC HTML](https://portal.atu.gob.pe/datos-abiertos/)                                                                                                                       | Redirect to ATU directory. No service dates.                                                                                       | `fb51b6fbaf02f0a0e35cf7cee34bcfddb9a80cd6a950b21644b57fe61e3257b8` |
 
-Both ATU service notices link to the [same JPEG](https://portal.atu.gob.pe/wp-content/uploads/2020/10/expreso-1.jpeg) (HTTP 403). The [ATU open data portal](https://sistemas.protransporte.gob.pe/DatosAbiertos) returned 403 and the [national ATU catalog](https://www.datosabiertos.gob.pe/group/autoridad-de-transporte-urbano-para-lima-y-callao-atu) returned 418. No usable payloads or checksums for these requests. Feed availability there remains unknown.
+### Access checks on 2026-12-12
 
-## Reproduce and narrow the pilot
+Repeat GET requests for the [map linked by both notices](https://portal.atu.gob.pe/wp-content/uploads/2020/10/expreso-1.jpeg) and the [ATU open data portal](https://sistemas.protransporte.gob.pe/DatosAbiertos) returned HTTP 403. The [national ATU catalog](https://www.datosabiertos.gob.pe/group/autoridad-de-transporte-urbano-para-lima-y-callao-atu) and the [national organization directory](https://www.datosabiertos.gob.pe/organizaciones) returned 418. The requested content was inaccessible from this environment, so there are no dataset checksums for those responses.
+
+The Metropolitano and Datos abiertos-COSAC links in the ATU directory both led back to its home page. Their matching hashes describe the returned HTML. Neither response supplied an alternate map or a downloadable service feed. Whether ATU publishes a current GTFS feed elsewhere remains unknown.
+
+## Verify the vector downloads
+
+Run [the verifier](../scripts/verify_atu.py) from the repository root with Python 3.10+ (standard library only). Use `py -3` on Windows if needed.
+
+```sh
+python -B scripts/verify_atu.py
+```
+
+The command checks the three PMU exports and SIT Actual in memory. It compares SHA-256 against the register before parsing, checks line counts and corridor IDs in GeoJSON and KML, checks the Shapefile type and SHX/DBF counts, and verifies the three trunk IDs and their null route/direction pairs. Expect four `OK` lines and exit code 0. Missing inputs, changed bytes or count mismatches return a nonzero exit. Investigate changes in source, coverage and rights before updating the baseline.
+
+For an offline replay, put `sit_pmu.geojson`, `sit_pmu.kml`, `sit_pmu.zip` and `sit_actual.geojson` in ignored `data/raw/audit/` and run `python -B scripts/verify_atu.py --from-dir data/raw/audit`. The separate synthetic tests need neither downloads nor a network connection. Run them alongside `pnpm check`.
+
+```sh
+python -B -m unittest discover -s test -p "test_verify_atu.py" -v
+```
+
+## Review sources and narrow the pilot
 
 1. Check the viewer's splash date and inspect `descargarCapa` and `geojsonBlobLayer` in the linked script for path changes. From the repository root, repeat the following in PowerShell for each table URL with a distinct filename. HTML can change between requests. Compare the dated text as well as hashes when bytes differ.
 
