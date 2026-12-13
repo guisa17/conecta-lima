@@ -11,7 +11,8 @@
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "test": "node --test",
-    "check:title": "node scripts/title.mjs"
+    "check:title": "node scripts/title.mjs",
+    "graph": "node scripts/refresh-graph.mjs"
   },
   "devDependencies": {
     "prettier": "3.10.2"
