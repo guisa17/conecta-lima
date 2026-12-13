@@ -12,17 +12,7 @@ Start with [project context](docs/index.md) and the relevant issue. Check the br
 
 ## Issue lifecycle
 
-Use the [Conecta Lima board](https://github.com/users/guisa17/projects/3/views/2). Update the issue automatically as part of the task, without waiting for a reminder. Verify each change by reading the issue's project items.
-
-| Status      | Trigger                                                               |
-| ----------- | --------------------------------------------------------------------- |
-| Backlog     | New work without agreed scope                                         |
-| Ready       | Acceptance criteria, dependencies and verification are clear          |
-| In Progress | Begin implementation or resume requested changes                      |
-| In Review   | Linked PR open, acceptance evidence posted and required CI successful |
-| Done        | Merge confirmed, issue closed and main CI successful                  |
-
-Use `gh project item-list 3 --owner guisa17 --format json` and `gh project field-list 3 --owner guisa17 --format json` to resolve current IDs. Match the issue by full repository URL. Add a missing item once. Update its Status with `gh project item-edit` and verify with `gh issue view <number> --repo guisa17/conecta-lima --json state,projectItems`. If blocked, report the failed operation and keep the last verified state.
+Use issues for work that needs scope, acceptance criteria or a handoff. Small fixes can go straight to a PR. Track larger deliverables with milestones. Use the linked PR and its checks to see whether the change is ready for review.
 
 ## Definition of done
 
@@ -32,9 +22,9 @@ Before requesting review:
 - Run `pnpm check`, targeted tests and any relevant clean-install or integration checks. Data audits need repeatable verification and offline checks. Keep raw inputs out of Git. For optional tools, test actual queries and distinguish configuration from a verified live integration.
 - Review the diff for secrets, private notes, generated files and unrelated changes. Update docs, paired READMEs when affected, decisions and handoff notes.
 - Push the scoped branch. Link the issue with `Closes #<number>` in the PR body. Verify the latest head and required checks with `gh pr checks <number> --watch`. Fix failures and recheck after every push.
-- Report PR URL, commit SHA, results, remaining risks and board status. For parallel changes, request independent review of the combined result in isolation. Respect delegation limits.
+- Report PR URL, commit SHA, results and remaining risks. For parallel changes, request independent review of the combined result in isolation. Respect delegation limits.
 
-Before merging, obtain explicit maintainer approval for that PR. Recheck the reviewed head, mergeability and CI. Squash with `--match-head-commit`. After merging, verify main CI and issue closure, update the board, refresh the clean review clone and report any outstanding work.
+Before merging, obtain explicit maintainer approval for that PR. Recheck the reviewed head, mergeability and CI. Squash with `--match-head-commit`. After merging, verify main CI and issue closure, refresh the clean review clone and report any outstanding work.
 
 ## Engineering conventions
 
