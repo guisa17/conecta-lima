@@ -6,7 +6,12 @@
 
 Proyecto de investigación abierta y planificador de viajes para el transporte público de Lima, empezando por el Metropolitano.
 
-**Estado — investigación para el piloto.** La [auditoría de fuentes del Metropolitano](docs/metropolitano-audit.md) detalla qué datos faltan sobre paradas y horarios. El [validador de patrones de servicio](docs/service-patterns.md) usa datos ficticios para las pruebas sin conexión. Aún no hay un servicio publicado ni cobertura validada.
+**Explorador móvil · Alfa.** Elige un servicio, cambia de sentido o compara viajes directos entre estaciones. La demo usa datos ficticios. Las líneas conectan las paradas en orden y solo aproximan el recorrido. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
+
+<p>
+  <img src="docs/explorer.png" width="265" alt="Mapa de la demo" />
+  <img src="docs/stops.png" width="265" alt="Paradas en modo oscuro" />
+</p>
 
 El primer piloto permitirá elegir dos puntos, comparar tramos a pie y servicios del Metropolitano, y consultar el sentido, los transbordos y la fecha de actualización de los datos.
 
@@ -19,7 +24,10 @@ Node.js 24 + pnpm 11.1.3
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
+pnpm dev
 ```
+
+La compilación estándar usa la muestra sintética incluso si hay datos locales. Con Chrome instalado, ejecuta `pnpm build` y luego `pnpm --filter @conecta/web test:ui`. La versión compilada guarda la interfaz y los datos locales tras la primera carga en HTTPS o localhost. El mapa detallado requiere conexión.
 
 Código bajo [MIT](LICENSE). Los datos de terceros conservan sus condiciones de uso.
 
