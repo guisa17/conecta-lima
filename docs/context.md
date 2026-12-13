@@ -4,7 +4,7 @@ Open the [field guide](index.md) first. Follow the [roadmap](roadmap.md), [repos
 
 ## Navigate and maintain the vault
 
-In Obsidian, open the **docs** folder of a long-lived checkout as an [existing vault](https://help.obsidian.md/vault). Open `index.md` and follow links or inspect backlinks in the [local graph](https://help.obsidian.md/plugins/graph). In temporary worktrees, read the files directly. Do not register those folders as personal vaults.
+For the stable vault, open **docs** in the long-lived Desktop clone of Conecta Lima in Obsidian as an [existing vault](https://help.obsidian.md/vault). Open `index.md` and follow links or inspect backlinks in the [local graph](https://help.obsidian.md/plugins/graph). In temporary worktrees, read the files directly. Do not register those folders as personal vaults. The Desktop vault reflects its own checked-out branch. After a PR merges, update that clone to see the new notes.
 
 For new links, use relative paths with the `.md` extension. In this vault only, you can disable Wikilinks, select relative paths and point the built-in Templates plugin at `templates`. Alternatively, copy a template into the corresponding folder below. Create the folder on first use. Keeping notes one level below the vault root preserves the template links.
 
@@ -34,14 +34,20 @@ $env:PATH = "$PWD/graphify-out/venv/Scripts;$env:PATH"
 
 On POSIX use `graphify-out/venv/bin/python` and `export PATH="$PWD/graphify-out/venv/bin:$PATH"`. Only the PATH step is needed in subsequent shells. Package installation may need network access. Extraction and queries use local code without API keys.
 
+From the active worktree root, review staged changes under the code roots before using the graph. Never stage private material or stage changes solely to index them.
+
 ```sh
-graphify --version
-git diff --cached -- scripts/check-docs.mjs scripts/title.mjs test/title.test.mjs
-node scripts/refresh-graph.mjs
-graphify query validTitle --graph graphify-out/conecta.json
-graphify explain validTitle --graph graphify-out/conecta.json
+git diff --cached -- scripts test apps packages
+pnpm graph validTitle
 ```
 
-Review the staged diff for sensitive content before building. The helper reads only the three named Git index entries, including staged edits. Unstaged edits, untracked files, notes, raw data, environment files and old outputs stay outside its temporary snapshot. It runs local code-only extraction without clustering and checks source paths and AST provenance before replacing the graph. Never run the ignore bypass on the checkout itself.
+The single query builds the graph when missing and reuses it while the selected paths, Git blob IDs and helper code match. Staged additions, edits, renames and deletions invalidate the cache. A commit with identical inputs needs no rebuild. Unstaged edits and untracked files are invisible. For a phrase, quote the entire query. Run `pnpm graph` without a term to force a refresh, including after changing Graphify versions. The equivalent direct command is `node scripts/refresh-graph.mjs validTitle`.
 
-Run the same refresh after a commit, branch change or staging update. If it fails, treat any previous graph as stale. Search unstaged code directly. Expect `scripts/title.mjs` to define `validTitle` and `test/title.test.mjs` to import it. Verify against the files, including actual calls. For example, `git grep -n -F validTitle -- scripts test` also shows assertions. See the [comparison and repeat procedure](graph-benchmark.md) before expanding coverage.
+Expect the definition in `scripts/title.mjs` and the import in `test/title.test.mjs`. Verify them and the assertion calls with `git grep -n -F validTitle -- scripts test`. If a tool or input is missing or extraction fails, fall back to search. Never rely on the previous graph after a failure.
+
+### What the helper reads
+
+- Regular Git index blobs under `scripts/`, `test/` and the `src/`, `test/` or `tests/` folders of individual workspaces in `apps/` and `packages/`. It accepts `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts` and `.tsx` with simple ASCII paths.
+- The path rules in `scripts/refresh-graph.mjs` exclude hidden files, symlinks, submodules and names associated with private notes, credentials, raw data, fixtures, dependencies and generated output. They cannot detect secrets embedded in ordinary source files. Review new roots and exclusions with the regression tests.
+- Limits are 256 files, 512 KiB per blob and 8 MiB total. The extractor sees only a temporary copy under ignored `graphify-out/`. Its Git ignore bypass applies only to that snapshot. No hooks, watchers, semantic analysis or model configuration are required.
+- The helper checks AST provenance and file coverage before replacing `graphify-out/conecta.json`. Keep it local to the worktree. See the [comparison and repeat procedure](graph-benchmark.md) for known omissions and costs.

@@ -16,6 +16,6 @@ Treat every tracked note as public. Keep private field notes outside the reposit
 
 ## Trade-offs and review
 
-Plain search covers text and unstaged edits. A local syntax graph can expose imports but costs a rebuild, misses runtime relationships and covers only reviewed, staged inputs. Each addition to the allowlist needs a privacy review. Avoid semantic extraction, global hooks and CI dependencies on personal tools.
+Plain search covers text and unstaged edits. A local syntax graph can expose imports but costs a rebuild, misses runtime relationships and covers only reviewed, staged inputs. Discover regular JavaScript and TypeScript blobs within bounded source roots. Review changes to roots, file types and exclusions for privacy. Refresh on demand when the selected index entries or helper change. This avoids a background process and keeps each worktree independent. Avoid semantic extraction, global hooks and CI dependencies on personal tools.
 
 Keep the graph optional. Revisit its cost and omissions using the [benchmark](../graph-benchmark.md) when a service schema spans multiple packages. Dropping the graph and its helper leaves the Markdown workflow intact.
