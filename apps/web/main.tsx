@@ -51,6 +51,7 @@ function App({ data }: { data: Network }) {
     routes.find((r) => r.service === "expreso-1") ?? routes[0],
   );
   const [active, setActive] = useState("");
+  const [accessIndex, setAccessIndex] = useState(0);
   const [level, setLevel] = useState<Level>(1);
   const sheet = useSheet(level, setLevel);
   const expanded = level === 2 && sheet.mobile;
@@ -116,6 +117,7 @@ function App({ data }: { data: Network }) {
     list.current?.scrollTo(0, 0);
   }
   function focus(id: string) {
+    setAccessIndex(0);
     setActive(id);
     expand(false);
     showSchedule(false);
@@ -198,6 +200,8 @@ function App({ data }: { data: Network }) {
           <MapView
             points={visible}
             active={active}
+            accessIndex={accessIndex}
+            nextAccess={setAccessIndex}
             select={focus}
             pilot={pilot}
             cover={sheet.cover}
@@ -364,7 +368,7 @@ function App({ data }: { data: Network }) {
             Volver al mapa
           </button>
         </aside>
-        {active && !expanded && (
+        {active && !expanded && !stationsById.get(active)?.access.length && (
           <button className="selection" onClick={() => focus("")}>
             <MapPin size={17} />
             {name(active)}
@@ -490,9 +494,10 @@ function App({ data }: { data: Network }) {
                 Sin información en tiempo real.
               </p>
               <p>
-                La línea une las paradas en orden. Las ubicaciones son
-                aproximadas y no identifican accesos ni andenes. Algunos
-                sentidos se deducen de una ficha compartida.
+                La línea une las paradas en orden. Al elegir una parada puedes
+                ver posibles accesos peatonales. Son puntos aproximados. La
+                apertura, la accesibilidad y el andén están por confirmar.
+                Algunos sentidos se deducen de una ficha compartida.
               </p>
               {route.link && (
                 <a href={route.link} target="_blank" rel="noreferrer">

@@ -742,3 +742,77 @@ main[data-level="0"] .tabs[inert] {
     transition: opacity 0.16s ease-out;
   }
 }
+.access.selection {
+  padding: 12px 12px 0;
+  width: min(320px, calc(100% - var(--side) - var(--panel) - 104px));
+  z-index: 6;
+}
+.access div {
+  display: grid;
+  gap: 3px;
+}
+.access strong {
+  padding-right: 32px;
+}
+.access strong {
+  overflow-wrap: anywhere;
+}
+.access small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.access .dismiss {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+}
+.access footer,
+.access a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.access footer {
+  justify-content: space-between;
+}
+.access footer button,
+.access a {
+  gap: 3px;
+  font-size: 13px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.access-pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 5;
+  pointer-events: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-weight: 750;
+  color: white;
+  background: #00645b;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px #10242955;
+  margin-top: -6px;
+}
+.access-pin::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  border: 5px solid transparent;
+  border-top: 8px solid #00645b;
+  border-bottom: 0;
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 539px) {
+  .access.selection {
+    width: min(310px, calc(100% - 86px));
+  }
+}

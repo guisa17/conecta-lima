@@ -13,3 +13,5 @@
 ## Session handoff
 
 Read this page and AGENTS.md. Run `git status -sb` and `git log -5 --oneline`. Inspect the relevant issue and open PR before editing. At a milestone boundary, record what shipped, what remains unknown and the next verifiable action here. Keep transient discussion out of the repository.
+
+See the [pedestrian access review](station-access.md) for provisional coverage across all 44 pilot stations and offline reproduction.
