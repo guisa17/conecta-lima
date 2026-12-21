@@ -20,7 +20,13 @@ import { Moon, Sun } from "lucide-react";
 import { useSheet, type Level } from "./useSheet";
 import MapView from "./MapView";
 import PointPicker from "./PointPicker";
-import { plan, walkingTime, type Endpoint, type Journey } from "./journey";
+import {
+  plan,
+  range,
+  walkingTime,
+  type Endpoint,
+  type Journey,
+} from "./journey";
 import { hours, type Network, type Route } from "./network";
 import "./style.css";
 
@@ -99,17 +105,23 @@ function App({ data }: { data: Network }) {
   const services = routes.filter(
     (r, i) => routes.findIndex((s) => s.service === r.service) === i,
   );
-  const { options, starts, ends } = useMemo(
+  const { options, transfers, starts, ends } = useMemo(
     () => plan(data, a, b),
     [data, a, b],
   );
   const withWalk = typeof a !== "string" || typeof b !== "string";
   const start = trip[0] ?? route.stops[0],
     end = trip[1] ?? route.stops.at(-1)!;
+  const transfer = journey?.transfer;
   const visible = useMemo(
     () =>
-      points.slice(route.stops.indexOf(start), route.stops.indexOf(end) + 1),
-    [points, start, end, route],
+      journey
+        ? journey.stops.map((id) => stationsById.get(id)!)
+        : points.slice(
+            route.stops.indexOf(start),
+            route.stops.indexOf(end) + 1,
+          ),
+    [points, start, end, route, journey, stationsById],
   );
   const times = hours(route);
   const normalize = (s: string) =>
@@ -119,7 +131,7 @@ function App({ data }: { data: Network }) {
     const segment = result
       ? [result.start.station.id, result.end.station.id]
       : [];
-    setJourney(result?.start.walk || result?.end.walk ? result : undefined);
+    setJourney(result);
     setLeg(undefined);
     setRoute(r);
     setTrip(segment);
@@ -156,12 +168,28 @@ function App({ data }: { data: Network }) {
   const row = (r: Route, result?: Journey) => (
     <button
       className="row"
-      key={[r.id, result?.start.station.id, result?.end.station.id].join("/")}
+      key={[
+        r.id,
+        result?.transfer?.next.id,
+        result?.start.station.id,
+        result?.end.station.id,
+      ].join("/")}
       onClick={() => choose(r, result)}
     >
       <span className="bus">{code(r)}</span>
       <span>
-        <b>{r.name}</b>
+        <b>
+          {r.name}
+          {result?.transfer && " → " + result.transfer.next.name}
+        </b>
+        {result && (
+          <span className="duration">
+            ≈ {range(result.time)} ·{" "}
+            {result.transfer
+              ? "Cambio en " + name(result.transfer.at)
+              : "Directo"}
+          </span>
+        )}
         {result && withWalk && (
           <small>
             {result.start.station.name} → {result.end.station.name} ·{" "}
@@ -169,13 +197,15 @@ function App({ data }: { data: Network }) {
           </small>
         )}
         <small>
-          {result
-            ? result.segments +
-              " tramos · " +
-              (hours(r)
-                .map((t) => t.day + " " + t.text)
-                .join(" · ") || "Sin horario")
-            : name(r.stops[0]) + " → " + name(r.stops.at(-1)!)}
+          {result?.transfer
+            ? "Coinciden " + result.transfer.days.join(" · ")
+            : result
+              ? result.segments +
+                " tramos · " +
+                (hours(r)
+                  .map((t) => t.day + " " + t.text)
+                  .join(" · ") || "Sin horario")
+              : name(r.stops[0]) + " → " + name(r.stops.at(-1)!)}
         </small>
       </span>
       {r.id === route.id && !result ? <Check /> : <ChevronRight />}
@@ -283,19 +313,25 @@ function App({ data }: { data: Network }) {
             >
               <span className="destination" key={route.id + end}>
                 <span className="service">
-                  {pilot ? route.name : route.name + " · Datos ficticios"}{" "}
+                  {transfer
+                    ? code(route) + " → " + code(transfer.next)
+                    : pilot
+                      ? route.name
+                      : route.name + " · Datos ficticios"}{" "}
                   <ChevronDown size={16} />
                 </span>
                 <strong>{name(end)}</strong>
                 <span className="origin">
                   {journey
-                    ? Math.round(journey.metres) + " m a pie · "
+                    ? "≈ " + range(journey.time) + " · "
                     : "Desde " + name(start) + " · "}
-                  {trip.length
-                    ? "Bus a " + name(route.stops.at(-1)!)
-                    : route.north
-                      ? "Hacia el norte"
-                      : "Hacia el sur"}
+                  {transfer
+                    ? "Cambio en " + name(transfer.at)
+                    : trip.length
+                      ? "Bus a " + name(route.stops.at(-1)!)
+                      : route.north
+                        ? "Hacia el norte"
+                        : "Hacia el sur"}
                 </span>
               </span>
             </button>
@@ -330,7 +366,9 @@ function App({ data }: { data: Network }) {
               }}
             >
               <ListOrdered size={19} />
-              {journey ? "Itinerario" : visible.length + " paradas"}
+              {journey && (transfer || journey.start.walk || journey.end.walk)
+                ? "Itinerario"
+                : visible.length + " paradas"}
             </button>
             <button
               aria-pressed={schedule}
@@ -348,6 +386,17 @@ function App({ data }: { data: Network }) {
             {schedule ? (
               <div className="hours">
                 <h2>Horario publicado</h2>
+                {transfer && (
+                  <p>
+                    Coinciden {transfer.days.join(" · ")}. Confirma el cambio en{" "}
+                    {name(transfer.at)}.
+                  </p>
+                )}
+                {transfer && (
+                  <strong>
+                    {route.name} hacia {name(route.stops.at(-1)!)}
+                  </strong>
+                )}
                 {times.map((t) => (
                   <p key={t.day}>
                     {t.day}
@@ -355,6 +404,29 @@ function App({ data }: { data: Network }) {
                   </p>
                 ))}
                 {!times.length && <p>Horario pendiente</p>}
+                {transfer && (
+                  <>
+                    <strong>
+                      {transfer.next.name} hacia{" "}
+                      {name(transfer.next.stops.at(-1)!)}
+                    </strong>
+                    {hours(transfer.next).map((t) => (
+                      <p key={t.day}>
+                        {t.day}
+                        <b>{t.text}</b>
+                      </p>
+                    ))}
+                    {transfer.next.link && (
+                      <a
+                        href={transfer.next.link}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Ficha de {transfer.next.name}
+                      </a>
+                    )}
+                  </>
+                )}
                 <p>
                   Hora de Lima. Las franjas corresponden al servicio, no a la
                   llegada a cada estación. Los feriados pueden variar.
@@ -367,17 +439,40 @@ function App({ data }: { data: Network }) {
                 )}
                 {route.link && (
                   <a href={route.link} target="_blank" rel="noreferrer">
-                    Ver ficha de la ATU <ExternalLink size={15} />
+                    {transfer
+                      ? "Ficha de " + route.name
+                      : "Ver ficha de la ATU"}{" "}
+                    <ExternalLink size={15} />
                   </a>
                 )}
               </div>
             ) : (
               <>
+                {journey && (
+                  <details className="estimate">
+                    <summary>Tiempo estimado · {range(journey.time)}</summary>
+                    <p>
+                      {journey.time.walk} min a pie · {journey.time.ride} min en
+                      bus ·{" "}
+                      {transfer
+                        ? "10–30 min de espera y 3 min de cambio"
+                        : "5–15 min de espera"}
+                      .
+                    </p>
+                    <p>
+                      Supuestos del piloto a 25 km/h entre paradas y 75 m/min a
+                      pie. Las esperas son orientativas. No incluye colas ni
+                      demoras en los accesos.
+                    </p>
+                  </details>
+                )}
                 {walkRow("start")}
                 {journey && (
                   <p className="ride-label">
                     {route.name} hacia {name(route.stops.at(-1)!)} ·{" "}
-                    {visible.length} paradas
+                    {transfer
+                      ? "baja en " + name(transfer.at)
+                      : visible.length + " paradas"}
                   </p>
                 )}
                 {visible.map(({ id, name }, i) => (
@@ -396,7 +491,16 @@ function App({ data }: { data: Network }) {
                     onClick={() => focus(id)}
                   >
                     <i />
-                    <span>{name}</span>
+                    <span>
+                      {name}
+                      {transfer?.at === id && (
+                        <small className="change-label">
+                          Cambia a {transfer.next.name} hacia{" "}
+                          {stationsById.get(transfer.next.stops.at(-1)!)!.name}.
+                          Confirma el andén.
+                        </small>
+                      )}
+                    </span>
                     {i === 0 ? (
                       <small>{journey ? "Sube" : "Inicio"}</small>
                     ) : i === visible.length - 1 ? (
@@ -577,20 +681,25 @@ function App({ data }: { data: Network }) {
                   a[0] === b[0] &&
                   a[1] === b[1]) ? (
                 <p>Elige un origen y un destino distintos.</p>
-              ) : options.length ? (
+              ) : options.length || transfers.length ? (
                 <>
                   <p>
-                    {withWalk
-                      ? "Servicios directos por distancia a pie y luego por tramos."
-                      : "Servicios directos por número de tramos."}{" "}
-                    Revisa los días y horarios antes de salir.
+                    Incluye 5–15 min de espera por bus. Verifica los horarios.
                   </p>
+                  {options.length > 0 && <h3>Directos</h3>}
                   {options.map((result) => row(result.route, result))}
+                  {transfers.length > 0 && (
+                    <>
+                      <h3>Un transbordo</h3>
+
+                      {transfers.map((result) => row(result.route, result))}
+                    </>
+                  )}
                 </>
               ) : (
                 <p>
-                  Sin servicio directo en este sentido. Aún no calculamos
-                  transbordos.
+                  Sin ruta directa ni con un transbordo compatible en este
+                  sentido.
                 </p>
               )}
             </>

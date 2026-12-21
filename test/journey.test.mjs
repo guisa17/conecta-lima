@@ -10,11 +10,11 @@ const graph = (x, y = 0) => ({
   edges: [[1, 0]],
 });
 const stations = [
-  { id: "a", walking: graph(0) },
-  { id: "b", egress: graph(1) },
+  { id: "a", position: [0, 0], walking: graph(0) },
+  { id: "b", position: [1, 0], egress: graph(1) },
 ];
 const data = {
-  stations,
+  stations: [...stations, { id: "c", position: [0.0001, 0] }],
   routes: [
     { stops: ["a", "c", "b"] },
     { stops: ["b", "a"] },
@@ -40,13 +40,57 @@ test("a single itinerary joins two directed walks and ordered stops", () => {
   assert.equal(plan(data, "a", "b").options[0].metres, 0);
 });
 test("do not jump to a nearby parallel path or recommend a trip to the same point", () => {
-  const parallel = { id: "c", walking: graph(0.0001, 0.00005) };
+  const parallel = {
+    id: "c",
+    position: [0.0001, 0],
+    walking: graph(0.0001, 0.00005),
+  };
   assert.deepEqual(
     connections([...stations, parallel], start, false).map((s) => s.station.id),
     ["a"],
   );
-  const shared = { id: "c", walking: graph(0.0001), egress: graph(0) };
+  const shared = {
+    id: "c",
+    position: [0.0001, 0],
+    walking: graph(0.0001),
+    egress: graph(0),
+  };
   const network = { ...data, stations: [...stations, shared] };
   assert.equal(plan(network, start, end).options[0].start.station.id, "c");
   assert.deepEqual(plan(network, start, [...start]).options, []);
+});
+
+test("a same-station change joins both walks, counts two waits and rejects incompatible calendars", () => {
+  const window = (start, end) => ({ mon: { windows: [{ start, end }] } });
+  const week = window("05:00", "21:00");
+  const first = { service: "one", stops: ["a", "c"], week };
+  const second = { service: "two", stops: ["c", "b"], week };
+  const network = {
+    ...data,
+    stations: [
+      stations[0],
+      { id: "c", position: [0.01, 0] },
+      { id: "b", position: [0.02, 0], egress: graph(0.02) },
+    ],
+    routes: [first, second],
+  };
+  const search = () => plan(network, start, [0.0205, 0]);
+  const { options, transfers } = search();
+  assert.equal(options.length, 0);
+  assert.equal(transfers.length, 1);
+  assert.deepEqual(transfers[0].stops, ["a", "c", "b"]);
+  assert.equal(transfers[0].transfer.at, "c");
+  assert.deepEqual(transfers[0].transfer.days, ["Lun"]);
+  assert.deepEqual(transfers[0].time, {
+    ride: 5,
+    walk: 2,
+    change: 3,
+    low: 20,
+    high: 40,
+  });
+  second.week = window("22:00", "23:00");
+  assert.equal(search().transfers.length, 0);
+  second.week = week;
+  second.stops.reverse();
+  assert.equal(search().transfers.length, 0);
 });

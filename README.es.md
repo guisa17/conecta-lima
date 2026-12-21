@@ -6,7 +6,7 @@
 
 Proyecto de investigación abierta y planificador de viajes para el transporte público de Lima, empezando por el Metropolitano.
 
-**Explorador móvil · Alfa.** Elige un servicio, cambia de sentido o compara viajes directos entre estaciones o puntos de la [red peatonal](docs/walking.md). Abre el itinerario para revisar las caminatas antes y después del viaje en bus. La demo usa datos ficticios. Las líneas conectan las paradas en orden y solo aproximan el recorrido. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
+**Explorador móvil · Alfa.** Elige un servicio, cambia de sentido o compara la duración estimada de viajes directos o con un transbordo entre estaciones o puntos de la [red peatonal](docs/walking.md). Abre el itinerario para revisar las caminatas antes y después del viaje en bus. La demo usa datos ficticios. Las líneas conectan las paradas en orden y solo aproximan el recorrido. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
 
 <p>
   <img src="docs/explorer.png" width="265" alt="Mapa de la demo" />

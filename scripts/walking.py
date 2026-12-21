@@ -9,11 +9,21 @@ from pathlib import Path
 from scripts.station_access import allowed, delta, read_map
 
 
+STREETS = {"residential", "unclassified", "tertiary", "secondary", "service", "primary"}
+
+
 def pedestrian_edges(nodes, ways):
     incoming = defaultdict(dict)
     for refs, tags in ways.values():
-        if tags.get("highway") == "residential":
-            if tags.get("sidewalk") != "both" or tags.get("sidewalk:both") == "separate":
+        if tags.get("highway") in STREETS:
+            # Keep only explicitly mapped sidewalks on both sides.
+            both = (tags.get("sidewalk") == "both" or tags.get("sidewalk:both") == "yes"
+                    or tags.get("sidewalk:left") == tags.get("sidewalk:right") == "yes")
+            if not both or any(tags.get(k) in {"separate", "no", "none"} for k in
+                               ("sidewalk", "sidewalk:both", "sidewalk:left", "sidewalk:right")):
+                continue
+        elif tags.get("highway") == "cycleway":
+            if tags.get("foot") not in {"yes", "designated"}:
                 continue
         elif tags.get("highway") not in {"footway", "steps", "pedestrian", "path", "living_street"}:
             continue
@@ -87,7 +97,7 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("extracts", nargs="+", type=Path)
     args = parser.parse_args()
-    nodes, ways, _ = read_map(args.extracts, ("residential", "living_street"))
+    nodes, ways, _ = read_map(args.extracts, (*STREETS, "living_street", "cycleway"))
     incoming = pedestrian_edges(nodes, ways)
     outgoing = reverse_edges(incoming)
     access = json.loads((args.directory / "access.json").read_text(encoding="utf8"))

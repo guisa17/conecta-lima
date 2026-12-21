@@ -218,7 +218,11 @@ export default function MapView({
   const labels = new Map<string, string>();
   const last = points.length - 1;
   const priority = (i: number) =>
-    points[i].id === active ? 0 : i === 0 || i === last ? 1 : 2;
+    points[i].id === active || points[i].id === journey?.transfer?.at
+      ? 0
+      : i === 0 || i === last
+        ? 1
+        : 2;
   projected
     .map((_, i) => i)
     .sort((a, b) => priority(a) - priority(b))
@@ -226,8 +230,9 @@ export default function MapView({
       const { x, y, name, id } = projected[i],
         size =
           w < 370
-            ? name.length * 6.3 + (i === 0 || i === last ? 16 : 5)
-            : name.length * 7 + 24;
+            ? (name.length + (journey?.transfer?.at === id ? 9 : 0)) * 6.3 +
+              (i === 0 || i === last ? 16 : 5)
+            : (name.length + (journey?.transfer?.at === id ? 9 : 0)) * 7 + 24;
       for (const side of i % 2 ? ["left", "right"] : ["right", "left"]) {
         const x0 = side === "left" ? x - 17 - size : x + 17,
           x1 = x0 + size;
@@ -346,6 +351,7 @@ export default function MapView({
             className={
               "marker " +
               (i === 0 ? "first" : i === last ? "last" : "") +
+              (journey?.transfer?.at === id ? " interchange" : "") +
               (active === id ? " active" : "")
             }
             style={{
@@ -358,7 +364,12 @@ export default function MapView({
             onClick={() => select(id === active ? "" : id)}
           >
             <i />
-            {labels.has(id) && <span className={labels.get(id)}>{name}</span>}
+            {labels.has(id) && (
+              <span className={labels.get(id)}>
+                {journey?.transfer?.at === id ? "Cambio · " : ""}
+                {name}
+              </span>
+            )}
           </button>
         ))}
 

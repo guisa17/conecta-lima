@@ -6,7 +6,7 @@
 
 An open research project and journey planner for Lima’s public transport, starting with the Metropolitano.
 
-**Mobile explorer · Alpha.** Pick a service, switch directions or compare direct trips between stations or points on [mapped walking paths](docs/walking.md). Open the itinerary to inspect the walks before and after the bus ride. The demo uses fictional data. Lines connect stops in order and only approximate the path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
+**Mobile explorer · Alpha.** Pick a service, switch directions or compare direct and one-transfer trips with estimated durations between stations or points on [mapped walking paths](docs/walking.md). Open the itinerary to inspect the walks before and after the bus ride. The demo uses fictional data. Lines connect stops in order and only approximate the path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
 
 <p>
   <img src="docs/explorer.png" width="265" alt="Demo map" />

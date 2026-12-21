@@ -1,8 +1,14 @@
-# Planning a direct journey
+# Planning a Metropolitano journey
 
-[Issue #20](https://github.com/guisa17/conecta-lima/issues/20) · Choose **¿A dónde vas?** and select stations or mark points on highlighted paths. The area selector only centers the map. The planner considers every station connected to the nearest mapped segment within the snap tolerance. It pairs boarding and alighting stations in service order and ranks direct options by total walking distance, then bus segments. Check the displayed service calendar separately. The line connects stops in sequence. The prototype has no bus travel times or live predictions.
+[Issue #20](https://github.com/guisa17/conecta-lima/issues/20) · Choose **¿A dónde vas?** and select stations or mark points on highlighted paths. The area selector only centers the map. The planner considers every station connected to the nearest mapped segment within the snap tolerance. It pairs boarding and alighting stations in service order and groups options by transfer count, then ranks each group by estimated duration, walking distance and bus segments. Check the displayed service calendar separately. The line connects stops in sequence. The prototype has no live predictions.
 
 Open **Itinerario** and select either walk for a closer view. The entry and exit graphs are independent. A second search follows outgoing arcs from the candidates and the client displays the resulting path in travel order. Swapping endpoints recomputes both walks. A station endpoint omits that walk. Missing coverage never creates a straight-line walk.
+
+## One transfer and travel estimates
+
+[Issue #22](https://github.com/guisa17/conecta-lima/issues/22) · Use two distinct services at a shared station. Reject repeated stops and changes that duplicate a direct ride on either service. Keep the shortest estimated option per ordered pair of patterns and boarding and alighting stations. Require overlapping same-day windows with room for both rides and a change. Cross-midnight connections are excluded. The days shown indicate potential service overlap only. Platform access, departures and holiday exceptions remain unverified.
+
+Open **Tiempo estimado** to review the components. Sum distances between consecutive stop coordinates and use 25 km/h for all services, a rounded scenario based on a [historical commercial speed comparison](https://cpsv.upc.edu/ca/shared/tesis/tmbarch16presentacio_jara.pdf#page=16). This approximation can underestimate curves and cannot predict congestion. Add walking time rounded up at 75 m/min, 5–15 minutes per boarding and three minutes per change. The last two values are pilot assumptions without measured headways. The range varies only the wait. It excludes entry queues and internal access delays.
 
 ## Walking to a candidate access
 
@@ -12,11 +18,11 @@ Select a station and choose **Cómo llegar a pie**. Tap a highlighted segment or
 
 ## Coverage
 
-The private replay used the same 21 complete OpenStreetMap XML extracts from 2026-12-13 and 64 provisional access nodes as the [station audit](station-access.md). Geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Keep private pilot inputs and builds outside Git. The local replay exercised 6,225 station-specific node records across 44 stations. Nodes may appear in multiple station graphs. The longest calculated route from a sampled node was about 18 m at Terán, 98 m at Balta and 1,972 m at Central. Disconnected sidewalks and missing crossings limit reach. These lengths describe mapped connectivity only.
+The private replay used the same 21 complete OpenStreetMap XML extracts from 2026-12-13 and 64 provisional access nodes as the [station audit](station-access.md). Geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Keep private pilot inputs and builds outside Git. The local replay grew from 6,225 to 13,545 station-specific inbound node records across 44 stations. Nodes may appear in multiple station graphs. Terán still has only six inbound nodes. Disconnected sidewalks and missing crossings limit reach. These lengths describe mapped connectivity only.
 
 ## Method
 
-- Retain footways, pedestrian ways, steps, paths, living streets and residential centerlines with sidewalks tagged on both sides. Exclude polygons, barriers, turnstiles and restricted links. Honor pedestrian one-way tags. Require a common OSM node at intersections.
+- Retain footways, pedestrian ways, steps, paths, living streets, cycleways explicitly tagged for pedestrians and selected street centerlines with sidewalks tagged on both sides. Skip separately mapped sidewalks when considering centerlines. Exclude polygons, barriers, turnstiles and restricted links. Honor pedestrian one-way tags. Require a common OSM node at intersections.
 - Use reverse multi-source Dijkstra bounded at 2 km per station. The tree stores longitude, latitude and the next node toward the shortest reachable candidate. A negative value encodes minus one minus the zero-based candidate index. Directed edges allow a start within a segment to use either permitted direction.
 - Snap to the closest highlighted segment within 12 m. Display the distance from the snapped point, excluding that offset. Estimate time at 75 m/min without waiting, traffic or elevation. Highlighted paths can contain steps, provisional junctions and street centerlines. Public entry, accessible passage and the boarding platform remain unverified.
 
@@ -27,6 +33,7 @@ Generate the [station inputs](station-access.md#offline-replay) first. From the 
 ```powershell
 py -3 -B -m scripts.walking data/raw/mobile (Get-ChildItem data/raw/osm/*.osm).FullName
 pnpm --filter @conecta/web build:pilot
+node scripts/check-journeys.mjs
 pnpm --filter @conecta/web test:ui
 ```
 
