@@ -272,3 +272,35 @@ test("mobile journey with both walks", async ({ page }) => {
     await page.getByText("Ver viaje completo").click();
   }
 });
+
+test("one transfer with an estimated total and both calendars", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("/");
+  await page.locator(".plan").click();
+  const pilot = (await page.locator('option[value="naranjal"]').count()) > 0;
+  await page
+    .locator("select")
+    .first()
+    .selectOption(pilot ? "naranjal" : "demo-local");
+  await page
+    .locator("select")
+    .last()
+    .selectOption(pilot ? "estadio-nacional" : "demo-one-way");
+  await page
+    .locator("dialog .row")
+    .filter({ hasText: "Cambio en" })
+    .first()
+    .click();
+  await expect(page.locator(".marker.interchange")).toHaveCount(1);
+  await page.getByText("Itinerario", { exact: true }).click();
+  await expect(page.locator(".change-label")).toContainText("Cambia a");
+  await page.locator(".estimate summary").click();
+  await expect(page.locator(".estimate")).toContainText("10–30 min");
+  await page.getByText("Horarios", { exact: true }).click();
+  await expect(page.locator(".hours strong")).toHaveCount(2);
+});

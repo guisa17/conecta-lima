@@ -32,6 +32,20 @@ class WalkingTest(unittest.TestCase):
         self.nodes[1][1]["barrier"] = "turnstile"
         self.assertEqual(self.graph()["edges"], [])
 
+    def test_expanded_links_require_explicit_evidence(self):
+        for tags, expected in [
+            ({"highway": "secondary", "sidewalk": "both"}, True),
+            ({"highway": "secondary", "sidewalk": "left"}, False),
+            ({"highway": "service", "sidewalk": "both", "access": "private"}, False),
+            ({"highway": "tertiary", "sidewalk:left": "yes", "sidewalk:right": "yes"}, True),
+            ({"highway": "primary", "sidewalk": "both", "sidewalk:left": "separate"}, False),
+            ({"highway": "cycleway"}, False),
+            ({"highway": "cycleway", "foot": "designated"}, True),
+        ]:
+            with self.subTest(tags=tags):
+                edges = pedestrian_edges(self.nodes, {1: ([0, 1], tags)})
+                self.assertEqual(bool(edges), expected)
+
     def test_one_way_exit(self):
         incoming = pedestrian_edges(self.nodes, self.ways)
         exit_graph = routes(self.nodes, reverse_edges(incoming), self.targets)
