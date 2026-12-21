@@ -7,7 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 
-def read_map(paths):
+def read_map(paths, extra_highways=()):
     nodes, ways, areas = {}, {}, {}
     for path in sorted(paths):
         root = ET.parse(path).getroot()
@@ -19,7 +19,7 @@ def read_map(paths):
             if element.tag == "node":
                 nodes[key] = ((float(element.get("lon")), float(element.get("lat"))), tags)
             elif element.tag == "way" and tags.get("highway") in {
-                "footway", "pedestrian", "steps", "path", "bus_stop"
+                "footway", "pedestrian", "steps", "path", "bus_stop", *extra_highways
             }:
                 ways[key] = ([int(n.get("ref")) for n in element.findall("nd")], tags)
             elif element.tag == "relation" and tags.get("public_transport") == "stop_area":
