@@ -816,3 +816,31 @@ main[data-level="0"] .tabs[inert] {
     width: min(310px, calc(100% - 86px));
   }
 }
+.access footer .walk-fallback {
+  width: 100%;
+  justify-content: center;
+}
+.access footer .walk-start {
+  background: #00645b;
+  color: white;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.walking .lines > :not(.walk-path, .walk-network, circle) {
+  display: none;
+}
+.map.walking .lines path.walk-network {
+  stroke: #00796f;
+  opacity: 0.86;
+}
+.crosshair {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #1252aa;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}

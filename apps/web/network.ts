@@ -4,6 +4,7 @@ export type Access = {
   metres: number;
 };
 export type Station = {
+  walking?: import("./walking").WalkingGraph;
   access: Access[];
   id: string;
   name: string;

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as GLMap, StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Plus, Minus, Scan, X, ChevronRight, ExternalLink } from "lucide-react";
+import { walkFrom, type Position, type Walk } from "./walking";
 import type { Station } from "./network";
 
 export default function MapView({
@@ -25,7 +26,17 @@ export default function MapView({
   pilot: boolean;
 }) {
   const station = points.find((p) => p.id === active);
-  const access = station?.access[accessIndex];
+  const [mode, setMode] = useState<"idle" | "pick" | "gap" | Walk>("idle");
+  const [previous, setPrevious] = useState(active);
+  if (previous !== active) {
+    setPrevious(active);
+    setMode("idle");
+  }
+  const picking = mode === "pick" || mode === "gap";
+  const walk = typeof mode === "object" ? mode : null;
+  const graph = station?.walking;
+  const current = walk?.index ?? accessIndex;
+  const access = station?.access[current];
   const side =
     station && access && access.metres > 0
       ? [
@@ -198,6 +209,16 @@ export default function MapView({
       },
     );
   }
+  useEffect(() => {
+    if (!map || !picking || !graph) return;
+    const choose = (e: { lngLat: { lng: number; lat: number } }) => {
+      setMode(walkFrom(graph, [e.lngLat.lng, e.lngLat.lat]) ?? "gap");
+    };
+    map.on("click", choose);
+    return () => {
+      map.off("click", choose);
+    };
+  }, [map, picking, graph]);
   const firstFrame = useRef(true);
   useEffect(() => {
     if (!map) return;
@@ -208,20 +229,50 @@ export default function MapView({
       if (!s) return fit(duration);
       const center: [number, number] = [...s.position];
       let zoom = Math.max(map.getZoom(), 14);
-      if (access) {
+      if (walk || picking) {
+        const positions: Position[] = walk
+          ? walk.path
+          : station!.access.map((p) => p.position);
+        const xs = positions.map((p) => p[0]),
+          ys = positions.map((p) => p[1]);
+        const west = Math.min(...xs),
+          east = Math.max(...xs),
+          north = Math.max(...ys),
+          south = Math.min(...ys);
+        center[0] = (west + east) / 2;
+        center[1] = (north + south) / 2;
+        const resolution = Math.max(
+          ((east - west) * 108800) / Math.max(60, width - 104),
+          ((north - south) * 111200) / Math.max(60, height - 240),
+        );
+        zoom = Math.min(
+          picking && graph && graph.tree.length > 40 ? 16.5 : 18,
+          Math.log2(76500 / Math.max(0.1, resolution)),
+        );
+      } else if (access) {
         const [lon, lat] = access.position;
         center[0] = (lon + s.position[0]) / 2;
         center[1] = (lat + s.position[1]) / 2;
         // Reserve space for the access card, map controls and marker tips.
         const metresPerPixel = Math.max(
           (Math.abs(lon - s.position[0]) * 108800) / Math.max(60, width - 110),
-          (Math.abs(lat - s.position[1]) * 111200) / Math.max(60, height - 235),
+          (Math.abs(lat - s.position[1]) * 111200) / Math.max(60, height - 295),
         );
         zoom = Math.min(18, Math.log2(76500 / Math.max(0.1, metresPerPixel)));
       }
       map.easeTo({
         center,
-        offset: [left / 2, (inset - cover - (access ? 140 : 0)) / 2],
+        offset: [
+          left / 2,
+          (inset -
+            cover -
+            (access
+              ? mode === "idle" && graph?.edges.length
+                ? 194
+                : 140
+              : 0)) /
+            2,
+        ],
         zoom,
         duration: matchMedia("(prefers-reduced-motion: reduce)").matches
           ? 0
@@ -242,7 +293,7 @@ export default function MapView({
     frame(firstFrame.current ? 0 : 380);
     firstFrame.current = false;
     return () => resize.disconnect();
-  }, [map, cover, active, points, access]);
+  }, [map, cover, active, points, access, picking, walk, graph]);
   const w = host.current?.clientWidth || 360,
     h = host.current?.clientHeight || 400;
   const projected = points.map((s, i) => ({
@@ -290,9 +341,15 @@ export default function MapView({
         break;
       }
     });
+  const origin = map && walk && map.project(walk.path[0]);
+  const networkPoints =
+    map && picking && graph?.tree.map(([x, y]) => map.project([x, y]));
   const path = projected.map((p) => [p.x, p.y].join(",")).join(" ");
   return (
-    <section className="map" aria-label="Mapa del recorrido">
+    <section
+      className={mode === "idle" ? "map" : "map walking"}
+      aria-label="Mapa del recorrido"
+    >
       <div ref={host} className="tiles" />
       <svg className="lines" width="100%" height="100%" aria-hidden="true">
         {["var(--casing)", "var(--route)"].map((stroke, i) => (
@@ -320,52 +377,137 @@ export default function MapView({
             )
           );
         })}
+        {networkPoints && graph && (
+          <path
+            className="walk-network"
+            fill="none"
+            strokeWidth="5"
+            strokeLinecap="round"
+            d={graph.edges
+              .map(([a, b]) => {
+                const p = networkPoints[a],
+                  q = networkPoints[b];
+                return "M" + p.x + "," + p.y + "L" + q.x + "," + q.y;
+              })
+              .join("")}
+          />
+        )}
+        {map && walk && origin && (
+          <>
+            {[9, 5].map((size) => (
+              <polyline
+                key={size}
+                className="walk-path"
+                points={walk.path
+                  .map((pos) => {
+                    const p = map.project(pos);
+                    return p.x + "," + p.y;
+                  })
+                  .join(" ")}
+                stroke={size === 9 ? "white" : "#00645b"}
+                fill="none"
+                strokeWidth={size}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ))}
+            <circle
+              cx={origin.x}
+              cy={origin.y}
+              r="8"
+              stroke="white"
+              strokeWidth="3"
+              fill="#1252aa"
+            />
+          </>
+        )}
       </svg>
-      {projected.map(({ id, x, y, name }, i) => (
-        <button
-          key={id}
-          className={
-            "marker " +
-            (i === 0 ? "first" : i === last ? "last" : "") +
-            (active === id ? " active" : "")
-          }
-          style={{
-            left: x,
-            top: y,
-            zIndex: active === id ? 4 : labels.has(id) ? 2 : 1,
-          }}
-          aria-label={"Ubicar " + name}
-          tabIndex={-1}
-          onClick={() => select(id === active ? "" : id)}
-        >
-          <i />
-          {labels.has(id) && <span className={labels.get(id)}>{name}</span>}
-        </button>
-      ))}
+      {mode === "idle" &&
+        projected.map(({ id, x, y, name }, i) => (
+          <button
+            key={id}
+            className={
+              "marker " +
+              (i === 0 ? "first" : i === last ? "last" : "") +
+              (active === id ? " active" : "")
+            }
+            style={{
+              left: x,
+              top: y,
+              zIndex: active === id ? 4 : labels.has(id) ? 2 : 1,
+            }}
+            aria-label={"Ubicar " + name}
+            tabIndex={-1}
+            onClick={() => select(id === active ? "" : id)}
+          >
+            <i />
+            {labels.has(id) && <span className={labels.get(id)}>{name}</span>}
+          </button>
+        ))}
 
-      {pin && (
+      {picking && map && (
+        <span
+          aria-hidden="true"
+          className="crosshair"
+          style={{
+            left: bounds().left + bounds().width / 2,
+            top: bounds().inset + (bounds().height - 140) / 2,
+          }}
+        />
+      )}
+      {pin && !picking && (
         <div
           className="access-pin"
           aria-hidden="true"
           style={{ left: pin.x, top: pin.y }}
         >
-          {accessIndex + 1}
+          {current + 1}
         </div>
       )}
       {station && access && (
         <section className="selection access" aria-label="Accesos peatonales">
           <div aria-live="polite">
             <strong>{station.name}</strong>
-            <span>
-              Posible acceso {accessIndex + 1} de {station.access.length}
-              {side && " · " + side}
-            </span>
-            <small>
-              {access.evidence === "tagged"
-                ? "Entrada en OSM"
-                : "Punto inferido"}{" "}
-              · {access.metres} m en línea recta desde la parada
-            </small>
+            {picking ? (
+              <>
+                <span>¿Desde dónde caminas?</span>
+                <small>
+                  {mode === "gap"
+                    ? "Fuera de cobertura. Toca una línea verde."
+                    : "Toca una línea verde o mueve el mapa y usa el centro."}
+                </small>
+              </>
+            ) : walk ? (
+              <>
+                <span>
+                  {Math.round(walk.metres)} m ·{" "}
+                  {walk.metres < 75
+                    ? "Menos de 1"
+                    : "Aprox. " + Math.round(walk.metres / 75)}{" "}
+                  min a pie
+                </span>
+                <small>
+                  Posible acceso {current + 1} · {side}.{" "}
+                  {walk.adjustment >= 1
+                    ? "Inicio ajustado " + Math.round(walk.adjustment) + " m. "
+                    : ""}
+                  Paso por confirmar.
+                </small>
+              </>
+            ) : (
+              <>
+                <span>
+                  Posible acceso {current + 1} de {station.access.length}
+                  {side && " · " + side}
+                </span>
+                <small>
+                  {access.evidence === "tagged"
+                    ? "Entrada en OSM"
+                    : "Punto inferido"}{" "}
+                  · {access.metres} m en línea recta desde la parada
+                </small>
+              </>
+            )}
           </div>
           <button
             className="dismiss"
@@ -375,29 +517,79 @@ export default function MapView({
             <X size={18} />
           </button>
           <footer>
-            {pilot && (
-              <a
-                href={
-                  "https://www.google.com/maps/search/?api=1&query=" +
-                  access.position[1] +
-                  "%2C" +
-                  access.position[0]
-                }
-                target="_blank"
-                rel="noreferrer"
-              >
-                Google Maps <ExternalLink size={14} />
-              </a>
-            )}
-            {station.access.length > 1 && (
-              <button
-                aria-label="Siguiente acceso"
-                onClick={() =>
-                  nextAccess((accessIndex + 1) % station.access.length)
-                }
-              >
-                Siguiente <ChevronRight size={16} />
-              </button>
+            {mode !== "idle" ? (
+              <>
+                {mode === "gap" && pilot && (
+                  <a
+                    className="walk-fallback"
+                    target="_blank"
+                    rel="noreferrer"
+                    href={
+                      "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" +
+                      access.position[1] +
+                      "%2C" +
+                      access.position[0]
+                    }
+                  >
+                    Google Maps · Acceso {current + 1}{" "}
+                    <ExternalLink size={14} />
+                  </a>
+                )}
+                <button onClick={() => setMode("idle")}>Volver</button>
+                {picking && map && graph ? (
+                  <button
+                    onClick={() => {
+                      const { left, inset, width, height } = bounds();
+                      const p = map.unproject([
+                        left + width / 2,
+                        inset + (height - 140) / 2,
+                      ]);
+                      setMode(walkFrom(graph, [p.lng, p.lat]) ?? "gap");
+                    }}
+                  >
+                    Usar centro
+                  </button>
+                ) : (
+                  <button onClick={() => setMode("pick")}>
+                    Cambiar inicio
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                {map && !!graph?.edges.length && (
+                  <button
+                    className="walk-start"
+                    onClick={() => setMode("pick")}
+                  >
+                    Cómo llegar a pie
+                  </button>
+                )}
+                {pilot && (
+                  <a
+                    href={
+                      "https://www.google.com/maps/search/?api=1&query=" +
+                      access.position[1] +
+                      "%2C" +
+                      access.position[0]
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Google Maps <ExternalLink size={14} />
+                  </a>
+                )}
+                {station.access.length > 1 && (
+                  <button
+                    aria-label="Siguiente acceso"
+                    onClick={() =>
+                      nextAccess((accessIndex + 1) % station.access.length)
+                    }
+                  >
+                    Siguiente <ChevronRight size={16} />
+                  </button>
+                )}
+              </>
             )}
           </footer>
         </section>

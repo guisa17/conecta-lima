@@ -207,6 +207,28 @@ for (const width of [320, 390, 1366]) {
     if (await page.locator(".controls").count()) {
       await expect(page.locator(".access-pin")).toBeInViewport();
       await expect(page.locator(".marker.active")).toBeInViewport();
+      await page.locator(".walk-start").click();
+      const lines = page.locator(".walk-network");
+      await expect(lines).toBeAttached();
+      const start = await lines.evaluate((el) => {
+        const shape = el as SVGPathElement;
+        const point = shape.getPointAtLength(0);
+        const end = shape.getPointAtLength(5);
+        return { x: (point.x + end.x) / 2, y: (point.y + end.y) / 2 };
+      });
+      await page.mouse.click(start.x, start.y);
+      await expect(panel).toContainText("min a pie");
+      await expect(page.locator(".walk-path").first()).toBeAttached();
+      await panel.getByText("Cambiar inicio").click();
+      if (width === 390) {
+        await page.mouse.click(12, 100);
+        await expect(panel).toContainText("Fuera de cobertura");
+        await expect(panel.locator(".walk-fallback")).toHaveCount(
+          network.pilot ? 1 : 0,
+        );
+      }
+      await panel.getByText("Volver").click();
+      await expect(page.locator(".walk-start")).toBeVisible();
     }
     await page.getByRole("button", { name: "Cerrar accesos" }).click();
     await expect(panel).toHaveCount(0);

@@ -1,0 +1,36 @@
+# Walking to a candidate access
+
+[Issue #18](https://github.com/guisa17/conecta-lima/issues/18) · Local pilot review, 2026-12-20.
+
+Select a station and choose **Cómo llegar a pie**. Tap a highlighted segment or pan the map and choose **Usar centro**. The blue dot marks the snapped start. The numbered marker identifies the selected [candidate](station-access.md). **Cambiar inicio** resets the origin. With incomplete coverage, the pilot offers an external Google Maps link to the currently selected candidate. That link passes only its destination. Map tiles can require a network connection. The cached graph and routing calculation work locally with WebGL.
+
+## Coverage
+
+The private replay used the same 21 complete OpenStreetMap XML extracts from 2026-12-13 and 64 provisional access nodes as the [station audit](station-access.md). Geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Keep private pilot inputs and builds outside Git. The local replay exercised 6,225 station-specific node records across 44 stations. Nodes may appear in multiple station graphs. The longest calculated route from a sampled node was about 18 m at Terán, 98 m at Balta and 1,972 m at Central. Disconnected sidewalks and missing crossings limit reach. These lengths describe mapped connectivity only.
+
+## Method
+
+- Retain footways, pedestrian ways, steps, paths, living streets and residential centerlines with sidewalks tagged on both sides. Exclude polygons, barriers, turnstiles and restricted links. Honor pedestrian one-way tags. Require a common OSM node at intersections.
+- Use reverse multi-source Dijkstra bounded at 2 km per station. The tree stores longitude, latitude and the next node toward the shortest reachable candidate. A negative value encodes minus one minus the zero-based candidate index. Directed edges allow a start within a segment to use either permitted direction.
+- Snap to the closest highlighted segment within 12 m. Display the distance from the snapped point, excluding that offset. Estimate time at 75 m/min without waiting, traffic or elevation. Highlighted paths can contain steps, provisional junctions and street centerlines. Public entry, accessible passage and the boarding platform remain unverified.
+
+## Reproduce
+
+Generate the [station inputs](station-access.md#offline-replay) first. From the repository root with Python 3.10+ and Node 24:
+
+```powershell
+py -3 -B -m scripts.walking data/raw/mobile (Get-ChildItem data/raw/osm/*.osm).FullName
+pnpm --filter @conecta/web build:pilot
+pnpm --filter @conecta/web test:ui
+```
+
+Regenerate both datasets when the source changes. The private build checks that destinations match the candidate coordinates. Without walking data it retains the station view.
+
+```sh
+python -B -m unittest discover -s test -p "test_*.py"
+pnpm check
+pnpm build
+pnpm --filter @conecta/web test:ui
+```
+
+These checks use synthetic inputs, including a detour that makes the geographically farther access shorter to walk to, a one-way link, barriers, stale references and disconnected origins.

@@ -32,6 +32,11 @@ const access = pilot
     ? read(dir + "access.json")
     : {}
   : read("../../data/fixtures/access.synthetic.json");
+const walking = pilot
+  ? existsSync(dir + "walking.json")
+    ? read(dir + "walking.json")
+    : {}
+  : read("../../data/fixtures/walking.synthetic.json");
 const stations = data.stations.map(({ id, name }) => {
   const position = coords.get(id);
   if (
@@ -65,7 +70,38 @@ const stations = data.stations.map(({ id, name }) => {
       return { position: point, evidence, metres };
     },
   );
-  return { id, name, position, access: candidates };
+  const graph = walking[id];
+  if (graph && candidates.length) {
+    for (const [i, [lon, lat, parent]] of graph.tree.entries()) {
+      if (
+        !Number.isFinite(lon) ||
+        !Number.isFinite(lat) ||
+        !Number.isInteger(parent) ||
+        parent >= i
+      )
+        throw Error("Invalid walking tree for " + id);
+      if (parent < 0) {
+        const end = candidates[-1 - parent]?.position;
+        if (!end || end[0] !== lon || end[1] !== lat)
+          throw Error("Stale walking access for " + id);
+      }
+    }
+    if (
+      graph.edges.some(
+        (edge) =>
+          edge.length !== 2 ||
+          edge.some((i) => !Number.isInteger(i) || !graph.tree[i]),
+      )
+    )
+      throw Error("Invalid walking edge for " + id);
+  }
+  return {
+    id,
+    name,
+    position,
+    access: candidates,
+    walking: candidates.length ? graph : undefined,
+  };
 });
 const routes = data.patterns.map((p) => {
   const source = sources.get(p.sourceIds[0]);

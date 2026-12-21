@@ -494,8 +494,10 @@ function App({ data }: { data: Network }) {
                 Sin información en tiempo real.
               </p>
               <p>
-                La línea une las paradas en orden. Al elegir una parada puedes
-                ver posibles accesos peatonales. Son puntos aproximados. La
+                La caminata usa caminos registrados, puede incluir escaleras y
+                estima 75 m por minuto. Comprueba los cruces y el acceso. La
+                línea une las paradas en orden. Al elegir una parada puedes ver
+                posibles accesos peatonales. Son puntos aproximados. La
                 apertura, la accesibilidad y el andén están por confirmar.
                 Algunos sentidos se deducen de una ficha compartida.
               </p>
