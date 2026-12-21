@@ -27,6 +27,11 @@ const platforms = index(data.platforms),
   calendars = index(data.calendars),
   sources = index(data.sources),
   services = index(data.services);
+const access = pilot
+  ? existsSync(dir + "access.json")
+    ? read(dir + "access.json")
+    : {}
+  : read("../../data/fixtures/access.synthetic.json");
 const stations = data.stations.map(({ id, name }) => {
   const position = coords.get(id);
   if (
@@ -37,7 +42,30 @@ const stations = data.stations.map(({ id, name }) => {
     Math.abs(position[1]) > 90
   )
     throw Error("Missing coordinates for " + id);
-  return { id, name, position };
+  const candidates = (access[id] ?? []).map(
+    ({ position: point, evidence, metres }) => {
+      if (
+        !Array.isArray(point) ||
+        point.length !== 2 ||
+        !point.every(Number.isFinite) ||
+        Math.abs(point[0]) > 180 ||
+        Math.abs(point[1]) > 90 ||
+        !["tagged", "junction"].includes(evidence) ||
+        !Number.isInteger(metres) ||
+        metres < 0 ||
+        metres > 300 ||
+        Math.abs(
+          Math.hypot(
+            (point[0] - position[0]) * 108800,
+            (point[1] - position[1]) * 111200,
+          ) - metres,
+        ) > 1
+      )
+        throw Error("Invalid access for " + id);
+      return { position: point, evidence, metres };
+    },
+  );
+  return { id, name, position, access: candidates };
 });
 const routes = data.patterns.map((p) => {
   const source = sources.get(p.sourceIds[0]);

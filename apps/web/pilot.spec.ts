@@ -12,7 +12,7 @@ for (const width of [320, 390, 1366]) {
     await page.route("https://tiles.openfreemap.org/**", (route) =>
       route.abort(),
     );
-    await page.goto("http://localhost:4173");
+    await page.goto("/");
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
     await expect(page.locator(".picker")).toBeVisible();
@@ -99,7 +99,7 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
     reducedMotion: "no-preference",
     colorScheme: "light",
   });
-  await page.goto("http://localhost:4173/");
+  await page.goto("/");
   const handle = page.locator(".handle");
   const main = page.locator("main");
   await expect(handle).toBeVisible();
@@ -142,7 +142,7 @@ test("the entire service header supports touch drag, swipe and tap", async ({
     hasTouch: true,
     reducedMotion: "reduce",
   });
-  await page.goto("http://localhost:4173");
+  await page.goto("/");
   const cdp = await page.context().newCDPSession(page);
   const swipe = async (selector: string, dx: number, dy: number) => {
     const target = page.locator(selector);
@@ -183,3 +183,32 @@ test("the entire service header supports touch drag, swipe and tap", async ({
   await expect(page.locator("dialog")).toBeVisible();
   await page.close();
 });
+for (const width of [320, 390, 1366]) {
+  test("candidate access at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 640 : 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("https://tiles.openfreemap.org/**", (route) =>
+      route.abort(),
+    );
+    await page.goto("/");
+    const network = await (await page.request.get("/network.json")).json();
+    const id = network.pilot ? "matellini" : "demo-south";
+    const station = network.stations.find((s: { id: string }) => s.id === id);
+    const select = page.locator("#stop-" + id);
+    if (width < 760) await page.locator(".tabs button").first().click();
+    await select.click();
+    const panel = page.locator(".access");
+    await expect(panel).toBeInViewport();
+    await expect(panel).toContainText("Posible acceso 1 de 2");
+    await page.getByRole("button", { name: "Siguiente acceso" }).click();
+    await expect(panel).toContainText("Posible acceso 2 de 2");
+    await expect(panel).toContainText(station.access[1].metres + " m");
+    await expect(panel.locator("a")).toHaveCount(network.pilot ? 1 : 0);
+    if (await page.locator(".controls").count()) {
+      await expect(page.locator(".access-pin")).toBeInViewport();
+      await expect(page.locator(".marker.active")).toBeInViewport();
+    }
+    await page.getByRole("button", { name: "Cerrar accesos" }).click();
+    await expect(panel).toHaveCount(0);
+  });
+}

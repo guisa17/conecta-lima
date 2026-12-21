@@ -1,4 +1,14 @@
-export type Station = { id: string; name: string; position: [number, number] };
+export type Access = {
+  position: [number, number];
+  evidence: "tagged" | "junction";
+  metres: number;
+};
+export type Station = {
+  access: Access[];
+  id: string;
+  name: string;
+  position: [number, number];
+};
 export type Route = {
   id: string;
   service: string;

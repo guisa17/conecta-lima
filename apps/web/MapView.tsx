@@ -2,24 +2,54 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { useEffect, useRef, useState } from "react";
 import type { Map as GLMap, StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Plus, Minus, Scan } from "lucide-react";
+import { Plus, Minus, Scan, X, ChevronRight, ExternalLink } from "lucide-react";
 import type { Station } from "./network";
 
 export default function MapView({
   points,
   active,
   select,
+  accessIndex,
+  nextAccess,
 
   cover,
   pilot,
 }: {
   points: Station[];
   active: string;
+  accessIndex: number;
+  nextAccess: (index: number) => void;
   select: (id: string) => void;
 
   cover: number;
   pilot: boolean;
 }) {
+  const station = points.find((p) => p.id === active);
+  const access = station?.access[accessIndex];
+  const side =
+    station && access && access.metres > 0
+      ? [
+          "Norte",
+          "Noreste",
+          "Este",
+          "Sureste",
+          "Sur",
+          "Suroeste",
+          "Oeste",
+          "Noroeste",
+        ][
+          (Math.round(
+            (Math.atan2(
+              (access.position[0] - station.position[0]) * 108800,
+              (access.position[1] - station.position[1]) * 111200,
+            ) *
+              4) /
+              Math.PI,
+          ) +
+            8) %
+            8
+        ]
+      : "";
   const host = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<GLMap>();
   const [simple, setSimple] = useState(false);
@@ -71,7 +101,7 @@ export default function MapView({
         attributionControl: false,
         dragRotate: false,
         touchPitch: false,
-        maxZoom: 17,
+        maxZoom: 18,
         minZoom: 9,
         renderWorldCopies: false,
       });
@@ -174,17 +204,29 @@ export default function MapView({
     function frame(duration: number) {
       const s = points.find((p) => p.id === active);
       if (!map) return;
-      const { left, inset } = bounds();
-      if (s)
-        map.easeTo({
-          center: s.position,
-          offset: [left / 2, (inset - cover) / 2],
-          zoom: Math.max(map.getZoom(), 14),
-          duration: matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? 0
-            : duration,
-        });
-      else fit(duration);
+      const { left, inset, width, height } = bounds();
+      if (!s) return fit(duration);
+      const center: [number, number] = [...s.position];
+      let zoom = Math.max(map.getZoom(), 14);
+      if (access) {
+        const [lon, lat] = access.position;
+        center[0] = (lon + s.position[0]) / 2;
+        center[1] = (lat + s.position[1]) / 2;
+        // Reserve space for the access card, map controls and marker tips.
+        const metresPerPixel = Math.max(
+          (Math.abs(lon - s.position[0]) * 108800) / Math.max(60, width - 110),
+          (Math.abs(lat - s.position[1]) * 111200) / Math.max(60, height - 235),
+        );
+        zoom = Math.min(18, Math.log2(76500 / Math.max(0.1, metresPerPixel)));
+      }
+      map.easeTo({
+        center,
+        offset: [left / 2, (inset - cover - (access ? 140 : 0)) / 2],
+        zoom,
+        duration: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 0
+          : duration,
+      });
     }
     let width = host.current!.clientWidth,
       height = host.current!.clientHeight;
@@ -200,7 +242,7 @@ export default function MapView({
     frame(firstFrame.current ? 0 : 380);
     firstFrame.current = false;
     return () => resize.disconnect();
-  }, [map, cover, active, points]);
+  }, [map, cover, active, points, access]);
   const w = host.current?.clientWidth || 360,
     h = host.current?.clientHeight || 400;
   const projected = points.map((s, i) => ({
@@ -209,7 +251,8 @@ export default function MapView({
       ? map.project(s.position)
       : { x: w * 0.48, y: 42 + (i * (h - 84)) / (points.length - 1) }),
   }));
-  const taken: number[][] = [];
+  const pin = map && access && map.project(access.position);
+  const taken: number[][] = pin ? [[pin.x - 26, pin.x + 26, pin.y - 20]] : [];
   const labels = new Map<string, string>();
   const last = points.length - 1;
   const priority = (i: number) =>
@@ -300,6 +343,65 @@ export default function MapView({
         </button>
       ))}
 
+      {pin && (
+        <div
+          className="access-pin"
+          aria-hidden="true"
+          style={{ left: pin.x, top: pin.y }}
+        >
+          {accessIndex + 1}
+        </div>
+      )}
+      {station && access && (
+        <section className="selection access" aria-label="Accesos peatonales">
+          <div aria-live="polite">
+            <strong>{station.name}</strong>
+            <span>
+              Posible acceso {accessIndex + 1} de {station.access.length}
+              {side && " · " + side}
+            </span>
+            <small>
+              {access.evidence === "tagged"
+                ? "Entrada en OSM"
+                : "Punto inferido"}{" "}
+              · {access.metres} m en línea recta desde la parada
+            </small>
+          </div>
+          <button
+            className="dismiss"
+            aria-label="Cerrar accesos"
+            onClick={() => select("")}
+          >
+            <X size={18} />
+          </button>
+          <footer>
+            {pilot && (
+              <a
+                href={
+                  "https://www.google.com/maps/search/?api=1&query=" +
+                  access.position[1] +
+                  "%2C" +
+                  access.position[0]
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                Google Maps <ExternalLink size={14} />
+              </a>
+            )}
+            {station.access.length > 1 && (
+              <button
+                aria-label="Siguiente acceso"
+                onClick={() =>
+                  nextAccess((accessIndex + 1) % station.access.length)
+                }
+              >
+                Siguiente <ChevronRight size={16} />
+              </button>
+            )}
+          </footer>
+        </section>
+      )}
       {map && (
         <div className="controls">
           <div>
