@@ -19,7 +19,9 @@ import {
 import { Moon, Sun } from "lucide-react";
 import { useSheet, type Level } from "./useSheet";
 import MapView from "./MapView";
-import { direct, hours, type Network, type Route } from "./network";
+import PointPicker from "./PointPicker";
+import { plan, walkingTime, type Endpoint, type Journey } from "./journey";
+import { hours, type Network, type Route } from "./network";
 import "./style.css";
 
 function code(r: Route) {
@@ -76,8 +78,10 @@ function App({ data }: { data: Network }) {
   const [schedule, showSchedule] = useState(false);
   const [modal, open] = useState("");
   const [query, search] = useState("");
-  const [a, from] = useState(""),
-    [b, to] = useState("");
+  const [a, from] = useState<Endpoint>(""),
+    [b, to] = useState<Endpoint>("");
+  const [journey, setJourney] = useState<Journey>();
+  const [leg, setLeg] = useState<"start" | "end">();
   const [trip, setTrip] = useState<string[]>([]);
 
   const dialog = useRef<HTMLDialogElement>(null);
@@ -95,7 +99,11 @@ function App({ data }: { data: Network }) {
   const services = routes.filter(
     (r, i) => routes.findIndex((s) => s.service === r.service) === i,
   );
-  const options = direct(routes, a, b);
+  const { options, starts, ends } = useMemo(
+    () => plan(data, a, b),
+    [data, a, b],
+  );
+  const withWalk = typeof a !== "string" || typeof b !== "string";
   const start = trip[0] ?? route.stops[0],
     end = trip[1] ?? route.stops.at(-1)!;
   const visible = useMemo(
@@ -107,7 +115,12 @@ function App({ data }: { data: Network }) {
   const normalize = (s: string) =>
     s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const matches = (s: string) => normalize(s).includes(normalize(query.trim()));
-  function choose(r: Route, segment: string[] = []) {
+  function choose(r: Route, result?: Journey) {
+    const segment = result
+      ? [result.start.station.id, result.end.station.id]
+      : [];
+    setJourney(result?.start.walk || result?.end.walk ? result : undefined);
+    setLeg(undefined);
     setRoute(r);
     setTrip(segment);
     setActive("");
@@ -117,6 +130,7 @@ function App({ data }: { data: Network }) {
     list.current?.scrollTo(0, 0);
   }
   function focus(id: string) {
+    setLeg(undefined);
     setAccessIndex(0);
     setActive(id);
     expand(false);
@@ -139,19 +153,24 @@ function App({ data }: { data: Network }) {
     } else dialog.current?.close();
     search("");
   }, [modal]);
-  const row = (r: Route, segment = false) => (
+  const row = (r: Route, result?: Journey) => (
     <button
       className="row"
-      key={r.id}
-      onClick={() => choose(r, segment ? [a, b] : [])}
+      key={[r.id, result?.start.station.id, result?.end.station.id].join("/")}
+      onClick={() => choose(r, result)}
     >
       <span className="bus">{code(r)}</span>
       <span>
         <b>{r.name}</b>
+        {result && withWalk && (
+          <small>
+            {result.start.station.name} → {result.end.station.name} ·{" "}
+            {Math.round(result.metres)} m a pie
+          </small>
+        )}
         <small>
-          {segment
-            ? r.stops.indexOf(b) -
-              r.stops.indexOf(a) +
+          {result
+            ? result.segments +
               " tramos · " +
               (hours(r)
                 .map((t) => t.day + " " + t.text)
@@ -159,9 +178,41 @@ function App({ data }: { data: Network }) {
             : name(r.stops[0]) + " → " + name(r.stops.at(-1)!)}
         </small>
       </span>
-      {r.id === route.id && !segment ? <Check /> : <ChevronRight />}
+      {r.id === route.id && !result ? <Check /> : <ChevronRight />}
     </button>
   );
+  const walkRow = (part: "start" | "end") => {
+    const item = journey?.[part];
+    if (!item?.walk) return null;
+    const w = item.walk;
+    return (
+      <button
+        className="walk-leg"
+        aria-pressed={leg === part}
+        onClick={() => {
+          focus("");
+          setLeg(part === leg ? undefined : part);
+        }}
+      >
+        <MapPin size={19} />
+        <span>
+          <b>
+            {part === "start"
+              ? "Origen → " + item.station.name
+              : item.station.name + " → Destino"}
+          </b>
+          <small>
+            {Math.round(w.metres)} m a pie · {walkingTime(w.metres)} ·{" "}
+            {part === "start" ? "Acceso" : "Salida"} {w.index + 1} por confirmar
+          </small>
+          {w.adjustment >= 1 && (
+            <small>Punto ajustado {Math.round(w.adjustment)} m</small>
+          )}
+        </span>
+        <ChevronRight size={16} />
+      </button>
+    );
+  };
   return (
     <>
       <main
@@ -177,7 +228,7 @@ function App({ data }: { data: Network }) {
           >
             <Search size={21} />
             <span>
-              ¿A dónde vas?
+              {journey ? "Editar viaje" : "¿A dónde vas?"}
               {offline && <small>Sin conexión · Datos locales</small>}
             </span>
           </button>
@@ -198,6 +249,8 @@ function App({ data }: { data: Network }) {
         </div>
         <div inert={expanded} className="mapFrame">
           <MapView
+            journey={journey}
+            leg={leg}
             points={visible}
             active={active}
             accessIndex={accessIndex}
@@ -235,7 +288,9 @@ function App({ data }: { data: Network }) {
                 </span>
                 <strong>{name(end)}</strong>
                 <span className="origin">
-                  Desde {name(start)} ·{" "}
+                  {journey
+                    ? Math.round(journey.metres) + " m a pie · "
+                    : "Desde " + name(start) + " · "}
                   {trip.length
                     ? "Bus a " + name(route.stops.at(-1)!)
                     : route.north
@@ -275,7 +330,7 @@ function App({ data }: { data: Network }) {
               }}
             >
               <ListOrdered size={19} />
-              {visible.length} paradas
+              {journey ? "Itinerario" : visible.length + " paradas"}
             </button>
             <button
               aria-pressed={schedule}
@@ -318,6 +373,13 @@ function App({ data }: { data: Network }) {
               </div>
             ) : (
               <>
+                {walkRow("start")}
+                {journey && (
+                  <p className="ride-label">
+                    {route.name} hacia {name(route.stops.at(-1)!)} ·{" "}
+                    {visible.length} paradas
+                  </p>
+                )}
                 {visible.map(({ id, name }, i) => (
                   <button
                     key={id}
@@ -336,13 +398,14 @@ function App({ data }: { data: Network }) {
                     <i />
                     <span>{name}</span>
                     {i === 0 ? (
-                      <small>Inicio</small>
+                      <small>{journey ? "Sube" : "Inicio"}</small>
                     ) : i === visible.length - 1 ? (
-                      <small>Destino</small>
+                      <small>{journey ? "Baja" : "Destino"}</small>
                     ) : null}
                     <ChevronRight size={16} />
                   </button>
                 ))}
+                {walkRow("end")}
                 {route.north && route.service === "expreso-1" && (
                   <p>
                     Embarque de Canaval y Moreyra por confirmar en relación con
@@ -432,27 +495,65 @@ function App({ data }: { data: Network }) {
             </>
           )}
           {modal === "Elegir recorrido" && variants.map((r) => row(r))}
+          {(modal === "Marcar origen" || modal === "Marcar destino") && (
+            <PointPicker
+              data={data}
+              value={modal === "Marcar origen" ? a : b}
+              exit={modal === "Marcar destino"}
+              cancel={() => open("Planificar viaje")}
+              save={(pos) => {
+                (modal === "Marcar origen" ? from : to)(pos);
+                open("Planificar viaje");
+              }}
+            />
+          )}
           {modal === "Planificar viaje" && (
             <>
               <div className="fields">
-                {[a, b].map((v, i) => (
-                  <label key={i}>
-                    {i ? "Destino" : "Origen"}
-                    <select
-                      value={v}
-                      onChange={(e) => (i ? to : from)(e.target.value)}
-                    >
-                      <option value="">Elige una estación</option>
-                      {[...stations]
-                        .sort((x, y) => x.name.localeCompare(y.name, "es"))
-                        .map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                ))}
+                {[a, b].map((v, i) => {
+                  const near = (i ? ends : starts)[0]?.station;
+                  const heading = i ? "Destino" : "Origen";
+                  return (
+                    <div key={i} className="endpoint">
+                      <label>
+                        {heading}
+                        <select
+                          value={typeof v === "string" ? v : "@point"}
+                          onChange={(e) => (i ? to : from)(e.target.value)}
+                        >
+                          {typeof v !== "string" && (
+                            <option value="@point">
+                              Punto · {near?.name ?? "Sin cobertura"}
+                            </option>
+                          )}
+                          <option value="">Elige una estación</option>
+                          {[...stations]
+                            .sort((x, y) => x.name.localeCompare(y.name, "es"))
+                            .map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                      {stations.some(
+                        (s) => (i ? s.egress : s.walking)?.edges.length,
+                      ) && (
+                        <button
+                          aria-label={i ? "Marcar destino" : "Marcar origen"}
+                          onClick={() =>
+                            open(i ? "Marcar destino" : "Marcar origen")
+                          }
+                        >
+                          <MapPin size={17} />
+                          {typeof v === "string"
+                            ? "Elegir en el mapa"
+                            : "Cambiar punto"}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
                 <button
                   aria-label="Intercambiar estaciones"
                   onClick={() => {
@@ -464,16 +565,27 @@ function App({ data }: { data: Network }) {
                 </button>
               </div>
               {!a || !b ? (
-                <p>Elige dos estaciones para ver servicios directos.</p>
-              ) : a === b ? (
-                <p>Elige dos estaciones distintas.</p>
+                <p>
+                  Marca dos puntos en el mapa para incluir las caminatas.
+                  También puedes elegir estaciones.
+                </p>
+              ) : !starts.length || !ends.length ? (
+                <p>Sin cobertura peatonal en este sentido. Cambia el punto.</p>
+              ) : a === b ||
+                (typeof a !== "string" &&
+                  typeof b !== "string" &&
+                  a[0] === b[0] &&
+                  a[1] === b[1]) ? (
+                <p>Elige un origen y un destino distintos.</p>
               ) : options.length ? (
                 <>
                   <p>
-                    Servicios directos por número de tramos. Revisa los días y
-                    horarios antes de salir.
+                    {withWalk
+                      ? "Servicios directos por distancia a pie y luego por tramos."
+                      : "Servicios directos por número de tramos."}{" "}
+                    Revisa los días y horarios antes de salir.
                   </p>
-                  {options.map((r) => row(r, true))}
+                  {options.map((result) => row(result.route, result))}
                 </>
               ) : (
                 <p>

@@ -234,3 +234,41 @@ for (const width of [320, 390, 1366]) {
     await expect(panel).toHaveCount(0);
   });
 }
+
+test("mobile journey with both walks", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("/");
+  await page.locator(".plan").click();
+  for (const part of ["origen", "destino"]) {
+    await page.getByRole("button", { name: "Marcar " + part }).click();
+    await expect(
+      page.locator(
+        ".point-map path[d^=M], dialog [role=status]:text('Mapa no disponible')",
+      ),
+    ).toHaveCount(1);
+    test.skip(
+      (await page.getByText("Mapa no disponible", { exact: false }).count()) >
+        0,
+      "WebGL unavailable",
+    );
+    await page.getByRole("button", { name: "Usar centro" }).click();
+  }
+  await page.locator("dialog .row").first().click();
+  await expect(page.locator("g.walk-path")).toHaveCount(2);
+  for (const i of [0, 1]) {
+    await page.getByText("Itinerario", { exact: true }).click();
+    await page.locator(".walk-leg").nth(i).click();
+    await expect(page.locator(".selection")).toContainText(
+      i ? "Posible salida" : "Posible acceso",
+    );
+    await expect(page.locator(".access-pin")).toBeInViewport();
+    expect(
+      (await page.locator(".access-pin").boundingBox())!.y,
+    ).toBeGreaterThan(70);
+    await page.getByText("Ver viaje completo").click();
+  }
+});

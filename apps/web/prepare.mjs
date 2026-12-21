@@ -71,8 +71,9 @@ const stations = data.stations.map(({ id, name }) => {
     },
   );
   const graph = walking[id];
-  if (graph && candidates.length) {
-    for (const [i, [lon, lat, parent]] of graph.tree.entries()) {
+  for (const links of [graph, graph?.egress]) {
+    if (!links || !candidates.length) continue;
+    for (const [i, [lon, lat, parent]] of links.tree.entries()) {
       if (
         !Number.isFinite(lon) ||
         !Number.isFinite(lat) ||
@@ -87,10 +88,10 @@ const stations = data.stations.map(({ id, name }) => {
       }
     }
     if (
-      graph.edges.some(
+      links.edges.some(
         (edge) =>
           edge.length !== 2 ||
-          edge.some((i) => !Number.isInteger(i) || !graph.tree[i]),
+          edge.some((i) => !Number.isInteger(i) || !links.tree[i]),
       )
     )
       throw Error("Invalid walking edge for " + id);
@@ -100,7 +101,11 @@ const stations = data.stations.map(({ id, name }) => {
     name,
     position,
     access: candidates,
-    walking: candidates.length ? graph : undefined,
+    walking:
+      candidates.length && graph
+        ? { tree: graph.tree, edges: graph.edges }
+        : undefined,
+    egress: candidates.length ? graph?.egress : undefined,
   };
 });
 const routes = data.patterns.map((p) => {
