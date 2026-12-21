@@ -72,6 +72,16 @@ def routes(nodes, incoming, candidates, limit=2000):
     return {"tree": tree, "edges": edges}
 
 
+def reverse_edges(incoming):
+    # Searching from station roots on the original outgoing arcs finds
+    # legal paths from the station to the final destination.
+    outgoing = defaultdict(dict)
+    for target, sources in incoming.items():
+        for source, length in sources.items():
+            outgoing[source][target] = length
+    return outgoing
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
@@ -79,10 +89,12 @@ def main():
     args = parser.parse_args()
     nodes, ways, _ = read_map(args.extracts, ("residential", "living_street"))
     incoming = pedestrian_edges(nodes, ways)
+    outgoing = reverse_edges(incoming)
     access = json.loads((args.directory / "access.json").read_text(encoding="utf8"))
     output = {}
     for station, candidates in access.items():
         graph = routes(nodes, incoming, candidates)
+        graph["egress"] = routes(nodes, outgoing, candidates)
         output[station] = graph
         print(station, len(graph["tree"]), len(graph["edges"]))
     target = args.directory / "walking.json"

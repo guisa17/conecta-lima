@@ -6,7 +6,10 @@ import { Plus, Minus, Scan, X, ChevronRight, ExternalLink } from "lucide-react";
 import { walkFrom, type Position, type Walk } from "./walking";
 import type { Station } from "./network";
 
+import type { Journey } from "./journey";
 export default function MapView({
+  journey,
+  leg,
   points,
   active,
   select,
@@ -16,6 +19,8 @@ export default function MapView({
   cover,
   pilot,
 }: {
+  journey?: Journey;
+  leg?: "start" | "end";
   points: Station[];
   active: string;
   accessIndex: number;
@@ -25,7 +30,8 @@ export default function MapView({
   cover: number;
   pilot: boolean;
 }) {
-  const station = points.find((p) => p.id === active);
+  const detail = leg && journey?.[leg];
+  const station = detail?.station ?? points.find((p) => p.id === active);
   const [mode, setMode] = useState<"idle" | "pick" | "gap" | Walk>("idle");
   const [previous, setPrevious] = useState(active);
   if (previous !== active) {
@@ -33,7 +39,7 @@ export default function MapView({
     setMode("idle");
   }
   const picking = mode === "pick" || mode === "gap";
-  const walk = typeof mode === "object" ? mode : null;
+  const walk = detail?.walk ?? (typeof mode === "object" ? mode : null);
   const graph = station?.walking;
   const current = walk?.index ?? accessIndex;
   const access = station?.access[current];
@@ -61,115 +67,19 @@ export default function MapView({
             8
         ]
       : "";
-  const host = useRef<HTMLDivElement>(null);
-  const [map, setMap] = useState<GLMap>();
-  const [simple, setSimple] = useState(false);
-  const [local, setLocal] = useState(true);
-  const [, refresh] = useState(0);
-  useEffect(() => {
-    let m: GLMap | undefined,
-      closed = false;
-    const abort = new AbortController();
-    async function start() {
-      const gl = await import("maplibre-gl");
-      gl.setWorkerUrl(workerUrl);
-      if (closed) return;
-      const style: StyleSpecification = {
-        version: 8,
-        sources: {
-          streets: { type: "geojson", data: location.origin + "/streets.json" },
-        },
-        layers: [
-          {
-            id: "land",
-            type: "background",
-            paint: { "background-color": "#e8edf2" },
-          },
-          {
-            id: "roads",
-            type: "line",
-            source: "streets",
-            paint: {
-              "line-color": "#fff",
-              "line-width": [
-                "interpolate",
-                ["linear"],
-                ["zoom"],
-                10,
-                ["*", 0.4, ["get", "level"]],
-                15,
-                ["*", 2, ["get", "level"]],
-              ],
-            },
-          },
-        ],
-      };
-      const instance = new gl.Map({
-        container: host.current!,
-        style,
-        center: points[0].position,
-        zoom: 11,
-        attributionControl: false,
-        dragRotate: false,
-        touchPitch: false,
-        maxZoom: 18,
-        minZoom: 9,
-        renderWorldCopies: false,
-      });
-      m = instance;
-      instance.touchZoomRotate.disableRotation();
-      instance.on("move", () => refresh((i) => i + 1));
-      setMap(instance);
-      if (!pilot) return;
-      try {
-        const res = await fetch(
-          "https://tiles.openfreemap.org/styles/positron",
-          { signal: abort.signal },
-        );
-        if (!res.ok) return;
-        const base: StyleSpecification = await res.json();
-        if (closed) return;
-        for (const layer of base.layers) {
-          if (layer.type === "symbol")
-            layer.minzoom = Math.max(13, layer.minzoom ?? 0);
-          if (layer.type === "fill" && /water/.test(layer.id))
-            layer.paint = { ...layer.paint, "fill-color": "#b3dcf4" };
-          if (layer.type === "fill" && /park|grass|wood/.test(layer.id))
-            layer.paint = { ...layer.paint, "fill-color": "#c5e6cf" };
-        }
-        base.sources.streets = style.sources.streets;
-        base.layers = base.layers.filter(
-          (layer) => !layer.id.startsWith("highway-shield"),
-        );
-        base.layers.push(style.layers[1]);
-        instance.on("idle", () => {
-          if (closed || !instance.getLayer("roads")) return;
-          const hasMap = instance
-            .queryRenderedFeatures()
-            .some((f) => f.source !== "streets");
-          const next = hasMap ? "none" : "visible";
-          if (
-            (instance.getLayoutProperty("roads", "visibility") ?? "visible") !==
-            next
-          )
-            instance.setLayoutProperty("roads", "visibility", next);
-          setLocal(!hasMap);
-        });
-        instance.setStyle(base, { diff: false });
-      } catch {
-        /* Retain the local street layer when offline. */
-      }
-    }
-    start().catch(() => {
-      if (!closed) setSimple(true);
-    });
-    return () => {
-      closed = true;
-      abort.abort();
-      m?.remove();
-    };
-  }, []);
-  const extrema = (axis: number) => points.map((s) => s.position[axis]);
+  const { host, map, simple, local } = useBasemap(points[0].position, pilot);
+  const paths = walk
+    ? [{ walk, exit: leg === "end" }]
+    : journey && !active
+      ? [
+          { walk: journey.start.walk, exit: false },
+          { walk: journey.end.walk, exit: true },
+        ]
+      : [];
+  const extrema = (axis: number) => [
+    ...points.map((s) => s.position[axis]),
+    ...paths.flatMap((p) => p.walk?.path.map((pos) => pos[axis]) ?? []),
+  ];
   const west = Math.min(...extrema(0)),
     east = Math.max(...extrema(0)),
     south = Math.min(...extrema(1)),
@@ -223,7 +133,7 @@ export default function MapView({
   useEffect(() => {
     if (!map) return;
     function frame(duration: number) {
-      const s = points.find((p) => p.id === active);
+      const s = station;
       if (!map) return;
       const { left, inset, width, height } = bounds();
       if (!s) return fit(duration);
@@ -243,7 +153,8 @@ export default function MapView({
         center[1] = (north + south) / 2;
         const resolution = Math.max(
           ((east - west) * 108800) / Math.max(60, width - 104),
-          ((north - south) * 111200) / Math.max(60, height - 240),
+          ((north - south) * 111200) /
+            Math.max(60, height - (detail ? 282 : 240)),
         );
         zoom = Math.min(
           picking && graph && graph.tree.length > 40 ? 16.5 : 18,
@@ -267,7 +178,7 @@ export default function MapView({
           (inset -
             cover -
             (access
-              ? mode === "idle" && graph?.edges.length
+              ? !detail && mode === "idle" && graph?.edges.length
                 ? 194
                 : 140
               : 0)) /
@@ -293,7 +204,7 @@ export default function MapView({
     frame(firstFrame.current ? 0 : 380);
     firstFrame.current = false;
     return () => resize.disconnect();
-  }, [map, cover, active, points, access, picking, walk, graph]);
+  }, [map, cover, active, points, access, picking, walk, graph, journey, leg]);
   const w = host.current?.clientWidth || 360,
     h = host.current?.clientHeight || 400;
   const projected = points.map((s, i) => ({
@@ -341,13 +252,13 @@ export default function MapView({
         break;
       }
     });
-  const origin = map && walk && map.project(walk.path[0]);
+
   const networkPoints =
     map && picking && graph?.tree.map(([x, y]) => map.project([x, y]));
   const path = projected.map((p) => [p.x, p.y].join(",")).join(" ");
   return (
     <section
-      className={mode === "idle" ? "map" : "map walking"}
+      className={mode === "idle" && !detail ? "map" : "map walking"}
       aria-label="Mapa del recorrido"
     >
       <div ref={host} className="tiles" />
@@ -392,37 +303,43 @@ export default function MapView({
               .join("")}
           />
         )}
-        {map && walk && origin && (
-          <>
-            {[9, 5].map((size) => (
-              <polyline
-                key={size}
-                className="walk-path"
-                points={walk.path
-                  .map((pos) => {
-                    const p = map.project(pos);
-                    return p.x + "," + p.y;
-                  })
-                  .join(" ")}
-                stroke={size === 9 ? "white" : "#00645b"}
-                fill="none"
-                strokeWidth={size}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            ))}
-            <circle
-              cx={origin.x}
-              cy={origin.y}
-              r="8"
-              stroke="white"
-              strokeWidth="3"
-              fill="#1252aa"
-            />
-          </>
-        )}
+        {map &&
+          paths.map(({ walk, exit }) => {
+            if (!walk) return null;
+            const origin = map.project(exit ? walk.path.at(-1)! : walk.path[0]);
+            return (
+              <g key={exit ? "end" : "start"} className="walk-path">
+                {[9, 5].map((size) => (
+                  <polyline
+                    key={size}
+                    className="walk-path"
+                    points={walk.path
+                      .map((pos) => {
+                        const p = map.project(pos);
+                        return p.x + "," + p.y;
+                      })
+                      .join(" ")}
+                    stroke={size === 9 ? "white" : "#00645b"}
+                    fill="none"
+                    strokeWidth={size}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                ))}
+                <circle
+                  cx={origin.x}
+                  cy={origin.y}
+                  r="8"
+                  stroke="white"
+                  strokeWidth="3"
+                  fill="#1252aa"
+                />
+              </g>
+            );
+          })}
       </svg>
       {mode === "idle" &&
+        !detail &&
         projected.map(({ id, x, y, name }, i) => (
           <button
             key={id}
@@ -487,9 +404,10 @@ export default function MapView({
                   min a pie
                 </span>
                 <small>
-                  Posible acceso {current + 1} · {side}.{" "}
+                  {leg === "end" ? "Posible salida" : "Posible acceso"}{" "}
+                  {current + 1} · {side}.{" "}
                   {walk.adjustment >= 1
-                    ? "Inicio ajustado " + Math.round(walk.adjustment) + " m. "
+                    ? "Punto ajustado " + Math.round(walk.adjustment) + " m. "
                     : ""}
                   Paso por confirmar.
                 </small>
@@ -517,7 +435,9 @@ export default function MapView({
             <X size={18} />
           </button>
           <footer>
-            {mode !== "idle" ? (
+            {detail ? (
+              <button onClick={() => select("")}>Ver viaje completo</button>
+            ) : mode !== "idle" ? (
               <>
                 {mode === "gap" && pilot && (
                   <a
@@ -649,4 +569,116 @@ export default function MapView({
       </small>
     </section>
   );
+}
+
+export function useBasemap(initial: Position, pilot: boolean) {
+  const host = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<GLMap>();
+  const [simple, setSimple] = useState(false);
+  const [local, setLocal] = useState(true);
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    let m: GLMap | undefined,
+      closed = false;
+    const abort = new AbortController();
+    async function start() {
+      const gl = await import("maplibre-gl");
+      gl.setWorkerUrl(workerUrl);
+      if (closed) return;
+      const style: StyleSpecification = {
+        version: 8,
+        sources: {
+          streets: { type: "geojson", data: location.origin + "/streets.json" },
+        },
+        layers: [
+          {
+            id: "land",
+            type: "background",
+            paint: { "background-color": "#e8edf2" },
+          },
+          {
+            id: "roads",
+            type: "line",
+            source: "streets",
+            paint: {
+              "line-color": "#fff",
+              "line-width": [
+                "interpolate",
+                ["linear"],
+                ["zoom"],
+                10,
+                ["*", 0.4, ["get", "level"]],
+                15,
+                ["*", 2, ["get", "level"]],
+              ],
+            },
+          },
+        ],
+      };
+      const instance = new gl.Map({
+        container: host.current!,
+        style,
+        center: initial,
+        zoom: 11,
+        attributionControl: false,
+        dragRotate: false,
+        touchPitch: false,
+        maxZoom: 18,
+        minZoom: 9,
+        renderWorldCopies: false,
+      });
+      m = instance;
+      instance.touchZoomRotate.disableRotation();
+      instance.on("move", () => refresh((i) => i + 1));
+      setMap(instance);
+      if (!pilot) return;
+      try {
+        const res = await fetch(
+          "https://tiles.openfreemap.org/styles/positron",
+          { signal: abort.signal },
+        );
+        if (!res.ok) return;
+        const base: StyleSpecification = await res.json();
+        if (closed) return;
+        for (const layer of base.layers) {
+          if (layer.type === "symbol")
+            layer.minzoom = Math.max(13, layer.minzoom ?? 0);
+          if (layer.type === "fill" && /water/.test(layer.id))
+            layer.paint = { ...layer.paint, "fill-color": "#b3dcf4" };
+          if (layer.type === "fill" && /park|grass|wood/.test(layer.id))
+            layer.paint = { ...layer.paint, "fill-color": "#c5e6cf" };
+        }
+        base.sources.streets = style.sources.streets;
+        base.layers = base.layers.filter(
+          (layer) => !layer.id.startsWith("highway-shield"),
+        );
+        base.layers.push(style.layers[1]);
+        instance.on("idle", () => {
+          if (closed || !instance.getLayer("roads")) return;
+          const hasMap = instance
+            .queryRenderedFeatures()
+            .some((f) => f.source !== "streets");
+          const next = hasMap ? "none" : "visible";
+          if (
+            (instance.getLayoutProperty("roads", "visibility") ?? "visible") !==
+            next
+          )
+            instance.setLayoutProperty("roads", "visibility", next);
+          setLocal(!hasMap);
+        });
+        instance.setStyle(base, { diff: false });
+      } catch {
+        /* Retain the local street layer when offline. */
+      }
+    }
+    start().catch(() => {
+      if (!closed) setSimple(true);
+    });
+    return () => {
+      closed = true;
+      abort.abort();
+      m?.remove();
+    };
+  }, []);
+  return { host, map, simple, local };
 }

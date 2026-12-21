@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.walking import pedestrian_edges, routes
+from scripts.walking import pedestrian_edges, reverse_edges, routes
 
 
 class WalkingTest(unittest.TestCase):
@@ -31,6 +31,14 @@ class WalkingTest(unittest.TestCase):
             self.assertNotIn([0, 0], [row[:2] for row in self.graph(150)["tree"]])
         self.nodes[1][1]["barrier"] = "turnstile"
         self.assertEqual(self.graph()["edges"], [])
+
+    def test_one_way_exit(self):
+        incoming = pedestrian_edges(self.nodes, self.ways)
+        exit_graph = routes(self.nodes, reverse_edges(incoming), self.targets)
+        point = list(self.nodes[4][0])
+        self.assertNotIn(point, [row[:2] for row in self.graph()["tree"]])
+        node = next(r for r in exit_graph["tree"] if r[:2] == point)
+        self.assertEqual(exit_graph["tree"][node[2]][2], -2)
 
     def test_stale_access(self):
         self.targets[0]["position"] = [1, 0]

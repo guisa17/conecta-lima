@@ -1,4 +1,10 @@
-# Walking to a candidate access
+# Planning a direct journey
+
+[Issue #20](https://github.com/guisa17/conecta-lima/issues/20) · Choose **¿A dónde vas?** and select stations or mark points on highlighted paths. The area selector only centers the map. The planner considers every station connected to the nearest mapped segment within the snap tolerance. It pairs boarding and alighting stations in service order and ranks direct options by total walking distance, then bus segments. Check the displayed service calendar separately. The line connects stops in sequence. The prototype has no bus travel times or live predictions.
+
+Open **Itinerario** and select either walk for a closer view. The entry and exit graphs are independent. A second search follows outgoing arcs from the candidates and the client displays the resulting path in travel order. Swapping endpoints recomputes both walks. A station endpoint omits that walk. Missing coverage never creates a straight-line walk.
+
+## Walking to a candidate access
 
 [Issue #18](https://github.com/guisa17/conecta-lima/issues/18) · Local pilot review, 2026-12-20.
 
