@@ -26,6 +26,15 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.claim()),
   );
 });
+// The page asks for this on start. Other open tabs still need the old files.
+self.addEventListener("message", (event) => {
+  if (event.data !== "activate") return;
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((open) => open.length <= 1 && self.skipWaiting()),
+  );
+});
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const { origin, pathname } = new URL(event.request.url);

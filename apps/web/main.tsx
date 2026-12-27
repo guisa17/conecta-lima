@@ -898,6 +898,16 @@ function App({ data }: { data: Network }) {
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
     .register("sw.js")
+    .then(({ waiting }) => {
+      // A version downloaded earlier. Switch now, before the trip starts.
+      if (!waiting || !navigator.serviceWorker.controller) return;
+      navigator.serviceWorker.addEventListener(
+        "controllerchange",
+        () => location.reload(),
+        { once: true },
+      );
+      waiting.postMessage("activate");
+    })
     .catch(() => console.warn("Caché local no disponible"));
 const root = createRoot(document.getElementById("root")!);
 fetch("network.json")

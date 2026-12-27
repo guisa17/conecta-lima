@@ -16,7 +16,7 @@ SITE_URL=https://guisa17.github.io/conecta-lima/ pnpm --filter @conecta/web test
 
 ## How a phone updates
 
-The service worker keeps a complete version for offline use. When a new one is published, the phone downloads it in the background on the next start with a connection. Open tabs keep the old version. Close every tab or the installed app, then open it again to use the new one.
+The service worker keeps a complete version for offline use. When a new one is published, the phone downloads it in the background on the next start with a connection. The start after that switches to it. While another tab is open, both keep the old version. To force an update, close the app and open it twice with a connection.
 
 ## Roll back
 
