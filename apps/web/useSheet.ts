@@ -33,7 +33,6 @@ export function useSheet(level: Level, change: (level: Level) => void) {
     speed: number;
   } | null>(null);
   const moved = useRef(false);
-  const tapped = useRef(false);
   useLayoutEffect(() => {
     const sheet = ref.current!;
     const head = sheet.querySelector<HTMLElement>(".summary")!;
@@ -94,7 +93,6 @@ export function useSheet(level: Level, change: (level: Level) => void) {
     // Capture on the pressed button so that stationary taps still reach it.
     const target = (e.target as Element).closest("button") ?? e.currentTarget;
     target.setPointerCapture(e.pointerId);
-    tapped.current = false;
     moved.current = false;
     stop();
     drag.current = {
@@ -134,8 +132,20 @@ export function useSheet(level: Level, change: (level: Level) => void) {
       if (!d.axis && e.pointerType === "touch") {
         const button = (e.target as Element).closest("button");
         if (button) {
-          tapped.current = true;
           button.click();
+          // The late native click can land on whatever this one just opened.
+          const swallow = (event: MouseEvent) => {
+            if (!event.detail) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            release();
+          };
+          const release = () => {
+            window.removeEventListener("click", swallow, true);
+            window.removeEventListener("pointerdown", release, true);
+          };
+          window.addEventListener("click", swallow, true);
+          window.addEventListener("pointerdown", release, true);
         }
       }
       if (d.axis === "x" && Math.abs(e.clientX - d.x) >= 64) swipe?.();
@@ -165,7 +175,7 @@ export function useSheet(level: Level, change: (level: Level) => void) {
       settle(level);
     },
     onClickCapture: (e: React.MouseEvent) => {
-      if ((tapped.current || moved.current) && e.detail) {
+      if (moved.current && e.detail) {
         e.preventDefault();
         e.stopPropagation();
       }
