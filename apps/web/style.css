@@ -976,7 +976,7 @@ main[data-level="0"] .tabs[inert] {
   border-radius: 5px;
 }
 
-.fields + p:has(+ h3) {
+.departure + p:has(+ h3) {
   margin: 10px 0;
   font-size: 13px;
   line-height: 1.4;
@@ -988,4 +988,44 @@ article h3 {
 .estimate p {
   margin: 0;
   line-height: 1.45;
+}
+.departure {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+.departure label {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.departure input {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 9px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 16px;
+}
+.departure button {
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 14px;
+  background: var(--soft);
+}
+.departure button[aria-pressed="true"] {
+  background: #00645b;
+  color: white;
+}
+.more summary {
+  cursor: pointer;
+  padding: 14px 6px;
+  font-size: 14px;
+  font-weight: 650;
 }
