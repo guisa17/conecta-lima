@@ -28,6 +28,14 @@ import {
   type Journey,
 } from "./journey";
 import { hours, type Network, type Route } from "./network";
+import {
+  dateText,
+  dayOn,
+  dayText,
+  limaDate,
+  specialDates,
+  weekdayText,
+} from "./calendar";
 import "./style.css";
 
 function code(r: Route) {
@@ -44,7 +52,11 @@ function code(r: Route) {
   );
 }
 function App({ data }: { data: Network }) {
-  const { routes, stations, pilot } = data;
+  const { routes, stations, pilot, validity } = data;
+  const today = limaDate();
+  const covered = validity.from <= today && today <= validity.through;
+  const suspended = (r: Route) =>
+    dayOn(r, validity, today).status === "unavailable";
   const [offline, setOffline] = useState(!navigator.onLine);
   useEffect(() => {
     const sync = () => setOffline(!navigator.onLine);
@@ -165,6 +177,20 @@ function App({ data }: { data: Network }) {
     } else dialog.current?.close();
     search("");
   }, [modal]);
+  const dates = (r: Route) => (
+    <>
+      <p className="today">
+        Hoy
+        <b>{dayText(dayOn(r, validity, today))}</b>
+      </p>
+      {specialDates(r, today).map(([date, day]) => (
+        <p key={date}>
+          {weekdayText(date)}
+          <b>{dayText(day)}</b>
+        </p>
+      ))}
+    </>
+  );
   const row = (r: Route, result?: Journey) => (
     <button
       className="row"
@@ -207,6 +233,11 @@ function App({ data }: { data: Network }) {
                   .join(" · ") || "Sin horario")
               : name(r.stops[0]) + " → " + name(r.stops.at(-1)!)}
         </small>
+        {result &&
+          (suspended(r) ||
+            (result.transfer && suspended(result.transfer.next))) && (
+            <small className="suspended">Hoy sin servicio</small>
+          )}
       </span>
       {r.id === route.id && !result ? <Check /> : <ChevronRight />}
     </button>
@@ -397,6 +428,7 @@ function App({ data }: { data: Network }) {
                     {route.name} hacia {name(route.stops.at(-1)!)}
                   </strong>
                 )}
+                {dates(route)}
                 {times.map((t) => (
                   <p key={t.day}>
                     {t.day}
@@ -410,6 +442,7 @@ function App({ data }: { data: Network }) {
                       {transfer.next.name} hacia{" "}
                       {name(transfer.next.stops.at(-1)!)}
                     </strong>
+                    {dates(transfer.next)}
                     {hours(transfer.next).map((t) => (
                       <p key={t.day}>
                         {t.day}
@@ -426,6 +459,13 @@ function App({ data }: { data: Network }) {
                       </a>
                     )}
                   </>
+                )}
+                {!covered && (
+                  <p>
+                    Los datos cargados no cubren hoy. Van del{" "}
+                    {dateText(validity.from)} al {dateText(validity.through)} de{" "}
+                    {validity.through.slice(0, 4)}.
+                  </p>
                 )}
                 <p>
                   Hora de Lima. Las franjas corresponden al servicio, no a la
@@ -685,6 +725,7 @@ function App({ data }: { data: Network }) {
                 <>
                   <p>
                     Incluye 5–15 min de espera por bus. Verifica los horarios.
+                    {!covered && " Los datos cargados no cubren hoy."}
                   </p>
                   {options.length > 0 && <h3>Directos</h3>}
                   {options.map((result) => row(result.route, result))}

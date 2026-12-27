@@ -11,17 +11,27 @@ export type Station = {
   name: string;
   position: [number, number];
 };
+export type ServiceDay = {
+  status: "scheduled" | "unavailable" | "unknown";
+  windows: { start: string; end: string }[];
+};
 export type Route = {
   id: string;
   service: string;
   name: string;
   north: boolean;
   stops: string[];
-  week: Partial<Record<string, { windows: { start: string; end: string }[] }>>;
+  week: Partial<Record<string, ServiceDay>>;
+  exceptions: Record<string, ServiceDay>;
   link: string | null;
   date: string;
 };
-export type Network = { pilot: boolean; stations: Station[]; routes: Route[] };
+export type Network = {
+  pilot: boolean;
+  validity: { from: string; through: string };
+  stations: Station[];
+  routes: Route[];
+};
 export function direct(routes: Route[], a: string, b: string) {
   return routes
     .filter(
