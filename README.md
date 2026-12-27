@@ -6,14 +6,18 @@
 
 An open research project and journey planner for Lima’s public transport, starting with the Metropolitano.
 
-**Mobile explorer · Alpha.** Pick a service, switch directions or compare direct and one-transfer trips with estimated durations between stations or points on [mapped walking paths](docs/walking.md). Open the itinerary to inspect the walks before and after the bus ride. It uses [real but unconfirmed data](data/metropolitano/README.md) read from ATU service cards and OpenStreetMap. Lines connect stops in order and only approximate the path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
+**[Open the app](https://guisa17.github.io/conecta-lima/)** · Independent pilot, not an official ATU service. Hours and entrances are still to be confirmed.
+
+**Mobile explorer · Alpha.** Choose when to leave, search a place or street offline or use your location. Pick a service, switch directions or compare direct and one-transfer trips with estimated durations between stations or points on [mapped walking paths](docs/walking.md). Open the itinerary to inspect the walks before and after the bus ride. It uses [real but unconfirmed data](data/metropolitano/README.md) read from ATU service cards and OpenStreetMap. Lines connect stops in order and only approximate the path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
 
 <p>
-  <img src="docs/explorer.png" width="265" alt="Demo map" />
-  <img src="docs/stops.png" width="265" alt="Stop list in dark mode" />
+  <img src="docs/explorer.png" width="265" alt="Map of Expreso 1 with real stops" />
+  <img src="docs/planner.png" width="265" alt="Trip options in dark mode" />
 </p>
 
-The first pilot will let riders choose two points, compare walking connections and Metropolitano services, and check direction, transfers and data freshness.
+To install it, open the link on your phone. In Chrome on Android, use the menu and **Install app** or **Add to Home screen**. In Safari on iPhone, use **Share** and **Add to Home Screen**. After the first load it also works offline. Your location is read only when you tap the button, and the app neither stores nor sends it.
+
+Walking paths cover part of the corridor. Outside them the app says so and offers nearby stations. The [field check](docs/field-check.md) is pending.
 
 The research track will study queues and passenger flows, simulate travel demand and compare operational changes with proposed infrastructure investments. Observations, estimates and simulations will be labeled separately.
 
@@ -27,7 +31,7 @@ pnpm check
 pnpm dev
 ```
 
-The default build uses the published data. `pnpm build:synthetic` uses a fictional fixture. With Chrome installed, run either build followed by `pnpm --filter @conecta/web test:ui`. The production build caches the interface and local data after the first load on HTTPS or localhost. Detailed basemap tiles require a connection.
+The default build uses the published data. `pnpm build:synthetic` uses a fictional fixture. With Chrome installed, run either build followed by `pnpm --filter @conecta/web test:ui`. The production build caches the interface and local data after the first load on HTTPS or localhost. Detailed basemap tiles require a connection. See [release and rollback](docs/release.md).
 
 Code is licensed under [MIT](LICENSE). Data derived from OpenStreetMap is under [ODbL](data/metropolitano/osm/LICENSE.md). Other third-party data retains its own terms.
 

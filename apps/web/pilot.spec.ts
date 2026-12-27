@@ -141,6 +141,12 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
   await expect(page.locator(".plan")).toContainText("Sin conexión");
   await expect(page.locator(".picker")).toBeVisible();
   await expect(page.locator(".marker").first()).toBeAttached();
+  await page.locator(".plan").tap();
+  await page.getByRole("button", { name: "Buscar destino" }).tap();
+  // "Museo" matches places in both datasets and no station.
+  await page.getByLabel("Buscar lugar, calle o estación").fill("museo");
+  await expect(page.locator("dialog .row").first()).toContainText("Museo");
+  await page.getByRole("button", { name: "Cerrar" }).tap();
   await page.getByRole("button", { name: "Horarios" }).tap();
   await expect(page.locator(".hours")).toBeVisible();
   await page.close();

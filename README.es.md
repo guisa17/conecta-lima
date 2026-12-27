@@ -6,14 +6,18 @@
 
 Proyecto de investigación abierta y planificador de viajes para el transporte público de Lima, empezando por el Metropolitano.
 
-**Explorador móvil · Alfa.** Elige un servicio, cambia de sentido o compara la duración estimada de viajes directos o con un transbordo entre estaciones o puntos de la [red peatonal](docs/walking.md). Abre el itinerario para revisar las caminatas antes y después del viaje en bus. Usa [datos reales por confirmar](data/metropolitano/README.md) tomados de las fichas de la ATU y de OpenStreetMap. Las líneas conectan las paradas en orden y solo aproximan el recorrido. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
+**[Abrir la app](https://guisa17.github.io/conecta-lima/)** · Piloto independiente, no oficial de la ATU. Los horarios y accesos están por confirmar.
+
+**Explorador móvil · Alfa.** Elige cuándo sales, busca un lugar o una calle sin conexión o usa tu ubicación. Elige un servicio, cambia de sentido o compara la duración estimada de viajes directos o con un transbordo entre estaciones o puntos de la [red peatonal](docs/walking.md). Abre el itinerario para revisar las caminatas antes y después del viaje en bus. Usa [datos reales por confirmar](data/metropolitano/README.md) tomados de las fichas de la ATU y de OpenStreetMap. Las líneas conectan las paradas en orden y solo aproximan el recorrido. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
 
 <p>
-  <img src="docs/explorer.png" width="265" alt="Mapa de la demo" />
-  <img src="docs/stops.png" width="265" alt="Paradas en modo oscuro" />
+  <img src="docs/explorer.png" width="265" alt="Mapa del Expreso 1 con paradas reales" />
+  <img src="docs/planner.png" width="265" alt="Opciones de viaje en modo oscuro" />
 </p>
 
-El primer piloto permitirá elegir dos puntos, comparar tramos a pie y servicios del Metropolitano, y consultar el sentido, los transbordos y la fecha de actualización de los datos.
+Para instalarla, abre el enlace en tu celular. En Chrome para Android, usa el menú y **Instalar app** o **Agregar a la pantalla principal**. En Safari para iPhone, usa **Compartir** y **Agregar a inicio**. Tras la primera carga también funciona sin conexión. Tu ubicación se lee solo cuando tocas el botón, y la app no la guarda ni la envía.
+
+Los caminos peatonales cubren parte del corredor. Fuera de ellos, la app lo avisa y ofrece estaciones cercanas. La [comprobación en campo](docs/field-check.md) está pendiente.
 
 La investigación estudiará las colas y los flujos de pasajeros, simulará la demanda de viajes y comparará cambios operativos con inversiones en infraestructura propuestas. Se distinguirán las observaciones, las estimaciones y las simulaciones.
 
@@ -27,7 +31,7 @@ pnpm check
 pnpm dev
 ```
 
-La compilación estándar usa los datos publicados. `pnpm build:synthetic` usa una muestra ficticia. Con Chrome instalado, ejecuta cualquiera de las dos y luego `pnpm --filter @conecta/web test:ui`. La versión compilada guarda la interfaz y los datos locales tras la primera carga en HTTPS o localhost. El mapa detallado requiere conexión.
+La compilación estándar usa los datos publicados. `pnpm build:synthetic` usa una muestra ficticia. Con Chrome instalado, ejecuta cualquiera de las dos y luego `pnpm --filter @conecta/web test:ui`. La versión compilada guarda la interfaz y los datos locales tras la primera carga en HTTPS o localhost. El mapa detallado requiere conexión. Consulta cómo [publicar y revertir](docs/release.md).
 
 Código bajo [MIT](LICENSE). Los datos derivados de OpenStreetMap están bajo [ODbL](data/metropolitano/osm/LICENSE.md). Los demás datos de terceros conservan sus condiciones de uso.
 
