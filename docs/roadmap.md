@@ -13,27 +13,27 @@ These targets depend on evidence and data availability.
 
 ## Progress toward M1
 
-| Step                                                             | Status                                                                                          |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 1. Bootstrap the repository and quality checks                   | Done                                                                                            |
-| 2. Audit data sources, freshness, reuse rights and gaps          | Done. Reuse rights remain unverified                                                            |
-| 3. Validate versioned service patterns                           | Done with synthetic data                                                                        |
-| 4. Render directions, stops and express services on a mobile map | Done                                                                                            |
-| 5. Test direct, transfer, reverse, unavailable and disconnected  | Partial. The contract resolves unavailable dates, but the app receives only the weekly calendar |
-| 6. Connect walking paths to entrances and show uncertainty       | Done with provisional access points. Field checks are pending                                   |
-| 7. Ship a scoped HTTPS pilot with smoke tests and rollback       | Not started. Needs reuse clearance and field checks                                             |
+| Step                                                             | Status                                                                           |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1. Bootstrap the repository and quality checks                   | Done                                                                             |
+| 2. Audit data sources, freshness, reuse rights and gaps          | Done. Reuse rights remain unverified                                             |
+| 3. Validate versioned service patterns                           | Done with synthetic data                                                         |
+| 4. Render directions, stops and express services on a mobile map | Done                                                                             |
+| 5. Test direct, transfer, reverse, unavailable and disconnected  | Partial. Suspended dates and validity reach the app. Departure times are pending |
+| 6. Connect walking paths to entrances and show uncertainty       | Done with provisional access points. Field checks are pending                    |
+| 7. Ship a scoped HTTPS pilot with smoke tests and rollback       | Not started. Needs reuse clearance and field checks                              |
 
 ## Remaining work for M1
 
-1. Carry calendar exceptions and dataset validity into the app. `prepare.mjs` currently drops both, so a suspended date still shows its weekly hours.
-2. Filter direct and transfer trips by departure date and time in Lima, building on step 1 ([issue 24](https://github.com/guisa17/conecta-lima/issues/24)).
-3. Measure how many options the pilot network returns per search and hide those that another option beats on time, walking and changes.
-4. Add offline place search and opt-in device location (issue 24).
-5. Confirm entrances, platforms and service hours in the field, starting with Matellini ↔ Balta.
-6. Settle the reuse terms of ATU data, or limit the public pilot to data with clear terms.
-7. Publish the HTTPS pilot with coverage notes, smoke tests and rollback instructions.
-
-Steps 1 to 4 can proceed with synthetic data. Steps 5 and 6 depend on the maintainer and gate step 7.
+- [x] Record the plan and the Claude Code entry point ([PR 25](https://github.com/guisa17/conecta-lima/pull/25)).
+- [x] Carry calendar exceptions and dataset validity into the app ([PR 26](https://github.com/guisa17/conecta-lima/pull/26)).
+- [x] Align the definition of done with CI and state what Graphify covers.
+- [ ] Publish reviewed station, service and walking data with sources, dates and licenses, and use it by default.
+- [ ] Filter direct and transfer trips by departure date and time in Lima ([issue 24](https://github.com/guisa17/conecta-lima/issues/24)).
+- [ ] Measure how many options the network returns per search and hide those that another option beats on time, walking and changes.
+- [ ] Add offline place search and opt-in device location (issue 24).
+- [ ] Publish the HTTPS pilot with coverage notes, smoke tests and rollback instructions.
+- [ ] Confirm entrances, platforms, directions and service hours in the field, starting with Matellini ↔ Balta. This depends on the maintainer.
 
 ## First research question
 

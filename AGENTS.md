@@ -19,7 +19,7 @@ Use issues for work that needs scope, acceptance criteria or a handoff. Small fi
 Before requesting review:
 
 - Map each acceptance criterion to evidence, a reproducible command or a named gap. Never mark a blocked check as passed.
-- Run `pnpm check`, targeted tests and any relevant clean-install or integration checks. Data audits need repeatable verification and offline checks. Keep raw inputs out of Git. For optional tools, test actual queries and distinguish configuration from a verified live integration.
+- Run everything CI runs, with Node 24: `pnpm check`, `python3 -B -m unittest discover -s test -p "test_*.py"`, `pnpm build` and `pnpm --filter @conecta/web test:ui`, in that order. `pnpm check` alone skips type checking, the Python tests and the UI tests. Add targeted, clean-install or integration checks when relevant. Data audits need repeatable verification and offline checks. Keep raw inputs out of Git. For optional tools, test actual queries and distinguish configuration from a verified live integration.
 - Review the diff for secrets, private notes, generated files and unrelated changes. Update docs, paired READMEs when affected, decisions and handoff notes.
 - Push the scoped branch. Link the issue with `Closes #<number>` in the PR body. Verify the latest head and required checks with `gh pr checks <number> --watch`. Fix failures and recheck after every push.
 - Report PR URL, commit SHA, results and remaining risks. For parallel changes, request independent review of the combined result in isolation. Respect delegation limits.
@@ -30,7 +30,7 @@ Before merging, obtain explicit maintainer approval for that PR. Recheck the rev
 
 - Use English for engineering artifacts and Spanish for passenger-facing text. Keep official place names intact and update both READMEs together.
 - Use short branches, Conventional Commits and squash PRs. The maintainer decides what merges. Never publish credentials, precise travel histories or unlicensed datasets.
-- Keep changes small. Establish a failing regression case before fixing a bug. Run `pnpm check` and report any skipped checks.
+- Keep changes small. Establish a failing regression case before fixing a bug. Run the CI commands listed above and report any skipped checks.
 - Label observations, estimates and simulations separately. Never infer boardings or queues from validations alone. Record sources, dates, licensing and coverage.
 - Record consequential decisions in docs/adr. Update the context index when milestones or next steps change. Do not rely on chat history.
 - Use one writer per scope. Delegate only on request. An independent reviewer should cite files, reproduction steps and risks. Do not treat generated graphs as evidence.
@@ -39,4 +39,4 @@ Before merging, obtain explicit maintainer approval for that PR. Recheck the rev
 
 Use the [vault and handoff guide](docs/context.md) or the [project skill](.agents/skills/conecta-context/SKILL.md) to resume work. Link durable notes from their topic. Keep private notes outside Git. Check the worktree root before editing and preserve concurrent links.
 
-Start with text search. For optional local Graphify navigation, review staged inputs and run the [refresh and query workflow](docs/context.md). Verify hits in source. Keep graphs local to this worktree and leave global tools and hooks unchanged.
+Start with text search. Optional local Graphify navigation covers only `scripts/` and `test/`, so search `apps/web` directly. Review staged inputs and run the [refresh and query workflow](docs/context.md). Verify hits in source. Keep graphs local to this worktree and leave global tools and hooks unchanged.
