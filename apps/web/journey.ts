@@ -1,4 +1,5 @@
 import { direct, type Station, type Route, type Network } from "./network.ts";
+import type { Spot } from "./places.ts";
 import { walkFrom, type Walk, type Position } from "./walking.ts";
 import { compatibleDays, estimate, type Estimate } from "./timing.ts";
 import {
@@ -8,7 +9,12 @@ import {
   type Departure,
   type Service,
 } from "./departure.ts";
-export type Endpoint = string | Position;
+export type Endpoint = string | Position | Spot;
+export function samePoint(a: Endpoint, b: Endpoint) {
+  if (typeof a === "string" || typeof b === "string") return a === b;
+  const [p, q] = [a, b].map((e) => (Array.isArray(e) ? e : e.position));
+  return p[0] === q[0] && p[1] === q[1];
+}
 export type Leg = { station: Station; walk?: Walk };
 export type Journey = {
   start: Leg;
@@ -32,11 +38,14 @@ export function connections(
     return stations
       .filter((s) => s.id === point)
       .map((station) => ({ station }));
+  const { position, tolerance = undefined } = Array.isArray(point)
+    ? { position: point }
+    : point;
   const matches: Leg[] = [];
   for (const station of stations) {
     const graph = exit ? station.egress : station.walking;
     if (!graph) continue;
-    const walk = walkFrom(graph, point);
+    const walk = walkFrom(graph, position, tolerance);
     if (!walk) continue;
     if (exit) walk.path.reverse();
     matches.push({ station, walk });
@@ -91,12 +100,7 @@ export function plan(
   const options: Journey[] = [];
   const transfers: Journey[] = [];
   const stations = new Map(data.stations.map((s) => [s.id, s]));
-  if (
-    typeof origin !== "string" &&
-    typeof destination !== "string" &&
-    origin[0] === destination[0] &&
-    origin[1] === destination[1]
-  )
+  if (typeof origin !== "string" && samePoint(origin, destination))
     return { starts, ends, options, transfers, best: [], rest: [] };
   function check(route: Route, after: number) {
     if (!departure) return {};

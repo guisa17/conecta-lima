@@ -136,6 +136,15 @@ writeFileSync(
     routes,
   }),
 );
+writeFileSync(
+  "public/places.json",
+  JSON.stringify({
+    attribution,
+    places: read(
+      pilot ? real + "osm/places.json" : fixtures + "places.synthetic.json",
+    ),
+  }),
+);
 const streets = pilot ? read(real + "osm/streets.json") : [];
 writeFileSync(
   "public/streets.json",

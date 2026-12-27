@@ -439,3 +439,110 @@ test("departure time filters trips and keeps the rest one tap away", async ({
     320,
   );
 });
+
+test("search, device location and coverage gaps stay on the phone", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(morning);
+  await page.addInitScript(() => {
+    const real = navigator.geolocation.getCurrentPosition.bind(
+      navigator.geolocation,
+    );
+    (window as any).asked = 0;
+    navigator.geolocation.getCurrentPosition = (...args) => {
+      (window as any).asked++;
+      real(...args);
+    };
+  });
+  // A remote map that asks for a tile wherever the view moves.
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.request().url().endsWith("/positron")
+      ? route.fulfill({
+          json: {
+            version: 8,
+            sources: {
+              tiles: {
+                type: "raster",
+                tiles: ["https://tiles.openfreemap.org/{z}/{x}/{y}.png"],
+              },
+            },
+            layers: [{ id: "tiles", type: "raster", source: "tiles" }],
+          },
+        })
+      : route.abort(),
+  );
+  const remote = page.waitForRequest(/openfreemap.*png/).catch(() => null);
+  await page.goto("/");
+  const { pilot, stations } = await (
+    await page.request.get("/network.json")
+  ).json();
+  if (pilot) expect(await remote).not.toBeNull();
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const input = page.getByLabel("Buscar lugar, calle o estación");
+  await button("Planificar viaje").click();
+
+  // A denied permission explains the alternatives and keeps the search usable.
+  await button("Buscar origen").click();
+  expect(await page.evaluate(() => (window as any).asked)).toBe(0);
+  await button("Usar mi ubicación").click();
+  await expect(page.locator("dialog [role=status]")).toContainText(
+    "No diste permiso",
+  );
+  await input.fill("zzzz");
+  await expect(page.locator("dialog")).toContainText("Sin coincidencias");
+  await input.fill(pilot ? "RICARDO palma" : "NANDU");
+  await page
+    .locator("dialog .row")
+    .filter({ hasText: pilot ? "Estación del Metropolitano" : "Bodega Ñandú" })
+    .first()
+    .click();
+  await expect(page.locator("select").first()).not.toHaveValue("");
+
+  // Out of coverage: say so and offer stations.
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: -12.3, longitude: -76.8 });
+  await button("Buscar destino").click();
+  await button("Usar mi ubicación").click();
+  await expect(page.locator(".gap")).toContainText("fuera de la cobertura");
+  await expect(page.locator(".gap button")).toHaveCount(3);
+  await page.locator(".gap button").first().click();
+  await expect(page.locator(".gap")).toHaveCount(0);
+
+  // Inside coverage: a full trip, with no request that reveals the area.
+  const origin = stations.find(
+    (s: any) => s.id === (pilot ? "matellini" : "demo-south"),
+  );
+  const [i] = origin.walking.edges[0];
+  const [longitude, latitude] = origin.walking.tree[i];
+  await context.setGeolocation({ latitude, longitude, accuracy: 25 });
+  await button("Buscar origen").click();
+  await button("Usar mi ubicación").click();
+  await expect(page.locator("select").first()).toContainText(
+    "Mi ubicación (±25 m)",
+  );
+  await page
+    .locator("select")
+    .last()
+    .selectOption(pilot ? "balta" : "demo-north");
+  const sent: string[] = [];
+  page.on("request", (request) => sent.push(request.url()));
+  await page.locator("dialog .row").first().click();
+  await expect(page.locator("g.walk-path")).toHaveCount(1);
+  await page.waitForTimeout(700);
+  expect(
+    sent.filter((url) => !/^(blob:|http:\/\/localhost)/.test(url)),
+  ).toEqual([]);
+  expect(
+    await page.evaluate(() => [localStorage.length, sessionStorage.length]),
+  ).toEqual([0, 0]);
+  expect(await page.evaluate(() => (window as any).asked)).toBe(3);
+  await context.close();
+});

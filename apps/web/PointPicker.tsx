@@ -3,6 +3,7 @@ import { useBasemap } from "./MapView";
 import { connections, type Endpoint } from "./journey";
 import type { Network } from "./network";
 import type { Position } from "./walking";
+import { fromDevice } from "./places";
 
 export default function PointPicker({
   data,
@@ -27,7 +28,10 @@ export default function PointPicker({
       (exit ? stations.at(-1)! : stations[0]),
   );
   const [gap, setGap] = useState(false);
-  const { host, map, simple } = useBasemap(area.position, data.pilot);
+  const { host, map, simple } = useBasemap(
+    area.position,
+    data.pilot && !fromDevice(value),
+  );
   useEffect(() => {
     if (!map) return;
     map.resize();
@@ -36,7 +40,11 @@ export default function PointPicker({
     const x = (graph.tree[a][0] + graph.tree[b][0]) / 2;
     const y = (graph.tree[a][1] + graph.tree[b][1]) / 2;
     const center: Position =
-      area === original && typeof value !== "string" ? value : [x, y];
+      area !== original || typeof value === "string"
+        ? [x, y]
+        : Array.isArray(value)
+          ? value
+          : value.position;
     map.jumpTo({ center, zoom: 17 });
   }, [map, area, original, value, exit]);
   function choose(pos: Position) {
