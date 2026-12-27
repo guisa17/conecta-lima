@@ -1,6 +1,6 @@
 # ADR 0002 — Portable notes and disposable code graphs
 
-Status — proposed for review in [issue 3](https://github.com/guisa17/conecta-lima/issues/3).
+Status — accepted with [PR 5](https://github.com/guisa17/conecta-lima/pull/5) for [issue 3](https://github.com/guisa17/conecta-lima/issues/3).
 
 ## Decision and ownership
 
