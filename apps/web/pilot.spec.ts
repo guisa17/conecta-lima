@@ -193,6 +193,7 @@ test("one tap opens the service list once on a slow phone", async ({
     reducedMotion: "reduce",
   });
   await page.goto("/");
+  await expect(page.locator(".picker")).toBeVisible();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 8 });
   // The native click arrives after the dialog opens and must not reach it.
