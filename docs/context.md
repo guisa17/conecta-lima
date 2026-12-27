@@ -47,6 +47,8 @@ Expect the definition in `scripts/title.mjs` and the import in `test/title.test.
 
 ### What the helper reads
 
+Today the graph covers only `scripts/` and `test/`. The web app keeps its files directly under `apps/web`, outside the `src/` folders the rule below accepts.
+
 - Regular Git index blobs under `scripts/`, `test/` and the `src/`, `test/` or `tests/` folders of individual workspaces in `apps/` and `packages/`. It accepts `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts` and `.tsx` with simple ASCII paths.
 - The path rules in `scripts/refresh-graph.mjs` exclude hidden files, symlinks, submodules and names associated with private notes, credentials, raw data, fixtures, dependencies and generated output. They cannot detect secrets embedded in ordinary source files. Review new roots and exclusions with the regression tests.
 - Limits are 256 files, 512 KiB per blob and 8 MiB total. The extractor sees only a temporary copy under ignored `graphify-out/`. Its Git ignore bypass applies only to that snapshot. No hooks, watchers, semantic analysis or model configuration are required.
