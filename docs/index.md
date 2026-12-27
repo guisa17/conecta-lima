@@ -10,6 +10,7 @@
 
 - [Milestones and acceptance checks](roadmap.md)
 - [Published data, sources and terms](../data/metropolitano/README.md)
+- [Release and rollback](release.md)
 - [Repository design](adr/0001-monorepo.md)
 - [Context tools and evaluation](context.md)
 

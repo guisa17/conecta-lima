@@ -19,7 +19,7 @@ for (const width of [320, 390, 1366]) {
     await page.route("https://tiles.openfreemap.org/**", (route) =>
       route.abort(),
     );
-    await page.goto("/");
+    await page.goto("./");
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
     await expect(page.locator(".picker")).toBeVisible();
@@ -111,7 +111,7 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
     reducedMotion: "no-preference",
     colorScheme: "light",
   });
-  await page.goto("/");
+  await page.goto("./");
   const handle = page.locator(".handle");
   const main = page.locator("main");
   await expect(handle).toBeVisible();
@@ -145,6 +145,37 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
   await expect(page.locator(".hours")).toBeVisible();
   await page.close();
 });
+test("the app states that it is unofficial and installs from its folder", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  const { pilot } = await (await page.request.get("network.json")).json();
+  await expect(page.locator(".credits")).toBeInViewport();
+  await expect(page.locator(".credits")).toContainText(
+    pilot ? /No oficial de la ATU · Datos del \d+ \w+/ : "Esquema de prueba",
+  );
+  if (pilot) {
+    await page.locator(".info").click();
+    for (const text of ["independiente", "no oficial", "por confirmar"])
+      await expect(page.locator("dialog")).toContainText(text);
+  }
+  const folder = new URL("./", page.url()).href;
+  const href = await page
+    .locator("link[rel=manifest]")
+    .evaluate((link) => (link as HTMLLinkElement).href);
+  const manifest = await (await page.request.get(href)).json();
+  expect(new URL(manifest.start_url, href).href).toBe(folder);
+  expect(new URL(manifest.scope, href).href).toBe(folder);
+  for (const { src } of manifest.icons)
+    expect((await page.request.get(new URL(src, href).href)).ok()).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      navigator.serviceWorker.ready.then((worker) => worker.scope),
+    ),
+  ).toBe(folder);
+});
+
 test("the entire service header supports touch drag, swipe and tap", async ({
   browser,
 }) => {
@@ -154,7 +185,7 @@ test("the entire service header supports touch drag, swipe and tap", async ({
     hasTouch: true,
     reducedMotion: "reduce",
   });
-  await page.goto("/");
+  await page.goto("./");
   const cdp = await page.context().newCDPSession(page);
   const swipe = async (selector: string, dx: number, dy: number) => {
     const target = page.locator(selector);
@@ -204,7 +235,7 @@ test("one tap opens the service list once on a slow phone", async ({
     hasTouch: true,
     reducedMotion: "reduce",
   });
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.locator(".picker")).toBeVisible();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 8 });
@@ -231,8 +262,8 @@ for (const width of [320, 390, 1366]) {
     await page.route("https://tiles.openfreemap.org/**", (route) =>
       route.abort(),
     );
-    await page.goto("/");
-    const network = await (await page.request.get("/network.json")).json();
+    await page.goto("./");
+    const network = await (await page.request.get("network.json")).json();
     const id = network.pilot ? "matellini" : "demo-south";
     const station = network.stations.find((s: { id: string }) => s.id === id);
     const select = page.locator("#stop-" + id);
@@ -283,7 +314,7 @@ test("mobile journey with both walks", async ({ page }) => {
   await page.route("https://tiles.openfreemap.org/**", (route) =>
     route.abort(),
   );
-  await page.goto("/");
+  await page.goto("./");
   await page.locator(".plan").click();
   for (const part of ["origen", "destino"]) {
     await page.getByRole("button", { name: "Marcar " + part }).click();
@@ -323,7 +354,7 @@ test("one transfer with an estimated total and both calendars", async ({
   await page.route("https://tiles.openfreemap.org/**", (route) =>
     route.abort(),
   );
-  await page.goto("/");
+  await page.goto("./");
   await page.locator(".plan").click();
   const pilot = (await page.locator('option[value="naranjal"]').count()) > 0;
   await page
@@ -350,13 +381,13 @@ test("one transfer with an estimated total and both calendars", async ({
 });
 
 test("a suspended date overrides the weekly hours", async ({ page }) => {
-  const network = await (await page.request.get("/network.json")).json();
+  const network = await (await page.request.get("network.json")).json();
   test.skip(network.pilot, "Synthetic dates only");
   await page.setViewportSize({ width: 320, height: 640 });
   // 23:00 on Wednesday the 16th in Lima is already the 17th in UTC.
   // Leave at 09:00, inside the usual hours of both directions.
   await page.clock.setFixedTime("2026-12-17T04:00:00Z");
-  await page.goto("/");
+  await page.goto("./");
   await page.locator(".plan").click();
   const plan = async (from: string, to: string) => {
     await page.locator("select").first().selectOption(from);
@@ -405,8 +436,8 @@ test("departure time filters trips and keeps the rest one tap away", async ({
 }) => {
   await page.clock.setFixedTime(morning);
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
-  const { pilot } = await (await page.request.get("/network.json")).json();
+  await page.goto("./");
+  const { pilot } = await (await page.request.get("network.json")).json();
   await page.locator(".plan").click();
   await page
     .locator("select")
@@ -479,9 +510,9 @@ test("search, device location and coverage gaps stay on the phone", async ({
       : route.abort(),
   );
   const remote = page.waitForRequest(/openfreemap.*png/).catch(() => null);
-  await page.goto("/");
+  await page.goto("./");
   const { pilot, stations } = await (
-    await page.request.get("/network.json")
+    await page.request.get("network.json")
   ).json();
   if (pilot) expect(await remote).not.toBeNull();
   const button = (name: string) =>
@@ -532,13 +563,14 @@ test("search, device location and coverage gaps stay on the phone", async ({
     .locator("select")
     .last()
     .selectOption(pilot ? "balta" : "demo-north");
+  const base = new URL(page.url()).origin;
   const sent: string[] = [];
   page.on("request", (request) => sent.push(request.url()));
   await page.locator("dialog .row").first().click();
   await expect(page.locator("g.walk-path")).toHaveCount(1);
   await page.waitForTimeout(700);
   expect(
-    sent.filter((url) => !/^(blob:|http:\/\/localhost)/.test(url)),
+    sent.filter((url) => !/^blob:/.test(url) && !url.startsWith(base)),
   ).toEqual([]);
   expect(
     await page.evaluate(() => [localStorage.length, sessionStorage.length]),

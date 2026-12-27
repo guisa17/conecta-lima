@@ -19,6 +19,7 @@ export default function MapView({
   cover,
   pilot,
   remote,
+  consulted,
 }: {
   journey?: Journey;
   leg?: "start" | "end";
@@ -30,6 +31,7 @@ export default function MapView({
 
   cover: number;
   remote: boolean;
+  consulted: string;
   pilot: boolean;
 }) {
   const detail = leg && journey?.[leg];
@@ -549,6 +551,9 @@ export default function MapView({
         </div>
       )}
       <small className="credits">
+        {pilot && (
+          <b>No oficial de la ATU · Datos del {consulted} por confirmar</b>
+        )}
         {!pilot
           ? "Esquema de prueba"
           : simple
@@ -601,7 +606,10 @@ export function useBasemap(initial: Position, remote: boolean) {
       const style: StyleSpecification = {
         version: 8,
         sources: {
-          streets: { type: "geojson", data: location.origin + "/streets.json" },
+          streets: {
+            type: "geojson",
+            data: new URL("streets.json", document.baseURI).href,
+          },
         },
         layers: [
           {
