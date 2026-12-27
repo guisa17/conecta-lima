@@ -1,0 +1,749 @@
+{
+  "features": [
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "osmTag": "stop_position",
+        "method": "named-node",
+        "name": "Naranjal",
+        "source": "https://www.openstreetmap.org/node/14132552846",
+        "stationId": "naranjal",
+        "status": "osm-candidate"
+      },
+      "geometry": {
+        "coordinates": [-77.0585449, -11.9818837],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Izaguirre",
+        "stationId": "izaguirre",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14133940249"
+      },
+      "geometry": {
+        "coordinates": [-77.057122, -11.9901324],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Pacífico",
+        "stationId": "pacifico",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/1870265399"
+      },
+      "geometry": {
+        "coordinates": [-77.0561991, -11.9946818],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Independencia",
+        "stationId": "independencia",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/4920824023"
+      },
+      "geometry": {
+        "coordinates": [-77.0553164, -11.9983247],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Los Jazmines",
+        "stationId": "los-jazmines",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14133940286"
+      },
+      "geometry": {
+        "coordinates": [-77.0547516, -12.0025768],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Tomás Valle",
+        "stationId": "tomas-valle",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/1844894703"
+      },
+      "geometry": {
+        "coordinates": [-77.0539821, -12.0067537],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "El Milagro",
+        "stationId": "el-milagro",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14133945306"
+      },
+      "geometry": {
+        "coordinates": [-77.052814, -12.012088],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Honorio Delgado",
+        "stationId": "honorio-delgado",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14133945323"
+      },
+      "geometry": {
+        "coordinates": [-77.0515497, -12.0176079],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "UNI",
+        "stationId": "uni",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14135155732"
+      },
+      "geometry": {
+        "coordinates": [-77.0488699, -12.0243022],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "osmTag": "stop_position",
+        "method": "named-node",
+        "name": "Parque del Trabajo",
+        "source": "https://www.openstreetmap.org/node/1870228449",
+        "stationId": "parque-del-trabajo",
+        "status": "osm-candidate"
+      },
+      "geometry": {
+        "coordinates": [-77.0443275, -12.0292741],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Caquetá",
+        "stationId": "caqueta",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14135763538"
+      },
+      "geometry": {
+        "coordinates": [-77.043718, -12.0363],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Ramón Castilla",
+        "stationId": "ramon-castilla",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14135763563"
+      },
+      "geometry": {
+        "coordinates": [-77.0415223, -12.0439992],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Tacna",
+        "stationId": "tacna",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6138042694"
+      },
+      "geometry": {
+        "coordinates": [-77.0372441, -12.04657],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Jirón de la Unión",
+        "stationId": "jiron-de-la-union",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6086649483"
+      },
+      "geometry": {
+        "coordinates": [-77.0340162, -12.0485338],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Colmena",
+        "stationId": "colmena",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6138207970"
+      },
+      "geometry": {
+        "coordinates": [-77.0328864, -12.0522554],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "osmTag": "stop_position",
+        "method": "named-node",
+        "name": "Central",
+        "source": "https://www.openstreetmap.org/node/6137568538",
+        "stationId": "central",
+        "status": "osm-candidate"
+      },
+      "geometry": {
+        "coordinates": [-77.0358188, -12.0572141],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "osmTag": "stop_position",
+        "method": "named-node",
+        "name": "Chimpu Ocllo",
+        "source": "https://www.openstreetmap.org/node/10756643697",
+        "stationId": "chimpu-ocllo",
+        "status": "osm-candidate"
+      },
+      "geometry": {
+        "coordinates": [-77.0380224, -11.8976788],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Los Incas",
+        "stationId": "los-incas",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/13354596198"
+      },
+      "geometry": {
+        "coordinates": [-77.0481859, -11.915577],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Andrés Belaúnde",
+        "stationId": "andres-belaunde",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14130246523"
+      },
+      "geometry": {
+        "coordinates": [-77.0568504, -11.9357242],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "22 de Agosto",
+        "stationId": "22-de-agosto",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/13354596179"
+      },
+      "geometry": {
+        "coordinates": [-77.0605522, -11.9473791],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Las Vegas",
+        "stationId": "las-vegas",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/13354596154"
+      },
+      "geometry": {
+        "coordinates": [-77.0599839, -11.9547327],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Universidad",
+        "stationId": "universidad",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/13354596152"
+      },
+      "geometry": {
+        "coordinates": [-77.0623234, -11.9631069],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Dos de Mayo",
+        "stationId": "dos-de-mayo",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14135808318"
+      },
+      "geometry": {
+        "coordinates": [-77.0428598, -12.0458972],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Quilca",
+        "stationId": "quilca",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6139692693"
+      },
+      "geometry": {
+        "coordinates": [-77.0423914, -12.0513332],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "España",
+        "stationId": "espana",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9109138",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14135808340"
+      },
+      "geometry": {
+        "coordinates": [-77.0419314, -12.0565895],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Estadio Nacional",
+        "stationId": "estadio-nacional",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/4332949151"
+      },
+      "geometry": {
+        "coordinates": [-77.0319139, -12.06929],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "México",
+        "stationId": "mexico",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6137705480"
+      },
+      "geometry": {
+        "coordinates": [-77.0284338, -12.0779587],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Canadá",
+        "stationId": "canada",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14141237336"
+      },
+      "geometry": {
+        "coordinates": [-77.0263545, -12.083003],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Javier Prado",
+        "stationId": "javier-prado",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6138244191"
+      },
+      "geometry": {
+        "coordinates": [-77.0233575, -12.0896536],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Canaval y Moreyra",
+        "stationId": "canaval-y-moreyra",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14143502988"
+      },
+      "geometry": {
+        "coordinates": [-77.025601, -12.0978492],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Aramburú",
+        "stationId": "aramburu",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14143484696"
+      },
+      "geometry": {
+        "coordinates": [-77.0274282, -12.1034819],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Domingo Orué",
+        "stationId": "domingo-orue",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14152588718"
+      },
+      "geometry": {
+        "coordinates": [-77.0266102, -12.1080232],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Angamos",
+        "stationId": "angamos",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/3968489045"
+      },
+      "geometry": {
+        "coordinates": [-77.02605, -12.1142397],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Ricardo Palma",
+        "stationId": "ricardo-palma",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/3967025032"
+      },
+      "geometry": {
+        "coordinates": [-77.0255455, -12.1202899],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Benavides",
+        "stationId": "benavides",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/4337278590"
+      },
+      "geometry": {
+        "coordinates": [-77.0239946, -12.1259459],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "28 de Julio",
+        "stationId": "28-de-julio",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14158393254"
+      },
+      "geometry": {
+        "coordinates": [-77.0226128, -12.1302023],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Plaza de Flores",
+        "stationId": "plaza-de-flores",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6138285509"
+      },
+      "geometry": {
+        "coordinates": [-77.0191139, -12.1355434],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Balta",
+        "stationId": "balta",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6138183253"
+      },
+      "geometry": {
+        "coordinates": [-77.0177912, -12.1406845],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Bulevar",
+        "stationId": "bulevar",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6138923277"
+      },
+      "geometry": {
+        "coordinates": [-77.0202081, -12.148801],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Estadio Unión",
+        "stationId": "estadio-union",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/14161524949"
+      },
+      "geometry": {
+        "coordinates": [-77.0197171, -12.153037],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Escuela Militar",
+        "stationId": "escuela-militar",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6138923788"
+      },
+      "geometry": {
+        "coordinates": [-77.0189322, -12.1591883],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "osmTag": "stop_position",
+        "method": "named-node",
+        "name": "Terán",
+        "source": "https://www.openstreetmap.org/node/6138936905",
+        "stationId": "teran",
+        "status": "osm-candidate"
+      },
+      "geometry": {
+        "coordinates": [-77.0185964, -12.168624],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "name": "Rosario de Villa",
+        "stationId": "rosario-de-villa",
+        "method": "stop-order-candidate",
+        "routeSource": "https://www.openstreetmap.org/relation/9107684",
+        "osmTag": "stop_position",
+        "status": "osm-candidate",
+        "source": "https://www.openstreetmap.org/node/6138936910"
+      },
+      "geometry": {
+        "coordinates": [-77.0152497, -12.1729726],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    {
+      "properties": {
+        "kind": "station-map-pin",
+        "osmTag": "station",
+        "method": "named-node",
+        "name": "Matellini",
+        "source": "https://www.openstreetmap.org/node/6138936916",
+        "stationId": "matellini",
+        "status": "osm-candidate"
+      },
+      "geometry": {
+        "coordinates": [-77.0098493, -12.1791136],
+        "type": "Point"
+      },
+      "type": "Feature"
+    }
+  ],
+  "attribution": "© OpenStreetMap contributors",
+  "license": "https://www.openstreetmap.org/copyright",
+  "type": "FeatureCollection"
+}

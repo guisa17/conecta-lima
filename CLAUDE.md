@@ -6,12 +6,15 @@ AGENTS.md holds the shared rules for every agent. This file adds only what is sp
 
 ## Checks
 
-CI runs four commands. `pnpm check` alone skips type checking, the Python tests and the UI tests.
+CI runs these commands and tests both datasets. `pnpm check` alone skips type checking, the Python tests and the UI tests.
 
 ```sh
 pnpm check
 python3 -B -m unittest discover -s test -p "test_*.py"
+pnpm build:synthetic
+pnpm --filter @conecta/web exec playwright test --trace off
 pnpm build
+node scripts/check-journeys.mjs
 pnpm --filter @conecta/web exec playwright test --trace off
 ```
 
@@ -28,6 +31,6 @@ pnpm --filter @conecta/web exec playwright test --trace off
 
 - The default Node may be 22. The project needs 24. Run `export PATH=/opt/node24/bin:$PATH` if that directory exists.
 - `gh pr` and `gh issue` use GraphQL, which is refused there. Use `gh api repos/guisa17/conecta-lima/...`.
-- `data/raw/` exists only on the maintainer's computer. Use the synthetic build and report any pilot check as not run.
+- `data/raw/` holds the original extracts and exists only on the maintainer's computer. The app builds without it from `data/metropolitano/`.
 
 `.codex/` and `.agents/` configure Codex. Claude Code does not load them.

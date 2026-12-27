@@ -18,7 +18,7 @@ Select a station and choose **Cómo llegar a pie**. Tap a highlighted segment or
 
 ## Coverage
 
-The private replay used the same 21 complete OpenStreetMap XML extracts from 2026-12-13 and 64 provisional access nodes as the [station audit](station-access.md). Geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Keep private pilot inputs and builds outside Git. The local replay grew from 6,225 to 13,545 station-specific inbound node records across 44 stations. Nodes may appear in multiple station graphs. Terán still has only six inbound nodes. Disconnected sidewalks and missing crossings limit reach. These lengths describe mapped connectivity only.
+The private replay used the same 21 complete OpenStreetMap XML extracts from 2026-12-13 and 64 provisional access nodes as the [station audit](station-access.md). Geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The derived paths are [published](../data/metropolitano/README.md). Keep the extracts outside Git. The local replay grew from 6,225 to 13,545 station-specific inbound node records across 44 stations. Nodes may appear in multiple station graphs. Terán still has only six inbound nodes. Disconnected sidewalks and missing crossings limit reach. These lengths describe mapped connectivity only.
 
 ## Method
 
@@ -31,18 +31,18 @@ The private replay used the same 21 complete OpenStreetMap XML extracts from 202
 Generate the [station inputs](station-access.md#offline-replay) first. From the repository root with Python 3.10+ and Node 24:
 
 ```powershell
-py -3 -B -m scripts.walking data/raw/mobile (Get-ChildItem data/raw/osm/*.osm).FullName
-pnpm --filter @conecta/web build:pilot
+py -3 -B -m scripts.walking data/metropolitano/osm (Get-ChildItem data/raw/osm/*.osm).FullName
+pnpm --filter @conecta/web build
 node scripts/check-journeys.mjs
 pnpm --filter @conecta/web test:ui
 ```
 
-Regenerate both datasets when the source changes. The private build checks that destinations match the candidate coordinates. Without walking data it retains the station view.
+Regenerate both datasets when the source changes. The build checks that destinations match the candidate coordinates.
 
 ```sh
 python -B -m unittest discover -s test -p "test_*.py"
 pnpm check
-pnpm build
+pnpm build:synthetic
 pnpm --filter @conecta/web test:ui
 ```
 

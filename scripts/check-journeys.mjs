@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { plan } from "../apps/web/journey.ts";
 
-// Aggregate only. Never log the pilot coordinates or the trip list.
+// Aggregate only. Counts are enough to spot a regression.
 const network = JSON.parse(
   readFileSync(
     new URL("../apps/web/public/network.json", import.meta.url),
