@@ -16,19 +16,19 @@ These targets depend on evidence and data availability.
 | Step                                                             | Status                                                                           |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | 1. Bootstrap the repository and quality checks                   | Done                                                                             |
-| 2. Audit data sources, freshness, reuse rights and gaps          | Done. Reuse rights remain unverified                                             |
-| 3. Validate versioned service patterns                           | Done with synthetic data                                                         |
+| 2. Audit data sources, freshness, reuse rights and gaps          | Done. The maintainer approved publication                                        |
+| 3. Validate versioned service patterns                           | Done, real data included                                                         |
 | 4. Render directions, stops and express services on a mobile map | Done                                                                             |
 | 5. Test direct, transfer, reverse, unavailable and disconnected  | Partial. Suspended dates and validity reach the app. Departure times are pending |
 | 6. Connect walking paths to entrances and show uncertainty       | Done with provisional access points. Field checks are pending                    |
-| 7. Ship a scoped HTTPS pilot with smoke tests and rollback       | Not started. Needs reuse clearance and field checks                              |
+| 7. Ship a scoped HTTPS pilot with smoke tests and rollback       | Not started. Field checks are pending                                            |
 
 ## Remaining work for M1
 
 - [x] Record the plan and the Claude Code entry point ([PR 25](https://github.com/guisa17/conecta-lima/pull/25)).
 - [x] Carry calendar exceptions and dataset validity into the app ([PR 26](https://github.com/guisa17/conecta-lima/pull/26)).
 - [x] Align the definition of done with CI and state what Graphify covers.
-- [ ] Publish reviewed station, service and walking data with sources, dates and licenses, and use it by default.
+- [x] Publish reviewed station, service and walking data with sources, dates and licenses, and use it by default.
 - [ ] Filter direct and transfer trips by departure date and time in Lima ([issue 24](https://github.com/guisa17/conecta-lima/issues/24)).
 - [ ] Measure how many options the network returns per search and hide those that another option beats on time, walking and changes.
 - [ ] Add offline place search and opt-in device location (issue 24).

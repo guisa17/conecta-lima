@@ -1,6 +1,6 @@
 # Pedestrian access candidates
 
-[Issue #16](https://github.com/guisa17/conecta-lima/issues/16) · Analyzed 2026-12-20 using local [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) XML extracts collected on 2026-12-13 (ODbL). Keep attribution and ODbL obligations with derived data. Keep the local extracts, reviewed IDs, resulting dataset and QR pilot builds outside Git.
+[Issue #16](https://github.com/guisa17/conecta-lima/issues/16) · Analyzed 2026-12-20 using local [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) XML extracts collected on 2026-12-13 (ODbL). Keep attribution and ODbL obligations with derived data. The reviewed IDs and the resulting dataset are [published](../data/metropolitano/README.md). Keep the local extracts outside Git.
 
 Selecting a station shows one possible access point at a time, starting with the smallest straight-line offset from the provisional pin. The number cycles through candidates. The compass label describes the point relative to the pin. Google Maps links open the OSM position externally. The app caches the candidates with the network. A schematic fallback retains the text when WebGL is unavailable.
 
@@ -15,16 +15,16 @@ Run the synthetic checks with Python 3.10+ and Node 24. The synthetic mobile bui
 ```sh
 python -B -m unittest discover -s test -p "test_station_access.py"
 pnpm check
-pnpm build
+pnpm build:synthetic
 pnpm --filter @conecta/web test:ui
 ```
 
-For private replay, put complete OSM map XML files under ignored `data/raw/osm/`. Use the station GeoJSON from the corridor audit and an `access-review.json` object in `data/raw/mobile/`. Start with an empty object for automatic detection. Each key is a station ID. Optional integer arrays identify extra stop area relations (`areas`), additional validators (`controls`), excluded validators (`exclude`) or manually reviewed connections (`junctions`, replacing automatic validator inference). The snapshot uses 11 station overrides, including separate directional areas, tunnel entrances at Central, platform junctions at Terán and Las Vegas and a sidewalk connection at Chimpu Ocllo. Two remote controls near the disputed Andrés Reyes connection were excluded.
+To rebuild the published data, put complete OSM map XML files under ignored `data/raw/osm/`. The station GeoJSON and `access-review.json` are in `data/metropolitano/osm/`. Start with an empty object for automatic detection. Each key is a station ID. Optional integer arrays identify extra stop area relations (`areas`), additional validators (`controls`), excluded validators (`exclude`) or manually reviewed connections (`junctions`, replacing automatic validator inference). The snapshot uses 11 station overrides, including separate directional areas, tunnel entrances at Central, platform junctions at Terán and Las Vegas and a sidewalk connection at Chimpu Ocllo. Two remote controls near the disputed Andrés Reyes connection were excluded.
 
 ```powershell
-py -3 -B scripts/station_access.py data/raw/mobile (Get-ChildItem data/raw/osm/*.osm).FullName
-pnpm --filter @conecta/web build:pilot
+py -3 -B scripts/station_access.py data/metropolitano/osm (Get-ChildItem data/raw/osm/*.osm).FullName
+pnpm --filter @conecta/web build
 pnpm --filter @conecta/web test:ui
 ```
 
-The extractor joins a pin's OSM node to its stop area. It prioritizes tagged entrances. Otherwise it examines the nearer endpoint of a turnstile footway within 10 m of the control. A point must connect at least two mapped ways, including a pedestrian way, and lie within 300 m of the pin. These are local screening thresholds. The script filters barriers and explicit restrictions and records node and way IDs in `access.json`. Review every station count, distant points, shared nodes and changes in the XML before using a new snapshot. A missing optional file or empty station list retains ordinary station selection.
+The extractor joins a pin's OSM node to its stop area. It prioritizes tagged entrances. Otherwise it examines the nearer endpoint of a turnstile footway within 10 m of the control. A point must connect at least two mapped ways, including a pedestrian way, and lie within 300 m of the pin. These are local screening thresholds. The script filters barriers and explicit restrictions and records node and way IDs in `access.json`. Review every station count, distant points, shared nodes and changes in the XML before using a new snapshot. An empty station list retains ordinary station selection.

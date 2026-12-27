@@ -6,7 +6,7 @@
 
 Proyecto de investigación abierta y planificador de viajes para el transporte público de Lima, empezando por el Metropolitano.
 
-**Explorador móvil · Alfa.** Elige un servicio, cambia de sentido o compara la duración estimada de viajes directos o con un transbordo entre estaciones o puntos de la [red peatonal](docs/walking.md). Abre el itinerario para revisar las caminatas antes y después del viaje en bus. La demo usa datos ficticios. Las líneas conectan las paradas en orden y solo aproximan el recorrido. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
+**Explorador móvil · Alfa.** Elige un servicio, cambia de sentido o compara la duración estimada de viajes directos o con un transbordo entre estaciones o puntos de la [red peatonal](docs/walking.md). Abre el itinerario para revisar las caminatas antes y después del viaje en bus. Usa [datos reales por confirmar](data/metropolitano/README.md) tomados de las fichas de la ATU y de OpenStreetMap. Las líneas conectan las paradas en orden y solo aproximan el recorrido. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
 
 <p>
   <img src="docs/explorer.png" width="265" alt="Mapa de la demo" />
@@ -27,9 +27,9 @@ pnpm check
 pnpm dev
 ```
 
-La compilación estándar usa la muestra sintética incluso si hay datos locales. Con Chrome instalado, ejecuta `pnpm build` y luego `pnpm --filter @conecta/web test:ui`. La versión compilada guarda la interfaz y los datos locales tras la primera carga en HTTPS o localhost. El mapa detallado requiere conexión.
+La compilación estándar usa los datos publicados. `pnpm build:synthetic` usa una muestra ficticia. Con Chrome instalado, ejecuta cualquiera de las dos y luego `pnpm --filter @conecta/web test:ui`. La versión compilada guarda la interfaz y los datos locales tras la primera carga en HTTPS o localhost. El mapa detallado requiere conexión.
 
-Código bajo [MIT](LICENSE). Los datos de terceros conservan sus condiciones de uso.
+Código bajo [MIT](LICENSE). Los datos derivados de OpenStreetMap están bajo [ODbL](data/metropolitano/osm/LICENSE.md). Los demás datos de terceros conservan sus condiciones de uso.
 
 ## Cómo citar
 

@@ -1,17 +1,21 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { validateDataset } from "../../scripts/service-patterns.mjs";
 const read = (p) => JSON.parse(readFileSync(p, "utf8"));
-const dir = "../../data/raw/mobile/";
-const pilot = process.argv.includes("--pilot");
+const real = "../../data/metropolitano/";
+const fixtures = "../../data/fixtures/";
+const pilot = !process.argv.includes("--synthetic");
 const data = read(
   pilot
-    ? dir + "service-patterns.observed-draft.json"
-    : "../../data/fixtures/service-patterns.synthetic.json",
+    ? real + "atu/service-patterns.json"
+    : fixtures + "service-patterns.synthetic.json",
 );
 validateDataset(data);
+const attribution = pilot
+  ? "© OpenStreetMap contributors, ODbL 1.0. Service facts from ATU cards, unverified"
+  : "Fictional data";
 const coords = pilot
   ? new Map(
-      read(dir + "stations.osm.geojson").features.map((f) => [
+      read(real + "osm/stations.osm.geojson").features.map((f) => [
         f.properties.stationId,
         f.geometry.coordinates,
       ]),
@@ -27,16 +31,12 @@ const platforms = index(data.platforms),
   calendars = index(data.calendars),
   sources = index(data.sources),
   services = index(data.services);
-const access = pilot
-  ? existsSync(dir + "access.json")
-    ? read(dir + "access.json")
-    : {}
-  : read("../../data/fixtures/access.synthetic.json");
-const walking = pilot
-  ? existsSync(dir + "walking.json")
-    ? read(dir + "walking.json")
-    : {}
-  : read("../../data/fixtures/walking.synthetic.json");
+const access = read(
+  pilot ? real + "osm/access.json" : fixtures + "access.synthetic.json",
+);
+const walking = read(
+  pilot ? real + "osm/walking.json" : fixtures + "walking.synthetic.json",
+);
 const stations = data.stations.map(({ id, name }) => {
   const position = coords.get(id);
   if (
@@ -128,14 +128,20 @@ const routes = data.patterns.map((p) => {
 mkdirSync("public", { recursive: true });
 writeFileSync(
   "public/network.json",
-  JSON.stringify({ pilot, validity: data.validity, stations, routes }),
+  JSON.stringify({
+    attribution,
+    pilot,
+    validity: data.validity,
+    stations,
+    routes,
+  }),
 );
-const streets =
-  pilot && existsSync(dir + "streets.json") ? read(dir + "streets.json") : [];
+const streets = pilot ? read(real + "osm/streets.json") : [];
 writeFileSync(
   "public/streets.json",
   JSON.stringify({
     type: "FeatureCollection",
+    attribution,
     features: streets.map(([level, , coordinates]) => ({
       type: "Feature",
       properties: { level },

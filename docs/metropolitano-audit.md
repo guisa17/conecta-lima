@@ -2,7 +2,9 @@
 
 [Issue #2](https://github.com/guisa17/conecta-lima/issues/2) · Retrieved 2026-12-12 in Lima.
 
-**Keep the pilot internal.** The ATU downloads describe infrastructure. Dated notices support a historical comparison of Expreso 1, but the evidence does not establish current boarding points or a calendar for reliable two-way trips.
+**Historical record.** On 2026-12-27 the maintainer decided to publish the derived data in [data/metropolitano](../data/metropolitano/README.md). The findings below still apply.
+
+**Keep the original files internal.** The ATU downloads describe infrastructure. Dated notices support a historical comparison of Expreso 1, but the evidence does not establish current boarding points or a calendar for reliable two-way trips.
 
 ## What the geovisor delivers
 
@@ -34,7 +36,7 @@ The December and January ATU notices below describe these historical service win
 
 All links in the table returned HTTP 200 after following redirects. The publisher is Autoridad de Transporte Urbano para Lima y Callao (ATU) except for the MML notice and the community-maintained WikiRoutes page. Dates below describe the source, separate from the retrieval date above.
 
-**Reuse remains unverified.** No explicit redistribution grant was found in the reviewed ATU or MML materials. The viewer code credits SIGT and the ZIP's QGIS metadata supplies no license. WikiRoutes reserves all rights. Keep downloaded files, maps and extracted datasets out of Git. Before publishing samples, record the applicable permission, attribution and redistribution conditions for each input.
+**Reuse remains unverified.** No explicit redistribution grant was found in the reviewed ATU or MML materials. The viewer code credits SIGT and the ZIP's QGIS metadata supplies no license. WikiRoutes reserves all rights. Keep downloaded files, maps and originals out of Git. Publish only reviewed derived data and record the applicable permission, attribution and redistribution conditions for each input.
 
 | Source and format                                                                                                                                                                            | Coverage and dates                                                                                                                 | SHA-256 of downloaded bytes                                        |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |

@@ -6,7 +6,7 @@
 
 An open research project and journey planner for Lima’s public transport, starting with the Metropolitano.
 
-**Mobile explorer · Alpha.** Pick a service, switch directions or compare direct and one-transfer trips with estimated durations between stations or points on [mapped walking paths](docs/walking.md). Open the itinerary to inspect the walks before and after the bus ride. The demo uses fictional data. Lines connect stops in order and only approximate the path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
+**Mobile explorer · Alpha.** Pick a service, switch directions or compare direct and one-transfer trips with estimated durations between stations or points on [mapped walking paths](docs/walking.md). Open the itinerary to inspect the walks before and after the bus ride. It uses [real but unconfirmed data](data/metropolitano/README.md) read from ATU service cards and OpenStreetMap. Lines connect stops in order and only approximate the path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
 
 <p>
   <img src="docs/explorer.png" width="265" alt="Demo map" />
@@ -27,9 +27,9 @@ pnpm check
 pnpm dev
 ```
 
-The default build uses the synthetic fixture even when local inputs exist. With Chrome installed, run `pnpm build` followed by `pnpm --filter @conecta/web test:ui`. The production build caches the interface and local data after the first load on HTTPS or localhost. Detailed basemap tiles require a connection.
+The default build uses the published data. `pnpm build:synthetic` uses a fictional fixture. With Chrome installed, run either build followed by `pnpm --filter @conecta/web test:ui`. The production build caches the interface and local data after the first load on HTTPS or localhost. Detailed basemap tiles require a connection.
 
-Code is licensed under [MIT](LICENSE). Third-party data retains its own terms.
+Code is licensed under [MIT](LICENSE). Data derived from OpenStreetMap is under [ODbL](data/metropolitano/osm/LICENSE.md). Other third-party data retains its own terms.
 
 ## How to cite
 
