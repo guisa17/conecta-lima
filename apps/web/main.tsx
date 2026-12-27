@@ -355,6 +355,7 @@ function App({ data }: { data: Network }) {
             nextAccess={setAccessIndex}
             select={focus}
             pilot={pilot}
+            consulted={dateText(route.date)}
             remote={pilot && !located}
             cover={sheet.cover}
           />
@@ -862,11 +863,16 @@ function App({ data }: { data: Network }) {
           {modal === "Sobre el mapa" && (
             <>
               <p>
-                {pilot
-                  ? "Prototipo independiente con fichas del portal QR de la ATU consultadas el " +
-                    route.date +
-                    "."
-                  : "Ejemplo con datos ficticios."}{" "}
+                {pilot ? (
+                  <>
+                    <b>Proyecto independiente, no oficial de la ATU.</b> Usa
+                    fichas del portal QR de la ATU consultadas el{" "}
+                    {dateText(route.date)} de {route.date.slice(0, 4)}. Los
+                    horarios están por confirmar.
+                  </>
+                ) : (
+                  "Ejemplo con datos ficticios."
+                )}{" "}
                 Sin información en tiempo real.
               </p>
               <p>
@@ -891,10 +897,10 @@ function App({ data }: { data: Network }) {
 }
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
-    .register("/sw.js")
+    .register("sw.js")
     .catch(() => console.warn("Caché local no disponible"));
 const root = createRoot(document.getElementById("root")!);
-fetch("/network.json")
+fetch("network.json")
   .then((res) => res.json())
   .then((data) => root.render(<App data={data} />))
   .catch(() =>

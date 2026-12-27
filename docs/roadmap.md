@@ -21,7 +21,7 @@ These targets depend on evidence and data availability.
 | 4. Render directions, stops and express services on a mobile map | Done                                                          |
 | 5. Test direct, transfer, reverse, unavailable and disconnected  | Done. Trips follow the date and time in Lima                  |
 | 6. Connect walking paths to entrances and show uncertainty       | Done with provisional access points. Field checks are pending |
-| 7. Ship a scoped HTTPS pilot with smoke tests and rollback       | Not started. Field checks are pending                         |
+| 7. Ship a scoped HTTPS pilot with smoke tests and rollback       | Done. Field checks are pending                                |
 
 ## Remaining work for M1
 
@@ -32,7 +32,7 @@ These targets depend on evidence and data availability.
 - [x] Filter direct and transfer trips by departure date and time in Lima ([issue 24](https://github.com/guisa17/conecta-lima/issues/24)).
 - [x] Measure how many options the network returns per search and hide those that another option beats on time, walking and changes.
 - [x] Add offline place search, opt-in device location and a notice for points outside walking coverage (issue 24).
-- [ ] Publish the HTTPS pilot with coverage notes, smoke tests and rollback instructions.
+- [x] Publish the HTTPS pilot with coverage notes, smoke tests and [rollback instructions](release.md).
 - [ ] Confirm entrances, platforms, directions and service hours in the field, starting with Matellini ↔ Balta. This depends on the maintainer.
 
 ## First research question
