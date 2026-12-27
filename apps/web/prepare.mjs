@@ -110,13 +110,17 @@ const stations = data.stations.map(({ id, name }) => {
 });
 const routes = data.patterns.map((p) => {
   const source = sources.get(p.sourceIds[0]);
+  const calendar = calendars.get(p.calendarId);
   return {
     id: p.id,
     service: p.serviceId,
     name: services.get(p.serviceId).name,
     north: p.direction === "northbound",
     stops: p.platformIds.map((id) => platforms.get(id).stationId),
-    week: calendars.get(p.calendarId).week,
+    week: calendar.week,
+    exceptions: Object.fromEntries(
+      Object.entries(calendar.exceptions).map(([date, { day }]) => [date, day]),
+    ),
     link: pilot ? source.locator : null,
     date: source.recordedOn,
   };
@@ -124,7 +128,7 @@ const routes = data.patterns.map((p) => {
 mkdirSync("public", { recursive: true });
 writeFileSync(
   "public/network.json",
-  JSON.stringify({ pilot, stations, routes }),
+  JSON.stringify({ pilot, validity: data.validity, stations, routes }),
 );
 const streets =
   pilot && existsSync(dir + "streets.json") ? read(dir + "streets.json") : [];

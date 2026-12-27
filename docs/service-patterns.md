@@ -23,6 +23,10 @@ Each day has status `scheduled`, `unavailable` or `unknown`. Windows use Lima wa
 
 V1 favors a small, strict JSON contract with no runtime dependencies. One coverage interval per dataset and whole-day exceptions make gaps explicit. Separate revisions can express successive validity periods. Loops, overnight windows, trips, headways, and geometry need a later contract. If a structural or semantic change requires a different reader, increment `schemaVersion`, document migration and test it before releasing the next version.
 
+## What the app uses
+
+`prepare.mjs` copies the validity interval, the weekly calendar and the dated exceptions into the app. [calendar.ts](../apps/web/calendar.ts) resolves the current Lima date with the same precedence as the contract, and a test compares both across the fixture. The app does not evaluate evidence, so it never presents a schedule as confirmed. Trips suspended today stay listed with a notice. Transfer days still compare weekly windows only.
+
 ## Worked example
 
 The fictional Demo Express boards at **Demo South → Demo Mid → Demo North** northbound. The northbound local pattern also serves **Demo Local** between Demo South and Demo Mid. Southbound express serves **Demo North → Demo One Way → Demo Mid → Demo South**. The two candidate bays for Demo Connection have distinct unresolved IDs and neither is in a service pattern.
