@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "node prepare.mjs && vite",
     "dev:synthetic": "node prepare.mjs --synthetic && vite",
-    "build:synthetic": "node prepare.mjs --synthetic && tsc --noEmit && vite build && node offline.mjs",
-    "build": "node prepare.mjs && tsc --noEmit && vite build && node offline.mjs",
+    "build:synthetic": "node prepare.mjs --synthetic && tsc --noEmit && vite build --base ./ && node offline.mjs",
+    "build": "node prepare.mjs && tsc --noEmit && vite build --base ./ && node offline.mjs",
     "test:ui": "playwright test"
   },
   "dependencies": {

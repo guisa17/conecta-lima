@@ -1,10 +1,14 @@
 // The build prepends version and urls. Let open tabs finish on the old version.
+const home = new URL("index.html", self.location).href;
+const files = new Set(urls.map((url) => new URL(url, self.location).href));
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(version)
       .then((cache) =>
-        cache.addAll(urls.map((url) => new Request(url, { cache: "reload" }))),
+        cache.addAll(
+          [...files].map((url) => new Request(url, { cache: "reload" })),
+        ),
       ),
   );
 });
@@ -23,10 +27,11 @@ self.addEventListener("activate", (event) => {
   );
 });
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
   const { origin, pathname } = new URL(event.request.url);
-  if (event.request.method !== "GET" || origin !== self.location.origin) return;
-  const key = pathname === "/" ? "/index.html" : pathname;
-  if (!urls.includes(key)) return;
+  const url = origin + pathname;
+  const key = url === new URL("./", home).href ? home : url;
+  if (!files.has(key)) return;
   event.respondWith(
     caches
       .open(version)

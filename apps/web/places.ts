@@ -82,7 +82,7 @@ export function metresText(metres: number) {
 
 let loading: Promise<Place[]> | undefined;
 export function loadPlaces() {
-  loading ??= fetch("/places.json")
+  loading ??= fetch("places.json")
     .then((res) => {
       if (!res.ok) throw Error("Places unavailable");
       return res.json();

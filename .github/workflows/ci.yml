@@ -4,12 +4,15 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A main run also publishes. Let it finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   quality:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      worker: ${{ steps.site.outputs.worker }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -34,3 +37,44 @@ jobs:
       - run: pnpm build
       - run: node scripts/check-journeys.mjs
       - run: pnpm --filter @conecta/web test:ui
+        env:
+          BASE_PATH: /conecta-lima/
+      # Keep each published build for 90 days to allow a rollback.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: site
+        run: echo "worker=$(sha256sum apps/web/dist/sw.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: apps/web/dist
+          retention-days: 90
+  publish:
+    needs: quality
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      # The worker names every file of the build, so its hash identifies it.
+      - name: Check the published build
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+          WORKER: ${{ needs.quality.outputs.worker }}
+        run: |
+          for attempt in $(seq 1 40); do
+            if curl -fsS "${SITE}sw.js?$attempt" | sha256sum | grep -q "^$WORKER "; then
+              curl -fsS "$SITE" | grep -q 'id="root"'
+              curl -fsS "${SITE}network.json" | grep -q '"pilot":true'
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "The published worker does not match this build"
+          exit 1
