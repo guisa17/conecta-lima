@@ -304,3 +304,45 @@ test("one transfer with an estimated total and both calendars", async ({
   await page.getByText("Horarios", { exact: true }).click();
   await expect(page.locator(".hours strong")).toHaveCount(2);
 });
+
+test("a suspended date overrides the weekly hours", async ({ page }) => {
+  const network = await (await page.request.get("/network.json")).json();
+  test.skip(network.pilot, "Synthetic dates only");
+  await page.setViewportSize({ width: 320, height: 640 });
+  // 23:00 on Wednesday the 16th in Lima is already the 17th in UTC.
+  await page.clock.setFixedTime("2026-12-17T04:00:00Z");
+  await page.goto("/");
+  await page.locator(".plan").click();
+  const plan = async (from: string, to: string) => {
+    await page.locator("select").first().selectOption(from);
+    await page.locator("select").last().selectOption(to);
+  };
+  await plan("demo-north", "demo-south");
+  await expect(page.locator("dialog .row")).toHaveCount(1);
+  await expect(page.locator("dialog")).not.toContainText("Hoy sin servicio");
+  await plan("demo-south", "demo-north");
+  await expect(
+    page.locator("dialog .row").filter({ hasText: "Hoy sin servicio" }),
+  ).toHaveCount(2);
+  await page.locator("dialog .row").first().click();
+  await page.getByText("Horarios", { exact: true }).click();
+  await expect(page.locator(".today")).toHaveText("HoySin servicio");
+  await expect(page.locator(".hours")).not.toContainText("16 dic");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+
+  await page.clock.setFixedTime("2026-12-15T15:00:00Z");
+  await page.reload();
+  await page.getByText("Horarios", { exact: true }).click();
+  await expect(page.locator(".today")).toHaveText("Hoy07:00 – 11:00");
+  await expect(page.locator(".hours")).toContainText("Mié 16 dicSin servicio");
+
+  await page.clock.setFixedTime("2027-01-05T15:00:00Z");
+  await page.reload();
+  await page.getByText("Horarios", { exact: true }).click();
+  await expect(page.locator(".today")).toHaveText("HoySin datos");
+  await expect(page.locator(".hours")).toContainText(
+    "Van del 1 dic al 31 dic de 2026",
+  );
+});

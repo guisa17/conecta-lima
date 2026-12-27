@@ -503,6 +503,10 @@ small {
   margin-top: 3px;
   line-height: 1.45;
 }
+.row .suspended {
+  color: var(--ink);
+  font-weight: 700;
+}
 .bus {
   min-width: 37px;
   font-weight: 750;
