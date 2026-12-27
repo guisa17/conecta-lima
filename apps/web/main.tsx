@@ -20,9 +20,12 @@ import { Moon, Sun } from "lucide-react";
 import { useSheet, type Level } from "./useSheet";
 import MapView from "./MapView";
 import PointPicker from "./PointPicker";
+import PlaceSearch from "./PlaceSearch";
+import { fold, fromDevice, metresText, nearby } from "./places";
 import {
   plan,
   range,
+  samePoint,
   walkingTime,
   type Endpoint,
   type Journey,
@@ -127,6 +130,7 @@ function App({ data }: { data: Network }) {
     [b, to] = useState<Endpoint>("");
   const [journey, setJourney] = useState<Journey>();
   const [leave, setLeave] = useState<Departure>();
+  const [located, setLocated] = useState(false);
   const shownDate = leave?.date ?? today;
   const [leg, setLeg] = useState<"start" | "end">();
   const [trip, setTrip] = useState<string[]>([]);
@@ -150,6 +154,12 @@ function App({ data }: { data: Network }) {
     () => plan(data, a, b, departure),
     [data, a, b, departure.date, departure.time],
   );
+  const gaps = [
+    { value: a, end: false, legs: starts },
+    { value: b, end: true, legs: ends },
+  ].flatMap(({ value, end, legs }) =>
+    typeof value === "string" || legs.length ? [] : [{ value, end }],
+  );
   const withWalk = typeof a !== "string" || typeof b !== "string";
   const start = trip[0] ?? route.stops[0],
     end = trip[1] ?? route.stops.at(-1)!;
@@ -165,15 +175,14 @@ function App({ data }: { data: Network }) {
     [points, start, end, route, journey, stationsById],
   );
   const times = hours(route);
-  const normalize = (s: string) =>
-    s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  const matches = (s: string) => normalize(s).includes(normalize(query.trim()));
+  const matches = (s: string) => fold(s).includes(fold(query));
   function choose(r: Route, result?: Journey) {
     const segment = result
       ? [result.start.station.id, result.end.station.id]
       : [];
     setJourney(result);
     setLeave(result && departure);
+    setLocated(!!result && (fromDevice(a) || fromDevice(b)));
     setLeg(undefined);
     setRoute(r);
     setTrip(segment);
@@ -346,6 +355,7 @@ function App({ data }: { data: Network }) {
             nextAccess={setAccessIndex}
             select={focus}
             pilot={pilot}
+            remote={pilot && !located}
             cover={sheet.cover}
           />
         </div>
@@ -689,6 +699,16 @@ function App({ data }: { data: Network }) {
               }}
             />
           )}
+          {(modal === "Buscar origen" || modal === "Buscar destino") && (
+            <PlaceSearch
+              stations={stations}
+              cancel={() => open("Planificar viaje")}
+              save={(value) => {
+                (modal === "Buscar origen" ? from : to)(value);
+                open("Planificar viaje");
+              }}
+            />
+          )}
           {modal === "Planificar viaje" && (
             <>
               <div className="fields">
@@ -705,7 +725,9 @@ function App({ data }: { data: Network }) {
                         >
                           {typeof v !== "string" && (
                             <option value="@point">
-                              Punto · {near?.name ?? "Sin cobertura"}
+                              {Array.isArray(v)
+                                ? "Punto · " + (near?.name ?? "Sin cobertura")
+                                : v.label}
                             </option>
                           )}
                           <option value="">Elige una estación</option>
@@ -718,21 +740,30 @@ function App({ data }: { data: Network }) {
                             ))}
                         </select>
                       </label>
-                      {stations.some(
-                        (s) => (i ? s.egress : s.walking)?.edges.length,
-                      ) && (
+                      <div className="endpoint-actions">
                         <button
-                          aria-label={i ? "Marcar destino" : "Marcar origen"}
+                          aria-label={i ? "Buscar destino" : "Buscar origen"}
                           onClick={() =>
-                            open(i ? "Marcar destino" : "Marcar origen")
+                            open(i ? "Buscar destino" : "Buscar origen")
                           }
                         >
-                          <MapPin size={17} />
-                          {typeof v === "string"
-                            ? "Elegir en el mapa"
-                            : "Cambiar punto"}
+                          <Search size={17} />
+                          Buscar
                         </button>
-                      )}
+                        {stations.some(
+                          (s) => (i ? s.egress : s.walking)?.edges.length,
+                        ) && (
+                          <button
+                            aria-label={i ? "Marcar destino" : "Marcar origen"}
+                            onClick={() =>
+                              open(i ? "Marcar destino" : "Marcar origen")
+                            }
+                          >
+                            <MapPin size={17} />
+                            En el mapa
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -762,18 +793,35 @@ function App({ data }: { data: Network }) {
                   Ahora
                 </button>
               </div>
-              {!a || !b ? (
+              {gaps.map(({ value, end }) => (
+                <section className="gap" role="status" key={String(end)}>
+                  <p>
+                    <b>
+                      {Array.isArray(value) ? "El punto elegido" : value.label}
+                    </b>{" "}
+                    queda fuera de la cobertura peatonal. No hay una caminata
+                    registrada {end ? "desde" : "hasta"} una estación. Puedes
+                    usar una cercana, en línea recta:
+                  </p>
+                  {nearby(
+                    stations,
+                    Array.isArray(value) ? value : value.position,
+                  ).map(({ station, metres }) => (
+                    <button
+                      key={station.id}
+                      onClick={() => (end ? to : from)(station.id)}
+                    >
+                      {station.name} · {metresText(metres)}
+                    </button>
+                  ))}
+                </section>
+              ))}
+              {gaps.length ? null : !a || !b ? (
                 <p>
-                  Marca dos puntos en el mapa para incluir las caminatas.
-                  También puedes elegir estaciones.
+                  Busca un lugar, usa tu ubicación o marca un punto en el mapa
+                  para incluir las caminatas. También puedes elegir estaciones.
                 </p>
-              ) : !starts.length || !ends.length ? (
-                <p>Sin cobertura peatonal en este sentido. Cambia el punto.</p>
-              ) : a === b ||
-                (typeof a !== "string" &&
-                  typeof b !== "string" &&
-                  a[0] === b[0] &&
-                  a[1] === b[1]) ? (
+              ) : samePoint(a, b) ? (
                 <p>Elige un origen y un destino distintos.</p>
               ) : best.length || rest.length ? (
                 <>

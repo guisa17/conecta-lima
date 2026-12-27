@@ -69,3 +69,11 @@ pnpm --filter @conecta/web test:ui
 ```
 
 These checks use synthetic inputs, including a detour that makes the geographically farther access shorter to walk to, a one-way link, barriers, stale references and disconnected origins.
+
+## Search and device location
+
+- The search runs on the phone over station names and 13,454 OpenStreetMap records: public places, full addresses and named streets. It ignores accents, case and word order. The service worker keeps the list for offline use.
+- A street has one entry for each station it passes. A place outline uses its known vertex closest to the walking network.
+- A searched place or device location may snap up to 40 m to a mapped path, against 12 m for a tap on the map. The itinerary shows the adjustment.
+- Only 4,199 records (31%) lie within 40 m of a mapped path. For the rest the app says that the point is outside walking coverage and offers the three closest stations with the straight-line distance.
+- **Usar mi ubicación** asks for the position once per tap. The app keeps it in memory only. While a trip starts or ends there, the map uses the local street outline and requests nothing from the remote map, because those requests would reveal the area.

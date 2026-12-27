@@ -906,7 +906,7 @@ main[data-level="0"] .tabs[inert] {
   display: flex;
   justify-content: space-between;
 }
-.point-actions button:last-child {
+.point-actions button:last-child:not(:first-child) {
   background: #00645b;
   color: white;
   padding: 0 18px;
@@ -1028,4 +1028,45 @@ article h3 {
   padding: 14px 6px;
   font-size: 14px;
   font-weight: 650;
+}
+.endpoint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18px;
+}
+.locate {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: #00645b;
+  color: white;
+}
+.locate:disabled {
+  opacity: 0.6;
+}
+.hint {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 8px 0 12px;
+}
+.gap {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.gap p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.gap button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: #00645b;
+}
+:root[data-theme="dark"] .gap button {
+  color: #74e3ce;
 }

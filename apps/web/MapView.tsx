@@ -18,6 +18,7 @@ export default function MapView({
 
   cover,
   pilot,
+  remote,
 }: {
   journey?: Journey;
   leg?: "start" | "end";
@@ -28,6 +29,7 @@ export default function MapView({
   select: (id: string) => void;
 
   cover: number;
+  remote: boolean;
   pilot: boolean;
 }) {
   const detail = leg && journey?.[leg];
@@ -67,7 +69,7 @@ export default function MapView({
             8
         ]
       : "";
-  const { host, map, simple, local } = useBasemap(points[0].position, pilot);
+  const { host, map, simple, local } = useBasemap(points[0].position, remote);
   const paths = walk
     ? [{ walk, exit: leg === "end" }]
     : journey && !active
@@ -582,7 +584,7 @@ export default function MapView({
   );
 }
 
-export function useBasemap(initial: Position, pilot: boolean) {
+export function useBasemap(initial: Position, remote: boolean) {
   const host = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<GLMap>();
   const [simple, setSimple] = useState(false);
@@ -642,7 +644,7 @@ export function useBasemap(initial: Position, pilot: boolean) {
       instance.touchZoomRotate.disableRotation();
       instance.on("move", () => refresh((i) => i + 1));
       setMap(instance);
-      if (!pilot) return;
+      if (!remote) return;
       try {
         const res = await fetch(
           "https://tiles.openfreemap.org/styles/positron",
@@ -688,8 +690,10 @@ export function useBasemap(initial: Position, pilot: boolean) {
     return () => {
       closed = true;
       abort.abort();
+      setMap(undefined);
+      setLocal(true);
       m?.remove();
     };
-  }, []);
+  }, [remote]);
   return { host, map, simple, local };
 }
