@@ -10,15 +10,19 @@ export type Walk = {
   adjustment: number;
 };
 
-function distance(a: Position, b: Position) {
+export function distance(a: Position, b: Position) {
   return Math.hypot((a[0] - b[0]) * 108800, (a[1] - b[1]) * 111200);
 }
 
 // Only compare directions on the closest mapped segment. Crossing a gap
 // to a different street just because it has a shorter path is misleading.
-export function walkFrom(graph: WalkingGraph, origin: Position): Walk | null {
+export function walkFrom(
+  graph: WalkingGraph,
+  origin: Position,
+  tolerance = 12,
+): Walk | null {
   const positions = graph.tree.map(([x, y]): Position => [x, y]);
-  let nearest = 12;
+  let nearest = tolerance;
   let result: Walk | null = null;
   for (const [from, to] of graph.edges) {
     const a = positions[from],
@@ -40,7 +44,7 @@ export function walkFrom(graph: WalkingGraph, origin: Position): Walk | null {
       a[1] + t * (b[1] - a[1]),
     ];
     const adjustment = distance(origin, snapped);
-    if (adjustment > 12 || adjustment > nearest + 0.001) continue;
+    if (adjustment > tolerance || adjustment > nearest + 0.001) continue;
     if (adjustment < nearest - 0.001) result = null;
     nearest = Math.min(nearest, adjustment);
     const path = [snapped];

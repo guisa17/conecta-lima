@@ -31,7 +31,7 @@ These targets depend on evidence and data availability.
 - [x] Publish reviewed station, service and walking data with sources, dates and licenses, and use it by default.
 - [x] Filter direct and transfer trips by departure date and time in Lima ([issue 24](https://github.com/guisa17/conecta-lima/issues/24)).
 - [x] Measure how many options the network returns per search and hide those that another option beats on time, walking and changes.
-- [ ] Add offline place search and opt-in device location (issue 24).
+- [x] Add offline place search, opt-in device location and a notice for points outside walking coverage (issue 24).
 - [ ] Publish the HTTPS pilot with coverage notes, smoke tests and rollback instructions.
 - [ ] Confirm entrances, platforms, directions and service hours in the field, starting with Matellini ↔ Balta. This depends on the maintainer.
 

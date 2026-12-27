@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-// Only the local app and the two generated public datasets belong in the cache.
+// Only the local app and the generated public datasets belong in the cache.
 const urls = [
   "/index.html",
   "/network.json",
   "/streets.json",
+  "/places.json",
   "/conecta.svg",
   "/manifest.webmanifest",
   "/icon-180.png",
