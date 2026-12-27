@@ -1,0 +1,4396 @@
+{
+  "schemaVersion": 1,
+  "revision": "qr-2026-12-27-r1",
+  "kind": "observed",
+  "timeZone": "America/Lima",
+  "validity": {
+    "from": "2026-12-27",
+    "through": "2026-12-27"
+  },
+  "sources": [
+    {
+      "id": "qr-regulara",
+      "title": "Regular A QR service card RegularA.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/RegularA.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-regularb",
+      "title": "Regular B QR service card RegularB.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/RegularB.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-regularc",
+      "title": "Regular C QR service card RegularC.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/RegularC.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-regulard",
+      "title": "Regular D QR service card RegularD.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/RegularD.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-lechucero",
+      "title": "Lechucero QR service card Lechucero.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/Lechucero.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x1-m",
+      "title": "Expreso 1 QR service card X1-M.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X1-M.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x1-sn-n",
+      "title": "Expreso 1 QR service card X1-SN-N.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X1-SN-N.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x2-ns-m-p-2",
+      "title": "Expreso 2 QR service card X2-NS-M.php?p=2",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X2-NS-M.php?p=2",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x2-sn-m",
+      "title": "Expreso 2 QR service card X2-SN-M.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X2-SN-M.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x3-m",
+      "title": "Expreso 3 QR service card X3-M.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X3-M.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x3-n",
+      "title": "Expreso 3 QR service card X3-N.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X3-N.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x5",
+      "title": "Expreso 5 QR service card X5.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X5.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x6",
+      "title": "Expreso 6 QR service card X6.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X6.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x7",
+      "title": "Expreso 7 QR service card X7.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X7.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x8",
+      "title": "Expreso 8 QR service card X8.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X8.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-ex9-ns",
+      "title": "Expreso 9 QR service card EX9-NS.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/EX9-NS.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-ex9-sn",
+      "title": "Expreso 9 QR service card EX9-SN.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/EX9-SN.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x10",
+      "title": "Expreso 10 QR service card X10.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X10.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-ex11-ns",
+      "title": "Expreso 11 QR service card EX11-NS.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/EX11-NS.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-ex11-sn",
+      "title": "Expreso 11 QR service card EX11-SN.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/EX11-SN.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-x12",
+      "title": "Expreso 12 QR service card X12.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/X12.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-ex13-ns",
+      "title": "Expreso 13 QR service card EX13-NS.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/EX13-NS.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-ex13-sn",
+      "title": "Expreso 13 QR service card EX13-SN.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/EX13-SN.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-sx-m",
+      "title": "Superexpreso QR service card SX-M.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/SX-M.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-sx-n",
+      "title": "Superexpreso QR service card SX-N.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/SX-N.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-sxn-ns-m",
+      "title": "Superexpreso Norte QR service card SXN-NS-M.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/SXN-NS-M.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-sxn22",
+      "title": "Superexpreso Norte QR service card SXN22.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/SXN22.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    },
+    {
+      "id": "qr-sxn-sn-m",
+      "title": "Superexpreso Norte QR service card SXN-SN-M.php",
+      "locator": "https://portal.atu.gob.pe/QR/Metropolitano/Servicios/SXN-SN-M.php",
+      "recordedOn": "2026-12-27",
+      "evidence": "unverified"
+    }
+  ],
+  "stations": [
+    {
+      "id": "naranjal",
+      "name": "Naranjal",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x2-ns-m-p-2",
+        "qr-x2-sn-m",
+        "qr-x3-m",
+        "qr-x3-n",
+        "qr-x5",
+        "qr-x10",
+        "qr-ex11-sn",
+        "qr-sx-m",
+        "qr-sx-n",
+        "qr-sxn-ns-m",
+        "qr-sxn22",
+        "qr-sxn-sn-m"
+      ]
+    },
+    {
+      "id": "izaguirre",
+      "name": "Izaguirre",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x5",
+        "qr-x6",
+        "qr-x8"
+      ]
+    },
+    {
+      "id": "pacifico",
+      "name": "Pacífico",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard", "qr-ex11-ns"]
+    },
+    {
+      "id": "independencia",
+      "name": "Independencia",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-x6",
+        "qr-x8"
+      ]
+    },
+    {
+      "id": "los-jazmines",
+      "name": "Los Jazmines",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "tomas-valle",
+      "name": "Tomás Valle",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x5",
+        "qr-x7",
+        "qr-x8"
+      ]
+    },
+    {
+      "id": "el-milagro",
+      "name": "El Milagro",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "honorio-delgado",
+      "name": "Honorio Delgado",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "uni",
+      "name": "UNI",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x5",
+        "qr-x8",
+        "qr-ex9-ns",
+        "qr-ex9-sn",
+        "qr-ex13-ns"
+      ]
+    },
+    {
+      "id": "parque-del-trabajo",
+      "name": "Parque del Trabajo",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "caqueta",
+      "name": "Caquetá",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-x5",
+        "qr-ex9-ns",
+        "qr-ex9-sn",
+        "qr-x10"
+      ]
+    },
+    {
+      "id": "ramon-castilla",
+      "name": "Ramón Castilla",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-lechucero", "qr-x10"]
+    },
+    {
+      "id": "tacna",
+      "name": "Tacna",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-x10"]
+    },
+    {
+      "id": "jiron-de-la-union",
+      "name": "Jirón de la Unión",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-lechucero", "qr-x10"]
+    },
+    {
+      "id": "colmena",
+      "name": "Colmena",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-x10"]
+    },
+    {
+      "id": "central",
+      "name": "Central",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regularc",
+        "qr-regulard",
+        "qr-x1-m",
+        "qr-x1-sn-n",
+        "qr-x5",
+        "qr-x6",
+        "qr-x7",
+        "qr-x8",
+        "qr-ex9-sn",
+        "qr-x10",
+        "qr-ex11-ns",
+        "qr-ex11-sn",
+        "qr-x12",
+        "qr-ex13-ns",
+        "qr-ex13-sn",
+        "qr-sxn-ns-m",
+        "qr-sxn22",
+        "qr-sxn-sn-m"
+      ]
+    },
+    {
+      "id": "chimpu-ocllo",
+      "name": "Chimpu Ocllo",
+      "sourceIds": ["qr-regularb", "qr-ex13-ns", "qr-ex13-sn"]
+    },
+    {
+      "id": "los-incas",
+      "name": "Los Incas",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns", "qr-ex11-sn", "qr-ex13-sn"]
+    },
+    {
+      "id": "andres-belaunde",
+      "name": "Andrés Belaúnde",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns", "qr-ex11-sn", "qr-ex13-ns"]
+    },
+    {
+      "id": "22-de-agosto",
+      "name": "22 de Agosto",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns", "qr-ex11-sn", "qr-sxn22"]
+    },
+    {
+      "id": "las-vegas",
+      "name": "Las Vegas",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns", "qr-ex11-sn", "qr-sxn22"]
+    },
+    {
+      "id": "universidad",
+      "name": "Universidad",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns", "qr-ex11-sn", "qr-sxn22"]
+    },
+    {
+      "id": "dos-de-mayo",
+      "name": "Dos de Mayo",
+      "sourceIds": [
+        "qr-regularb",
+        "qr-regulard",
+        "qr-sxn-ns-m",
+        "qr-sxn22",
+        "qr-sxn-sn-m"
+      ]
+    },
+    {
+      "id": "quilca",
+      "name": "Quilca",
+      "sourceIds": [
+        "qr-regularb",
+        "qr-regulard",
+        "qr-sxn-ns-m",
+        "qr-sxn22",
+        "qr-sxn-sn-m"
+      ]
+    },
+    {
+      "id": "espana",
+      "name": "España",
+      "sourceIds": [
+        "qr-regularb",
+        "qr-regulard",
+        "qr-x5",
+        "qr-ex9-sn",
+        "qr-sxn-ns-m",
+        "qr-sxn22",
+        "qr-sxn-sn-m"
+      ]
+    },
+    {
+      "id": "estadio-nacional",
+      "name": "Estadio Nacional",
+      "sourceIds": ["qr-regularc", "qr-x1-m", "qr-x1-sn-n", "qr-x12"]
+    },
+    {
+      "id": "mexico",
+      "name": "México",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "canada",
+      "name": "Canadá",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-lechucero",
+        "qr-x2-ns-m-p-2",
+        "qr-x2-sn-m",
+        "qr-x5",
+        "qr-ex9-ns"
+      ]
+    },
+    {
+      "id": "javier-prado",
+      "name": "Javier Prado",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x1-m",
+        "qr-x1-sn-n",
+        "qr-x2-ns-m-p-2",
+        "qr-x2-sn-m",
+        "qr-x5",
+        "qr-x6",
+        "qr-x7",
+        "qr-x8",
+        "qr-ex9-sn",
+        "qr-x12"
+      ]
+    },
+    {
+      "id": "canaval-y-moreyra",
+      "name": "Canaval y Moreyra",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x1-m",
+        "qr-x1-sn-n",
+        "qr-x5",
+        "qr-x6",
+        "qr-x7",
+        "qr-x8",
+        "qr-ex9-ns",
+        "qr-ex9-sn",
+        "qr-x12",
+        "qr-sx-m",
+        "qr-sx-n"
+      ]
+    },
+    {
+      "id": "aramburu",
+      "name": "Aramburú",
+      "sourceIds": ["qr-regularc", "qr-sx-m", "qr-sx-n"]
+    },
+    {
+      "id": "domingo-orue",
+      "name": "Domingo Orué",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "angamos",
+      "name": "Angamos",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-lechucero",
+        "qr-x1-m",
+        "qr-x1-sn-n",
+        "qr-x3-m",
+        "qr-x3-n",
+        "qr-x5",
+        "qr-x6",
+        "qr-x7",
+        "qr-x8",
+        "qr-ex9-ns",
+        "qr-ex9-sn",
+        "qr-x12",
+        "qr-sx-m"
+      ]
+    },
+    {
+      "id": "ricardo-palma",
+      "name": "Ricardo Palma",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-lechucero",
+        "qr-x2-ns-m-p-2",
+        "qr-x2-sn-m",
+        "qr-x5"
+      ]
+    },
+    {
+      "id": "benavides",
+      "name": "Benavides",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x3-m",
+        "qr-x3-n",
+        "qr-x6",
+        "qr-x8",
+        "qr-ex9-ns",
+        "qr-ex9-sn",
+        "qr-x12",
+        "qr-sx-m"
+      ]
+    },
+    {
+      "id": "28-de-julio",
+      "name": "28 de Julio",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x1-m",
+        "qr-x2-ns-m-p-2",
+        "qr-x3-m",
+        "qr-sx-m"
+      ]
+    },
+    {
+      "id": "plaza-de-flores",
+      "name": "Plaza de Flores",
+      "sourceIds": ["qr-regularc", "qr-x5", "qr-x8", "qr-ex9-sn"]
+    },
+    {
+      "id": "balta",
+      "name": "Balta",
+      "sourceIds": ["qr-regularc", "qr-lechucero", "qr-x1-m", "qr-x1-sn-n"]
+    },
+    {
+      "id": "bulevar",
+      "name": "Bulevar",
+      "sourceIds": ["qr-regularc", "qr-lechucero"]
+    },
+    {
+      "id": "estadio-union",
+      "name": "Estadio Unión",
+      "sourceIds": ["qr-regularc", "qr-x1-m", "qr-x1-sn-n"]
+    },
+    {
+      "id": "escuela-militar",
+      "name": "Escuela Militar",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "teran",
+      "name": "Terán",
+      "sourceIds": ["qr-regularc", "qr-x1-m", "qr-x1-sn-n"]
+    },
+    {
+      "id": "rosario-de-villa",
+      "name": "Rosario de Villa",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "matellini",
+      "name": "Matellini",
+      "sourceIds": ["qr-regularc", "qr-lechucero", "qr-x1-m", "qr-x1-sn-n"]
+    }
+  ],
+  "platforms": [
+    {
+      "id": "naranjal-southbound",
+      "stationId": "naranjal",
+      "name": "Naranjal southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x2-ns-m-p-2",
+        "qr-x3-m",
+        "qr-x5",
+        "qr-x10",
+        "qr-sx-m",
+        "qr-sxn-ns-m",
+        "qr-sxn22"
+      ]
+    },
+    {
+      "id": "izaguirre-southbound",
+      "stationId": "izaguirre",
+      "name": "Izaguirre southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x5",
+        "qr-x6",
+        "qr-x8"
+      ]
+    },
+    {
+      "id": "pacifico-southbound",
+      "stationId": "pacifico",
+      "name": "Pacífico southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard", "qr-ex11-ns"]
+    },
+    {
+      "id": "independencia-southbound",
+      "stationId": "independencia",
+      "name": "Independencia southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-x6",
+        "qr-x8"
+      ]
+    },
+    {
+      "id": "los-jazmines-southbound",
+      "stationId": "los-jazmines",
+      "name": "Los Jazmines southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "tomas-valle-southbound",
+      "stationId": "tomas-valle",
+      "name": "Tomás Valle southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x5",
+        "qr-x7",
+        "qr-x8"
+      ]
+    },
+    {
+      "id": "el-milagro-southbound",
+      "stationId": "el-milagro",
+      "name": "El Milagro southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "honorio-delgado-southbound",
+      "stationId": "honorio-delgado",
+      "name": "Honorio Delgado southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "uni-southbound",
+      "stationId": "uni",
+      "name": "UNI southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x5",
+        "qr-x8",
+        "qr-ex9-ns",
+        "qr-ex13-ns"
+      ]
+    },
+    {
+      "id": "parque-del-trabajo-southbound",
+      "stationId": "parque-del-trabajo",
+      "name": "Parque del Trabajo southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "caqueta-southbound",
+      "stationId": "caqueta",
+      "name": "Caquetá southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-x5",
+        "qr-ex9-ns",
+        "qr-x10"
+      ]
+    },
+    {
+      "id": "ramon-castilla-southbound",
+      "stationId": "ramon-castilla",
+      "name": "Ramón Castilla southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-lechucero", "qr-x10"]
+    },
+    {
+      "id": "tacna-southbound",
+      "stationId": "tacna",
+      "name": "Tacna southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-x10"]
+    },
+    {
+      "id": "jiron-de-la-union-southbound",
+      "stationId": "jiron-de-la-union",
+      "name": "Jirón de la Unión southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-lechucero", "qr-x10"]
+    },
+    {
+      "id": "colmena-southbound",
+      "stationId": "colmena",
+      "name": "Colmena southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-x10"]
+    },
+    {
+      "id": "central-southbound",
+      "stationId": "central",
+      "name": "Central southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regularc",
+        "qr-regulard",
+        "qr-x1-m",
+        "qr-x5",
+        "qr-x6",
+        "qr-x7",
+        "qr-x8",
+        "qr-x10",
+        "qr-ex11-ns",
+        "qr-x12",
+        "qr-ex13-ns",
+        "qr-sxn-ns-m",
+        "qr-sxn22"
+      ]
+    },
+    {
+      "id": "central-northbound",
+      "stationId": "central",
+      "name": "Central northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regularc",
+        "qr-regulard",
+        "qr-x1-sn-n",
+        "qr-x5",
+        "qr-x8",
+        "qr-ex9-sn",
+        "qr-ex11-sn",
+        "qr-ex13-sn",
+        "qr-sxn-sn-m"
+      ]
+    },
+    {
+      "id": "colmena-northbound",
+      "stationId": "colmena",
+      "name": "Colmena northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularc"]
+    },
+    {
+      "id": "jiron-de-la-union-northbound",
+      "stationId": "jiron-de-la-union",
+      "name": "Jirón de la Unión northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-lechucero"]
+    },
+    {
+      "id": "tacna-northbound",
+      "stationId": "tacna",
+      "name": "Tacna northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularc"]
+    },
+    {
+      "id": "ramon-castilla-northbound",
+      "stationId": "ramon-castilla",
+      "name": "Ramón Castilla northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularc", "qr-lechucero"]
+    },
+    {
+      "id": "caqueta-northbound",
+      "stationId": "caqueta",
+      "name": "Caquetá northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-x5",
+        "qr-ex9-sn"
+      ]
+    },
+    {
+      "id": "parque-del-trabajo-northbound",
+      "stationId": "parque-del-trabajo",
+      "name": "Parque del Trabajo northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "uni-northbound",
+      "stationId": "uni",
+      "name": "UNI northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x5",
+        "qr-x8",
+        "qr-ex9-sn"
+      ]
+    },
+    {
+      "id": "honorio-delgado-northbound",
+      "stationId": "honorio-delgado",
+      "name": "Honorio Delgado northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "el-milagro-northbound",
+      "stationId": "el-milagro",
+      "name": "El Milagro northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "tomas-valle-northbound",
+      "stationId": "tomas-valle",
+      "name": "Tomás Valle northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x5",
+        "qr-x8"
+      ]
+    },
+    {
+      "id": "los-jazmines-northbound",
+      "stationId": "los-jazmines",
+      "name": "Los Jazmines northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "independencia-northbound",
+      "stationId": "independencia",
+      "name": "Independencia northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard", "qr-x8"]
+    },
+    {
+      "id": "pacifico-northbound",
+      "stationId": "pacifico",
+      "name": "Pacífico northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regulara", "qr-regularb", "qr-regulard"]
+    },
+    {
+      "id": "izaguirre-northbound",
+      "stationId": "izaguirre",
+      "name": "Izaguirre northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x5",
+        "qr-x8"
+      ]
+    },
+    {
+      "id": "naranjal-northbound",
+      "stationId": "naranjal",
+      "name": "Naranjal northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regulara",
+        "qr-regularb",
+        "qr-regulard",
+        "qr-lechucero",
+        "qr-x2-sn-m",
+        "qr-x3-n",
+        "qr-x5",
+        "qr-ex11-sn",
+        "qr-sx-n",
+        "qr-sxn-sn-m"
+      ]
+    },
+    {
+      "id": "chimpu-ocllo-southbound",
+      "stationId": "chimpu-ocllo",
+      "name": "Chimpu Ocllo southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex13-ns"]
+    },
+    {
+      "id": "los-incas-southbound",
+      "stationId": "los-incas",
+      "name": "Los Incas southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns"]
+    },
+    {
+      "id": "andres-belaunde-southbound",
+      "stationId": "andres-belaunde",
+      "name": "Andrés Belaúnde southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns", "qr-ex13-ns"]
+    },
+    {
+      "id": "22-de-agosto-southbound",
+      "stationId": "22-de-agosto",
+      "name": "22 de Agosto southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns", "qr-sxn22"]
+    },
+    {
+      "id": "las-vegas-southbound",
+      "stationId": "las-vegas",
+      "name": "Las Vegas southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns", "qr-sxn22"]
+    },
+    {
+      "id": "universidad-southbound",
+      "stationId": "universidad",
+      "name": "Universidad southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-ns", "qr-sxn22"]
+    },
+    {
+      "id": "dos-de-mayo-southbound",
+      "stationId": "dos-de-mayo",
+      "name": "Dos de Mayo southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-regulard", "qr-sxn-ns-m", "qr-sxn22"]
+    },
+    {
+      "id": "quilca-southbound",
+      "stationId": "quilca",
+      "name": "Quilca southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-regulard", "qr-sxn-ns-m", "qr-sxn22"]
+    },
+    {
+      "id": "espana-southbound",
+      "stationId": "espana",
+      "name": "España southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularb",
+        "qr-regulard",
+        "qr-x5",
+        "qr-sxn-ns-m",
+        "qr-sxn22"
+      ]
+    },
+    {
+      "id": "espana-northbound",
+      "stationId": "espana",
+      "name": "España northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularb",
+        "qr-regulard",
+        "qr-x5",
+        "qr-ex9-sn",
+        "qr-sxn-sn-m"
+      ]
+    },
+    {
+      "id": "quilca-northbound",
+      "stationId": "quilca",
+      "name": "Quilca northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-regulard", "qr-sxn-sn-m"]
+    },
+    {
+      "id": "dos-de-mayo-northbound",
+      "stationId": "dos-de-mayo",
+      "name": "Dos de Mayo northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-regulard", "qr-sxn-sn-m"]
+    },
+    {
+      "id": "universidad-northbound",
+      "stationId": "universidad",
+      "name": "Universidad northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-sn"]
+    },
+    {
+      "id": "las-vegas-northbound",
+      "stationId": "las-vegas",
+      "name": "Las Vegas northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-sn"]
+    },
+    {
+      "id": "22-de-agosto-northbound",
+      "stationId": "22-de-agosto",
+      "name": "22 de Agosto northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-sn"]
+    },
+    {
+      "id": "andres-belaunde-northbound",
+      "stationId": "andres-belaunde",
+      "name": "Andrés Belaúnde northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-sn"]
+    },
+    {
+      "id": "los-incas-northbound",
+      "stationId": "los-incas",
+      "name": "Los Incas northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex11-sn", "qr-ex13-sn"]
+    },
+    {
+      "id": "chimpu-ocllo-northbound",
+      "stationId": "chimpu-ocllo",
+      "name": "Chimpu Ocllo northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularb", "qr-ex13-sn"]
+    },
+    {
+      "id": "estadio-nacional-southbound",
+      "stationId": "estadio-nacional",
+      "name": "Estadio Nacional southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-x1-m", "qr-x12"]
+    },
+    {
+      "id": "mexico-southbound",
+      "stationId": "mexico",
+      "name": "México southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "canada-southbound",
+      "stationId": "canada",
+      "name": "Canadá southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-lechucero",
+        "qr-x2-ns-m-p-2",
+        "qr-x5",
+        "qr-ex9-ns"
+      ]
+    },
+    {
+      "id": "javier-prado-southbound",
+      "stationId": "javier-prado",
+      "name": "Javier Prado southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x1-m",
+        "qr-x2-ns-m-p-2",
+        "qr-x5",
+        "qr-x6",
+        "qr-x7",
+        "qr-x8",
+        "qr-x12"
+      ]
+    },
+    {
+      "id": "canaval-y-moreyra-southbound",
+      "stationId": "canaval-y-moreyra",
+      "name": "Canaval y Moreyra southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x1-m",
+        "qr-x5",
+        "qr-x6",
+        "qr-x7",
+        "qr-x8",
+        "qr-ex9-ns",
+        "qr-x12",
+        "qr-sx-m"
+      ]
+    },
+    {
+      "id": "aramburu-southbound",
+      "stationId": "aramburu",
+      "name": "Aramburú southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-sx-m"]
+    },
+    {
+      "id": "domingo-orue-southbound",
+      "stationId": "domingo-orue",
+      "name": "Domingo Orué southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "angamos-southbound",
+      "stationId": "angamos",
+      "name": "Angamos southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-lechucero",
+        "qr-x1-m",
+        "qr-x3-m",
+        "qr-x5",
+        "qr-x6",
+        "qr-x7",
+        "qr-x8",
+        "qr-ex9-ns",
+        "qr-x12",
+        "qr-sx-m"
+      ]
+    },
+    {
+      "id": "ricardo-palma-southbound",
+      "stationId": "ricardo-palma",
+      "name": "Ricardo Palma southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-lechucero", "qr-x2-ns-m-p-2", "qr-x5"]
+    },
+    {
+      "id": "benavides-southbound",
+      "stationId": "benavides",
+      "name": "Benavides southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x3-m",
+        "qr-x6",
+        "qr-x8",
+        "qr-ex9-ns",
+        "qr-x12",
+        "qr-sx-m"
+      ]
+    },
+    {
+      "id": "28-de-julio-southbound",
+      "stationId": "28-de-julio",
+      "name": "28 de Julio southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x1-m",
+        "qr-x2-ns-m-p-2",
+        "qr-x3-m",
+        "qr-sx-m"
+      ]
+    },
+    {
+      "id": "plaza-de-flores-southbound",
+      "stationId": "plaza-de-flores",
+      "name": "Plaza de Flores southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-x5", "qr-x8"]
+    },
+    {
+      "id": "balta-southbound",
+      "stationId": "balta",
+      "name": "Balta southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-lechucero", "qr-x1-m"]
+    },
+    {
+      "id": "bulevar-southbound",
+      "stationId": "bulevar",
+      "name": "Bulevar southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-lechucero"]
+    },
+    {
+      "id": "estadio-union-southbound",
+      "stationId": "estadio-union",
+      "name": "Estadio Unión southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-x1-m"]
+    },
+    {
+      "id": "escuela-militar-southbound",
+      "stationId": "escuela-militar",
+      "name": "Escuela Militar southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "teran-southbound",
+      "stationId": "teran",
+      "name": "Terán southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-x1-m"]
+    },
+    {
+      "id": "rosario-de-villa-southbound",
+      "stationId": "rosario-de-villa",
+      "name": "Rosario de Villa southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "matellini-southbound",
+      "stationId": "matellini",
+      "name": "Matellini southbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-lechucero", "qr-x1-m"]
+    },
+    {
+      "id": "matellini-northbound",
+      "stationId": "matellini",
+      "name": "Matellini northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-lechucero", "qr-x1-sn-n"]
+    },
+    {
+      "id": "rosario-de-villa-northbound",
+      "stationId": "rosario-de-villa",
+      "name": "Rosario de Villa northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "teran-northbound",
+      "stationId": "teran",
+      "name": "Terán northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-x1-sn-n"]
+    },
+    {
+      "id": "escuela-militar-northbound",
+      "stationId": "escuela-militar",
+      "name": "Escuela Militar northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "estadio-union-northbound",
+      "stationId": "estadio-union",
+      "name": "Estadio Unión northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-x1-sn-n"]
+    },
+    {
+      "id": "bulevar-northbound",
+      "stationId": "bulevar",
+      "name": "Bulevar northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-lechucero"]
+    },
+    {
+      "id": "balta-northbound",
+      "stationId": "balta",
+      "name": "Balta northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-lechucero", "qr-x1-sn-n"]
+    },
+    {
+      "id": "plaza-de-flores-northbound",
+      "stationId": "plaza-de-flores",
+      "name": "Plaza de Flores northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-x5", "qr-x8", "qr-ex9-sn"]
+    },
+    {
+      "id": "28-de-julio-northbound",
+      "stationId": "28-de-julio",
+      "name": "28 de Julio northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "benavides-northbound",
+      "stationId": "benavides",
+      "name": "Benavides northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-x3-n", "qr-x8", "qr-ex9-sn"]
+    },
+    {
+      "id": "ricardo-palma-northbound",
+      "stationId": "ricardo-palma",
+      "name": "Ricardo Palma northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-lechucero", "qr-x2-sn-m", "qr-x5"]
+    },
+    {
+      "id": "angamos-northbound",
+      "stationId": "angamos",
+      "name": "Angamos northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-lechucero",
+        "qr-x1-sn-n",
+        "qr-x3-n",
+        "qr-x5",
+        "qr-x8",
+        "qr-ex9-sn"
+      ]
+    },
+    {
+      "id": "domingo-orue-northbound",
+      "stationId": "domingo-orue",
+      "name": "Domingo Orué northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "aramburu-northbound",
+      "stationId": "aramburu",
+      "name": "Aramburú northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-sx-n"]
+    },
+    {
+      "id": "canaval-y-moreyra-northbound",
+      "stationId": "canaval-y-moreyra",
+      "name": "Canaval y Moreyra northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x1-sn-n",
+        "qr-x5",
+        "qr-x8",
+        "qr-ex9-sn",
+        "qr-sx-n"
+      ]
+    },
+    {
+      "id": "javier-prado-northbound",
+      "stationId": "javier-prado",
+      "name": "Javier Prado northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": [
+        "qr-regularc",
+        "qr-x1-sn-n",
+        "qr-x2-sn-m",
+        "qr-x5",
+        "qr-x8",
+        "qr-ex9-sn"
+      ]
+    },
+    {
+      "id": "canada-northbound",
+      "stationId": "canada",
+      "name": "Canadá northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-lechucero", "qr-x2-sn-m", "qr-x5"]
+    },
+    {
+      "id": "mexico-northbound",
+      "stationId": "mexico",
+      "name": "México northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "estadio-nacional-northbound",
+      "stationId": "estadio-nacional",
+      "name": "Estadio Nacional northbound boarding location (unresolved)",
+      "identity": "unresolved",
+      "sourceIds": ["qr-regularc", "qr-x1-sn-n"]
+    }
+  ],
+  "services": [
+    {
+      "id": "regular-a",
+      "name": "Regular A",
+      "sourceIds": ["qr-regulara"]
+    },
+    {
+      "id": "regular-b",
+      "name": "Regular B",
+      "sourceIds": ["qr-regularb"]
+    },
+    {
+      "id": "regular-c",
+      "name": "Regular C",
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "regular-d",
+      "name": "Regular D",
+      "sourceIds": ["qr-regulard"]
+    },
+    {
+      "id": "lechucero",
+      "name": "Lechucero",
+      "sourceIds": ["qr-lechucero"]
+    },
+    {
+      "id": "expreso-1",
+      "name": "Expreso 1",
+      "sourceIds": ["qr-x1-m", "qr-x1-sn-n"]
+    },
+    {
+      "id": "expreso-2",
+      "name": "Expreso 2",
+      "sourceIds": ["qr-x2-ns-m-p-2", "qr-x2-sn-m"]
+    },
+    {
+      "id": "expreso-3",
+      "name": "Expreso 3",
+      "sourceIds": ["qr-x3-m", "qr-x3-n"]
+    },
+    {
+      "id": "expreso-5",
+      "name": "Expreso 5",
+      "sourceIds": ["qr-x5"]
+    },
+    {
+      "id": "expreso-6",
+      "name": "Expreso 6",
+      "sourceIds": ["qr-x6"]
+    },
+    {
+      "id": "expreso-7",
+      "name": "Expreso 7",
+      "sourceIds": ["qr-x7"]
+    },
+    {
+      "id": "expreso-8",
+      "name": "Expreso 8",
+      "sourceIds": ["qr-x8"]
+    },
+    {
+      "id": "expreso-9",
+      "name": "Expreso 9",
+      "sourceIds": ["qr-ex9-ns", "qr-ex9-sn"]
+    },
+    {
+      "id": "expreso-10",
+      "name": "Expreso 10",
+      "sourceIds": ["qr-x10"]
+    },
+    {
+      "id": "expreso-11",
+      "name": "Expreso 11",
+      "sourceIds": ["qr-ex11-ns", "qr-ex11-sn"]
+    },
+    {
+      "id": "expreso-12",
+      "name": "Expreso 12",
+      "sourceIds": ["qr-x12"]
+    },
+    {
+      "id": "expreso-13",
+      "name": "Expreso 13",
+      "sourceIds": ["qr-ex13-ns", "qr-ex13-sn"]
+    },
+    {
+      "id": "superexpreso",
+      "name": "Superexpreso",
+      "sourceIds": ["qr-sx-m", "qr-sx-n"]
+    },
+    {
+      "id": "superexpreso-norte",
+      "name": "Superexpreso Norte",
+      "sourceIds": ["qr-sxn-ns-m", "qr-sxn22", "qr-sxn-sn-m"]
+    }
+  ],
+  "calendars": [
+    {
+      "id": "regular-a-southbound-naranjal",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "22:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-regulara"]
+    },
+    {
+      "id": "regular-a-northbound-central",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "23:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "23:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "23:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "23:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "22:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-regulara"]
+    },
+    {
+      "id": "regular-b-southbound-chimpu-ocllo",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "22:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-regularb"]
+    },
+    {
+      "id": "regular-b-northbound-central",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "10:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "22:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-regularb"]
+    },
+    {
+      "id": "regular-c-southbound-ramon-castilla",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "22:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "regular-c-northbound-matellini",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "23:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "22:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "regular-d-southbound-naranjal",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:30"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:30"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:30"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:30"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:30"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-regulard"]
+    },
+    {
+      "id": "regular-d-northbound-central",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "11:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "11:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "11:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "11:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:35",
+              "end": "11:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-regulard"]
+    },
+    {
+      "id": "lechucero-southbound-naranjal",
+      "week": {
+        "mon": {
+          "status": "unknown",
+          "windows": []
+        },
+        "tue": {
+          "status": "unknown",
+          "windows": []
+        },
+        "wed": {
+          "status": "unknown",
+          "windows": []
+        },
+        "thu": {
+          "status": "unknown",
+          "windows": []
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "23:30",
+              "end": "24:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "00:00",
+              "end": "04:00"
+            },
+            {
+              "start": "23:30",
+              "end": "24:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "00:00",
+              "end": "04:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-lechucero"]
+    },
+    {
+      "id": "lechucero-northbound-matellini",
+      "week": {
+        "mon": {
+          "status": "unknown",
+          "windows": []
+        },
+        "tue": {
+          "status": "unknown",
+          "windows": []
+        },
+        "wed": {
+          "status": "unknown",
+          "windows": []
+        },
+        "thu": {
+          "status": "unknown",
+          "windows": []
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "23:30",
+              "end": "24:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "00:00",
+              "end": "04:00"
+            },
+            {
+              "start": "23:30",
+              "end": "24:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "00:00",
+              "end": "04:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-lechucero"]
+    },
+    {
+      "id": "expreso-1-southbound-central",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "21:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "21:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "21:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "21:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "21:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:30",
+              "end": "21:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:30",
+              "end": "21:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x1-m"]
+    },
+    {
+      "id": "expreso-1-northbound-matellini",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "21:00"
+            }
+          ]
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x1-sn-n"]
+    },
+    {
+      "id": "expreso-2-southbound-naranjal",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x2-ns-m-p-2"]
+    },
+    {
+      "id": "expreso-2-northbound-ricardo-palma",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "12:30",
+              "end": "15:30"
+            }
+          ]
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x2-sn-m"]
+    },
+    {
+      "id": "expreso-3-southbound-naranjal",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x3-m"]
+    },
+    {
+      "id": "expreso-3-northbound-benavides",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "12:30",
+              "end": "15:30"
+            }
+          ]
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x3-n"]
+    },
+    {
+      "id": "expreso-5-southbound-naranjal",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:15",
+              "end": "20:20"
+            }
+          ]
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x5"]
+    },
+    {
+      "id": "expreso-5-northbound-plaza-de-flores",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "09:00",
+              "end": "17:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:15",
+              "end": "20:20"
+            }
+          ]
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x5"]
+    },
+    {
+      "id": "expreso-6-southbound-izaguirre",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x6"]
+    },
+    {
+      "id": "expreso-7-southbound-tomas-valle",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x7"]
+    },
+    {
+      "id": "expreso-8-southbound-izaguirre",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:20"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:20"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:20"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:20"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "20:20"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x8"]
+    },
+    {
+      "id": "expreso-8-northbound-plaza-de-flores",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x8"]
+    },
+    {
+      "id": "expreso-9-southbound-uni",
+      "week": {
+        "mon": {
+          "status": "unknown",
+          "windows": []
+        },
+        "tue": {
+          "status": "unknown",
+          "windows": []
+        },
+        "wed": {
+          "status": "unknown",
+          "windows": []
+        },
+        "thu": {
+          "status": "unknown",
+          "windows": []
+        },
+        "fri": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-ex9-ns"]
+    },
+    {
+      "id": "expreso-9-northbound-plaza-de-flores",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-ex9-sn"]
+    },
+    {
+      "id": "expreso-10-southbound-naranjal",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x10"]
+    },
+    {
+      "id": "expreso-11-southbound-los-incas",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-ex11-ns"]
+    },
+    {
+      "id": "expreso-11-northbound-central",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-ex11-sn"]
+    },
+    {
+      "id": "expreso-12-southbound-central",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:45",
+              "end": "10:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-x12"]
+    },
+    {
+      "id": "expreso-13-southbound-chimpu-ocllo",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-ex13-ns"]
+    },
+    {
+      "id": "expreso-13-northbound-central",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:50",
+              "end": "10:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:50",
+              "end": "10:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:50",
+              "end": "10:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:50",
+              "end": "10:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:50",
+              "end": "10:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-ex13-sn"]
+    },
+    {
+      "id": "superexpreso-southbound-naranjal",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "09:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "09:00"
+            }
+          ]
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-sx-m"]
+    },
+    {
+      "id": "superexpreso-northbound-aramburu",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-sx-n"]
+    },
+    {
+      "id": "superexpreso-norte-southbound-naranjal",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            },
+            {
+              "start": "16:30",
+              "end": "20:30"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            },
+            {
+              "start": "16:30",
+              "end": "20:30"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            },
+            {
+              "start": "16:30",
+              "end": "20:30"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            },
+            {
+              "start": "16:30",
+              "end": "20:30"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:00",
+              "end": "10:00"
+            },
+            {
+              "start": "16:30",
+              "end": "20:30"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-sxn-ns-m"]
+    },
+    {
+      "id": "superexpreso-norte-southbound-22-de-agosto",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "08:30"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "08:30"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "08:30"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "08:30"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "06:00",
+              "end": "08:30"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-sxn22"]
+    },
+    {
+      "id": "superexpreso-norte-northbound-central",
+      "week": {
+        "mon": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            },
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "tue": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            },
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "wed": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            },
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "thu": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            },
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "fri": {
+          "status": "scheduled",
+          "windows": [
+            {
+              "start": "05:30",
+              "end": "10:00"
+            },
+            {
+              "start": "17:00",
+              "end": "21:00"
+            }
+          ]
+        },
+        "sat": {
+          "status": "unknown",
+          "windows": []
+        },
+        "sun": {
+          "status": "unknown",
+          "windows": []
+        }
+      },
+      "exceptions": {},
+      "sourceIds": ["qr-sxn-sn-m"]
+    }
+  ],
+  "patterns": [
+    {
+      "id": "regular-a-southbound-naranjal",
+      "serviceId": "regular-a",
+      "direction": "southbound",
+      "calendarId": "regular-a-southbound-naranjal",
+      "platformIds": [
+        "naranjal-southbound",
+        "izaguirre-southbound",
+        "pacifico-southbound",
+        "independencia-southbound",
+        "los-jazmines-southbound",
+        "tomas-valle-southbound",
+        "el-milagro-southbound",
+        "honorio-delgado-southbound",
+        "uni-southbound",
+        "parque-del-trabajo-southbound",
+        "caqueta-southbound",
+        "ramon-castilla-southbound",
+        "tacna-southbound",
+        "jiron-de-la-union-southbound",
+        "colmena-southbound",
+        "central-southbound"
+      ],
+      "sourceIds": ["qr-regulara"]
+    },
+    {
+      "id": "regular-a-northbound-central",
+      "serviceId": "regular-a",
+      "direction": "northbound",
+      "calendarId": "regular-a-northbound-central",
+      "platformIds": [
+        "central-northbound",
+        "colmena-northbound",
+        "jiron-de-la-union-northbound",
+        "tacna-northbound",
+        "ramon-castilla-northbound",
+        "caqueta-northbound",
+        "parque-del-trabajo-northbound",
+        "uni-northbound",
+        "honorio-delgado-northbound",
+        "el-milagro-northbound",
+        "tomas-valle-northbound",
+        "los-jazmines-northbound",
+        "independencia-northbound",
+        "pacifico-northbound",
+        "izaguirre-northbound",
+        "naranjal-northbound"
+      ],
+      "sourceIds": ["qr-regulara"]
+    },
+    {
+      "id": "regular-b-southbound-chimpu-ocllo",
+      "serviceId": "regular-b",
+      "direction": "southbound",
+      "calendarId": "regular-b-southbound-chimpu-ocllo",
+      "platformIds": [
+        "chimpu-ocllo-southbound",
+        "los-incas-southbound",
+        "andres-belaunde-southbound",
+        "22-de-agosto-southbound",
+        "las-vegas-southbound",
+        "universidad-southbound",
+        "naranjal-southbound",
+        "izaguirre-southbound",
+        "pacifico-southbound",
+        "independencia-southbound",
+        "los-jazmines-southbound",
+        "tomas-valle-southbound",
+        "el-milagro-southbound",
+        "honorio-delgado-southbound",
+        "uni-southbound",
+        "parque-del-trabajo-southbound",
+        "caqueta-southbound",
+        "dos-de-mayo-southbound",
+        "quilca-southbound",
+        "espana-southbound",
+        "central-southbound"
+      ],
+      "sourceIds": ["qr-regularb"]
+    },
+    {
+      "id": "regular-b-northbound-central",
+      "serviceId": "regular-b",
+      "direction": "northbound",
+      "calendarId": "regular-b-northbound-central",
+      "platformIds": [
+        "central-northbound",
+        "espana-northbound",
+        "quilca-northbound",
+        "dos-de-mayo-northbound",
+        "caqueta-northbound",
+        "parque-del-trabajo-northbound",
+        "uni-northbound",
+        "honorio-delgado-northbound",
+        "el-milagro-northbound",
+        "tomas-valle-northbound",
+        "los-jazmines-northbound",
+        "independencia-northbound",
+        "pacifico-northbound",
+        "izaguirre-northbound",
+        "naranjal-northbound",
+        "universidad-northbound",
+        "las-vegas-northbound",
+        "22-de-agosto-northbound",
+        "andres-belaunde-northbound",
+        "los-incas-northbound",
+        "chimpu-ocllo-northbound"
+      ],
+      "sourceIds": ["qr-regularb"]
+    },
+    {
+      "id": "regular-c-southbound-ramon-castilla",
+      "serviceId": "regular-c",
+      "direction": "southbound",
+      "calendarId": "regular-c-southbound-ramon-castilla",
+      "platformIds": [
+        "ramon-castilla-southbound",
+        "tacna-southbound",
+        "jiron-de-la-union-southbound",
+        "colmena-southbound",
+        "central-southbound",
+        "estadio-nacional-southbound",
+        "mexico-southbound",
+        "canada-southbound",
+        "javier-prado-southbound",
+        "canaval-y-moreyra-southbound",
+        "aramburu-southbound",
+        "domingo-orue-southbound",
+        "angamos-southbound",
+        "ricardo-palma-southbound",
+        "benavides-southbound",
+        "28-de-julio-southbound",
+        "plaza-de-flores-southbound",
+        "balta-southbound",
+        "bulevar-southbound",
+        "estadio-union-southbound",
+        "escuela-militar-southbound",
+        "teran-southbound",
+        "rosario-de-villa-southbound",
+        "matellini-southbound"
+      ],
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "regular-c-northbound-matellini",
+      "serviceId": "regular-c",
+      "direction": "northbound",
+      "calendarId": "regular-c-northbound-matellini",
+      "platformIds": [
+        "matellini-northbound",
+        "rosario-de-villa-northbound",
+        "teran-northbound",
+        "escuela-militar-northbound",
+        "estadio-union-northbound",
+        "bulevar-northbound",
+        "balta-northbound",
+        "plaza-de-flores-northbound",
+        "28-de-julio-northbound",
+        "benavides-northbound",
+        "ricardo-palma-northbound",
+        "angamos-northbound",
+        "domingo-orue-northbound",
+        "aramburu-northbound",
+        "canaval-y-moreyra-northbound",
+        "javier-prado-northbound",
+        "canada-northbound",
+        "mexico-northbound",
+        "estadio-nacional-northbound",
+        "central-northbound",
+        "colmena-northbound",
+        "jiron-de-la-union-northbound",
+        "tacna-northbound",
+        "ramon-castilla-northbound"
+      ],
+      "sourceIds": ["qr-regularc"]
+    },
+    {
+      "id": "regular-d-southbound-naranjal",
+      "serviceId": "regular-d",
+      "direction": "southbound",
+      "calendarId": "regular-d-southbound-naranjal",
+      "platformIds": [
+        "naranjal-southbound",
+        "izaguirre-southbound",
+        "pacifico-southbound",
+        "independencia-southbound",
+        "los-jazmines-southbound",
+        "tomas-valle-southbound",
+        "el-milagro-southbound",
+        "honorio-delgado-southbound",
+        "uni-southbound",
+        "parque-del-trabajo-southbound",
+        "caqueta-southbound",
+        "dos-de-mayo-southbound",
+        "quilca-southbound",
+        "espana-southbound",
+        "central-southbound"
+      ],
+      "sourceIds": ["qr-regulard"]
+    },
+    {
+      "id": "regular-d-northbound-central",
+      "serviceId": "regular-d",
+      "direction": "northbound",
+      "calendarId": "regular-d-northbound-central",
+      "platformIds": [
+        "central-northbound",
+        "espana-northbound",
+        "quilca-northbound",
+        "dos-de-mayo-northbound",
+        "caqueta-northbound",
+        "parque-del-trabajo-northbound",
+        "uni-northbound",
+        "honorio-delgado-northbound",
+        "el-milagro-northbound",
+        "tomas-valle-northbound",
+        "los-jazmines-northbound",
+        "independencia-northbound",
+        "pacifico-northbound",
+        "izaguirre-northbound",
+        "naranjal-northbound"
+      ],
+      "sourceIds": ["qr-regulard"]
+    },
+    {
+      "id": "lechucero-southbound-naranjal",
+      "serviceId": "lechucero",
+      "direction": "southbound",
+      "calendarId": "lechucero-southbound-naranjal",
+      "platformIds": [
+        "naranjal-southbound",
+        "izaguirre-southbound",
+        "tomas-valle-southbound",
+        "uni-southbound",
+        "ramon-castilla-southbound",
+        "jiron-de-la-union-southbound",
+        "canada-southbound",
+        "angamos-southbound",
+        "ricardo-palma-southbound",
+        "balta-southbound",
+        "bulevar-southbound",
+        "matellini-southbound"
+      ],
+      "sourceIds": ["qr-lechucero"]
+    },
+    {
+      "id": "lechucero-northbound-matellini",
+      "serviceId": "lechucero",
+      "direction": "northbound",
+      "calendarId": "lechucero-northbound-matellini",
+      "platformIds": [
+        "matellini-northbound",
+        "bulevar-northbound",
+        "balta-northbound",
+        "ricardo-palma-northbound",
+        "angamos-northbound",
+        "canada-northbound",
+        "jiron-de-la-union-northbound",
+        "ramon-castilla-northbound",
+        "uni-northbound",
+        "tomas-valle-northbound",
+        "izaguirre-northbound",
+        "naranjal-northbound"
+      ],
+      "sourceIds": ["qr-lechucero"]
+    },
+    {
+      "id": "expreso-1-southbound-central",
+      "serviceId": "expreso-1",
+      "direction": "southbound",
+      "calendarId": "expreso-1-southbound-central",
+      "platformIds": [
+        "central-southbound",
+        "estadio-nacional-southbound",
+        "javier-prado-southbound",
+        "canaval-y-moreyra-southbound",
+        "angamos-southbound",
+        "28-de-julio-southbound",
+        "balta-southbound",
+        "estadio-union-southbound",
+        "teran-southbound",
+        "matellini-southbound"
+      ],
+      "sourceIds": ["qr-x1-m"]
+    },
+    {
+      "id": "expreso-1-northbound-matellini",
+      "serviceId": "expreso-1",
+      "direction": "northbound",
+      "calendarId": "expreso-1-northbound-matellini",
+      "platformIds": [
+        "matellini-northbound",
+        "teran-northbound",
+        "estadio-union-northbound",
+        "balta-northbound",
+        "angamos-northbound",
+        "canaval-y-moreyra-northbound",
+        "javier-prado-northbound",
+        "estadio-nacional-northbound",
+        "central-northbound"
+      ],
+      "sourceIds": ["qr-x1-sn-n"]
+    },
+    {
+      "id": "expreso-2-southbound-naranjal",
+      "serviceId": "expreso-2",
+      "direction": "southbound",
+      "calendarId": "expreso-2-southbound-naranjal",
+      "platformIds": [
+        "naranjal-southbound",
+        "canada-southbound",
+        "javier-prado-southbound",
+        "ricardo-palma-southbound",
+        "28-de-julio-southbound"
+      ],
+      "sourceIds": ["qr-x2-ns-m-p-2"]
+    },
+    {
+      "id": "expreso-2-northbound-ricardo-palma",
+      "serviceId": "expreso-2",
+      "direction": "northbound",
+      "calendarId": "expreso-2-northbound-ricardo-palma",
+      "platformIds": [
+        "ricardo-palma-northbound",
+        "javier-prado-northbound",
+        "canada-northbound",
+        "naranjal-northbound"
+      ],
+      "sourceIds": ["qr-x2-sn-m"]
+    },
+    {
+      "id": "expreso-3-southbound-naranjal",
+      "serviceId": "expreso-3",
+      "direction": "southbound",
+      "calendarId": "expreso-3-southbound-naranjal",
+      "platformIds": [
+        "naranjal-southbound",
+        "angamos-southbound",
+        "benavides-southbound",
+        "28-de-julio-southbound"
+      ],
+      "sourceIds": ["qr-x3-m"]
+    },
+    {
+      "id": "expreso-3-northbound-benavides",
+      "serviceId": "expreso-3",
+      "direction": "northbound",
+      "calendarId": "expreso-3-northbound-benavides",
+      "platformIds": [
+        "benavides-northbound",
+        "angamos-northbound",
+        "naranjal-northbound"
+      ],
+      "sourceIds": ["qr-x3-n"]
+    },
+    {
+      "id": "expreso-5-southbound-naranjal",
+      "serviceId": "expreso-5",
+      "direction": "southbound",
+      "calendarId": "expreso-5-southbound-naranjal",
+      "platformIds": [
+        "naranjal-southbound",
+        "izaguirre-southbound",
+        "tomas-valle-southbound",
+        "uni-southbound",
+        "caqueta-southbound",
+        "espana-southbound",
+        "central-southbound",
+        "canada-southbound",
+        "javier-prado-southbound",
+        "canaval-y-moreyra-southbound",
+        "angamos-southbound",
+        "ricardo-palma-southbound",
+        "plaza-de-flores-southbound"
+      ],
+      "sourceIds": ["qr-x5"]
+    },
+    {
+      "id": "expreso-5-northbound-plaza-de-flores",
+      "serviceId": "expreso-5",
+      "direction": "northbound",
+      "calendarId": "expreso-5-northbound-plaza-de-flores",
+      "platformIds": [
+        "plaza-de-flores-northbound",
+        "ricardo-palma-northbound",
+        "angamos-northbound",
+        "canaval-y-moreyra-northbound",
+        "javier-prado-northbound",
+        "canada-northbound",
+        "central-northbound",
+        "espana-northbound",
+        "caqueta-northbound",
+        "uni-northbound",
+        "tomas-valle-northbound",
+        "izaguirre-northbound",
+        "naranjal-northbound"
+      ],
+      "sourceIds": ["qr-x5"]
+    },
+    {
+      "id": "expreso-6-southbound-izaguirre",
+      "serviceId": "expreso-6",
+      "direction": "southbound",
+      "calendarId": "expreso-6-southbound-izaguirre",
+      "platformIds": [
+        "izaguirre-southbound",
+        "independencia-southbound",
+        "central-southbound",
+        "javier-prado-southbound",
+        "canaval-y-moreyra-southbound",
+        "angamos-southbound",
+        "benavides-southbound"
+      ],
+      "sourceIds": ["qr-x6"]
+    },
+    {
+      "id": "expreso-7-southbound-tomas-valle",
+      "serviceId": "expreso-7",
+      "direction": "southbound",
+      "calendarId": "expreso-7-southbound-tomas-valle",
+      "platformIds": [
+        "tomas-valle-southbound",
+        "central-southbound",
+        "javier-prado-southbound",
+        "canaval-y-moreyra-southbound",
+        "angamos-southbound"
+      ],
+      "sourceIds": ["qr-x7"]
+    },
+    {
+      "id": "expreso-8-southbound-izaguirre",
+      "serviceId": "expreso-8",
+      "direction": "southbound",
+      "calendarId": "expreso-8-southbound-izaguirre",
+      "platformIds": [
+        "izaguirre-southbound",
+        "independencia-southbound",
+        "tomas-valle-southbound",
+        "uni-southbound",
+        "central-southbound",
+        "javier-prado-southbound",
+        "canaval-y-moreyra-southbound",
+        "angamos-southbound",
+        "benavides-southbound",
+        "plaza-de-flores-southbound"
+      ],
+      "sourceIds": ["qr-x8"]
+    },
+    {
+      "id": "expreso-8-northbound-plaza-de-flores",
+      "serviceId": "expreso-8",
+      "direction": "northbound",
+      "calendarId": "expreso-8-northbound-plaza-de-flores",
+      "platformIds": [
+        "plaza-de-flores-northbound",
+        "benavides-northbound",
+        "angamos-northbound",
+        "canaval-y-moreyra-northbound",
+        "javier-prado-northbound",
+        "central-northbound",
+        "uni-northbound",
+        "tomas-valle-northbound",
+        "independencia-northbound",
+        "izaguirre-northbound"
+      ],
+      "sourceIds": ["qr-x8"]
+    },
+    {
+      "id": "expreso-9-southbound-uni",
+      "serviceId": "expreso-9",
+      "direction": "southbound",
+      "calendarId": "expreso-9-southbound-uni",
+      "platformIds": [
+        "uni-southbound",
+        "caqueta-southbound",
+        "canada-southbound",
+        "canaval-y-moreyra-southbound",
+        "angamos-southbound",
+        "benavides-southbound"
+      ],
+      "sourceIds": ["qr-ex9-ns"]
+    },
+    {
+      "id": "expreso-9-northbound-plaza-de-flores",
+      "serviceId": "expreso-9",
+      "direction": "northbound",
+      "calendarId": "expreso-9-northbound-plaza-de-flores",
+      "platformIds": [
+        "plaza-de-flores-northbound",
+        "benavides-northbound",
+        "angamos-northbound",
+        "canaval-y-moreyra-northbound",
+        "javier-prado-northbound",
+        "central-northbound",
+        "espana-northbound",
+        "caqueta-northbound",
+        "uni-northbound"
+      ],
+      "sourceIds": ["qr-ex9-sn"]
+    },
+    {
+      "id": "expreso-10-southbound-naranjal",
+      "serviceId": "expreso-10",
+      "direction": "southbound",
+      "calendarId": "expreso-10-southbound-naranjal",
+      "platformIds": [
+        "naranjal-southbound",
+        "caqueta-southbound",
+        "ramon-castilla-southbound",
+        "tacna-southbound",
+        "jiron-de-la-union-southbound",
+        "colmena-southbound",
+        "central-southbound"
+      ],
+      "sourceIds": ["qr-x10"]
+    },
+    {
+      "id": "expreso-11-southbound-los-incas",
+      "serviceId": "expreso-11",
+      "direction": "southbound",
+      "calendarId": "expreso-11-southbound-los-incas",
+      "platformIds": [
+        "los-incas-southbound",
+        "andres-belaunde-southbound",
+        "22-de-agosto-southbound",
+        "las-vegas-southbound",
+        "universidad-southbound",
+        "pacifico-southbound",
+        "central-southbound"
+      ],
+      "sourceIds": ["qr-ex11-ns"]
+    },
+    {
+      "id": "expreso-11-northbound-central",
+      "serviceId": "expreso-11",
+      "direction": "northbound",
+      "calendarId": "expreso-11-northbound-central",
+      "platformIds": [
+        "central-northbound",
+        "naranjal-northbound",
+        "universidad-northbound",
+        "las-vegas-northbound",
+        "22-de-agosto-northbound",
+        "andres-belaunde-northbound",
+        "los-incas-northbound"
+      ],
+      "sourceIds": ["qr-ex11-sn"]
+    },
+    {
+      "id": "expreso-12-southbound-central",
+      "serviceId": "expreso-12",
+      "direction": "southbound",
+      "calendarId": "expreso-12-southbound-central",
+      "platformIds": [
+        "central-southbound",
+        "estadio-nacional-southbound",
+        "javier-prado-southbound",
+        "canaval-y-moreyra-southbound",
+        "angamos-southbound",
+        "benavides-southbound"
+      ],
+      "sourceIds": ["qr-x12"]
+    },
+    {
+      "id": "expreso-13-southbound-chimpu-ocllo",
+      "serviceId": "expreso-13",
+      "direction": "southbound",
+      "calendarId": "expreso-13-southbound-chimpu-ocllo",
+      "platformIds": [
+        "chimpu-ocllo-southbound",
+        "andres-belaunde-southbound",
+        "uni-southbound",
+        "central-southbound"
+      ],
+      "sourceIds": ["qr-ex13-ns"]
+    },
+    {
+      "id": "expreso-13-northbound-central",
+      "serviceId": "expreso-13",
+      "direction": "northbound",
+      "calendarId": "expreso-13-northbound-central",
+      "platformIds": [
+        "central-northbound",
+        "los-incas-northbound",
+        "chimpu-ocllo-northbound"
+      ],
+      "sourceIds": ["qr-ex13-sn"]
+    },
+    {
+      "id": "superexpreso-southbound-naranjal",
+      "serviceId": "superexpreso",
+      "direction": "southbound",
+      "calendarId": "superexpreso-southbound-naranjal",
+      "platformIds": [
+        "naranjal-southbound",
+        "canaval-y-moreyra-southbound",
+        "aramburu-southbound",
+        "angamos-southbound",
+        "benavides-southbound",
+        "28-de-julio-southbound"
+      ],
+      "sourceIds": ["qr-sx-m"]
+    },
+    {
+      "id": "superexpreso-northbound-aramburu",
+      "serviceId": "superexpreso",
+      "direction": "northbound",
+      "calendarId": "superexpreso-northbound-aramburu",
+      "platformIds": [
+        "aramburu-northbound",
+        "canaval-y-moreyra-northbound",
+        "naranjal-northbound"
+      ],
+      "sourceIds": ["qr-sx-n"]
+    },
+    {
+      "id": "superexpreso-norte-southbound-naranjal",
+      "serviceId": "superexpreso-norte",
+      "direction": "southbound",
+      "calendarId": "superexpreso-norte-southbound-naranjal",
+      "platformIds": [
+        "naranjal-southbound",
+        "dos-de-mayo-southbound",
+        "quilca-southbound",
+        "espana-southbound",
+        "central-southbound"
+      ],
+      "sourceIds": ["qr-sxn-ns-m"]
+    },
+    {
+      "id": "superexpreso-norte-southbound-22-de-agosto",
+      "serviceId": "superexpreso-norte",
+      "direction": "southbound",
+      "calendarId": "superexpreso-norte-southbound-22-de-agosto",
+      "platformIds": [
+        "22-de-agosto-southbound",
+        "las-vegas-southbound",
+        "universidad-southbound",
+        "naranjal-southbound",
+        "dos-de-mayo-southbound",
+        "quilca-southbound",
+        "espana-southbound",
+        "central-southbound"
+      ],
+      "sourceIds": ["qr-sxn22"]
+    },
+    {
+      "id": "superexpreso-norte-northbound-central",
+      "serviceId": "superexpreso-norte",
+      "direction": "northbound",
+      "calendarId": "superexpreso-norte-northbound-central",
+      "platformIds": [
+        "central-northbound",
+        "espana-northbound",
+        "quilca-northbound",
+        "dos-de-mayo-northbound",
+        "naranjal-northbound"
+      ],
+      "sourceIds": ["qr-sxn-sn-m"]
+    }
+  ]
+}

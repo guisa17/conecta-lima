@@ -53,7 +53,7 @@ for (const width of [320, 390, 1366]) {
     await expect(page.locator("dialog .row")).toHaveCount(19);
     for (const [service, first, second] of [
       ["E8", "17:00 – 20:20", "17:00 – 21:00"],
-      ["Expreso 9", "05:30 – 09:00", "05:30 – 09:00"],
+      ["Expreso 9", "Horario pendiente", "05:30 – 09:00"],
     ]) {
       await page.locator("dialog input").fill(service);
       await page.locator("dialog .row").first().click();

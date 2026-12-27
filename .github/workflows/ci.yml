@@ -9,7 +9,7 @@ jobs:
   quality:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -28,5 +28,9 @@ jobs:
       - run: pnpm check
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      # Test the fictional version first, then the published one.
+      - run: pnpm build:synthetic
+      - run: pnpm --filter @conecta/web test:ui
       - run: pnpm build
+      - run: node scripts/check-journeys.mjs
       - run: pnpm --filter @conecta/web test:ui

@@ -10,12 +10,13 @@
     "check": "pnpm format:check && pnpm validate:service-patterns && pnpm test && node scripts/check-docs.mjs",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "validate:service-patterns": "node scripts/validate-service-patterns.mjs data/fixtures/service-patterns.synthetic.json",
+    "validate:service-patterns": "node scripts/validate-service-patterns.mjs data/fixtures/service-patterns.synthetic.json && node scripts/validate-service-patterns.mjs data/metropolitano/atu/service-patterns.json",
     "test": "node --test",
     "check:title": "node scripts/title.mjs",
     "graph": "node scripts/refresh-graph.mjs",
     "dev": "pnpm --filter @conecta/web dev",
-    "build": "pnpm --filter @conecta/web build"
+    "build": "pnpm --filter @conecta/web build",
+    "build:synthetic": "pnpm --filter @conecta/web build:synthetic"
   },
   "devDependencies": {
     "prettier": "3.10.2"

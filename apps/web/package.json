@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node prepare.mjs && vite",
-    "dev:pilot": "node prepare.mjs --pilot && vite",
-    "build:pilot": "node prepare.mjs --pilot && tsc --noEmit && vite build && node offline.mjs",
+    "dev:synthetic": "node prepare.mjs --synthetic && vite",
+    "build:synthetic": "node prepare.mjs --synthetic && tsc --noEmit && vite build && node offline.mjs",
     "build": "node prepare.mjs && tsc --noEmit && vite build && node offline.mjs",
     "test:ui": "playwright test"
   },

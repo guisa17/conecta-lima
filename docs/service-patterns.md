@@ -1,6 +1,6 @@
 # Versioned Metropolitano service patterns
 
-The [synthetic fixture](../data/fixtures/service-patterns.synthetic.json) exercises the M1 data contract offline. Its station names, platforms, dates and schedules are fictional. Current coverage, boarding point identities, calendar evidence and reuse terms remain open in the [source audit](metropolitano-audit.md).
+The [synthetic fixture](../data/fixtures/service-patterns.synthetic.json) exercises the M1 data contract offline. Its station names, platforms, dates and schedules are fictional. The [real dataset](../data/metropolitano/README.md) uses the same contract and is unverified. Boarding point identities, calendar evidence and reuse terms remain open in the [source audit](metropolitano-audit.md).
 
 ## Version 1 contract
 
