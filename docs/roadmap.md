@@ -33,6 +33,7 @@ These targets depend on evidence and data availability.
 - [x] Measure how many options the network returns per search and hide those that another option beats on time, walking and changes.
 - [x] Add offline place search, opt-in device location and a notice for points outside walking coverage (issue 24).
 - [x] Publish the HTTPS pilot with coverage notes, smoke tests and [rollback instructions](release.md).
+- [x] Update both READMEs, the guide and the screenshots, and write the [field check](field-check.md).
 - [ ] Confirm entrances, platforms, directions and service hours in the field, starting with Matellini ↔ Balta. This depends on the maintainer.
 
 ## First research question
