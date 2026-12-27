@@ -183,6 +183,34 @@ test("the entire service header supports touch drag, swipe and tap", async ({
   await expect(page.locator("dialog")).toBeVisible();
   await page.close();
 });
+test("one tap opens the service list once on a slow phone", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  await page.goto("/");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 8 });
+  // The native click arrives after the dialog opens and must not reach it.
+  await page.evaluate(() => {
+    const clicks: string[] = [];
+    Object.assign(window, { clicks });
+    document
+      .querySelector("dialog")!
+      .addEventListener("click", () => clicks.push("dialog"));
+  });
+  await page.locator(".destination strong").tap();
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => (window as any).clicks)).toEqual([]);
+  await expect(page.locator("dialog")).toBeVisible();
+  await page.locator("dialog").getByLabel("Cerrar").tap();
+  await expect(page.locator("dialog")).not.toBeVisible();
+  await page.close();
+});
 for (const width of [320, 390, 1366]) {
   test("candidate access at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 320 ? 640 : 844 });
