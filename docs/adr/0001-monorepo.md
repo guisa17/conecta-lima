@@ -1,6 +1,6 @@
 # ADR 0001 — One repository for product and research
 
-Status — proposed for acceptance with this PR.
+Status — accepted with [PR 1](https://github.com/guisa17/conecta-lima/pull/1).
 
 ## Context
 
