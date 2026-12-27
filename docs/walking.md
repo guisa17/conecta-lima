@@ -1,12 +1,34 @@
 # Planning a Metropolitano journey
 
-[Issue #20](https://github.com/guisa17/conecta-lima/issues/20) · Choose **¿A dónde vas?** and select stations or mark points on highlighted paths. The area selector only centers the map. The planner considers every station connected to the nearest mapped segment within the snap tolerance. It pairs boarding and alighting stations in service order and groups options by transfer count, then ranks each group by estimated duration, walking distance and bus segments. Check the displayed service calendar separately. The line connects stops in sequence. The prototype has no live predictions.
+[Issue #20](https://github.com/guisa17/conecta-lima/issues/20) · Choose **¿A dónde vas?** and select stations or mark points on highlighted paths. The area selector only centers the map. The planner considers every station connected to the nearest mapped segment within the snap tolerance. It pairs boarding and alighting stations in service order and ranks options by availability at the chosen time, estimated duration, walking distance, changes and bus segments. The line connects stops in sequence. The prototype has no live predictions.
 
 Open **Itinerario** and select either walk for a closer view. The entry and exit graphs are independent. A second search follows outgoing arcs from the candidates and the client displays the resulting path in travel order. Swapping endpoints recomputes both walks. A station endpoint omits that walk. Missing coverage never creates a straight-line walk.
 
 ## One transfer and travel estimates
 
-[Issue #22](https://github.com/guisa17/conecta-lima/issues/22) · Use two distinct services at a shared station. Reject repeated stops and changes that duplicate a direct ride on either service. Keep the shortest estimated option per ordered pair of patterns and boarding and alighting stations. Require overlapping same-day windows with room for both rides and a change. Cross-midnight connections are excluded. The days shown indicate potential service overlap only. Platform access, departures and holiday exceptions remain unverified.
+[Issue #22](https://github.com/guisa17/conecta-lima/issues/22) · Use two distinct services at a shared station. Reject repeated stops and changes that duplicate a direct ride on either service. Keep the shortest estimated option per ordered pair of patterns and boarding and alighting stations. Platform access and actual departures remain unverified.
+
+## Departure time and shown options
+
+Choose a date and time in Lima, or keep **Ahora**. The planner adds the walk, then checks whether the published window is open at that moment. For the second bus it also adds the longest estimated wait, the ride and the change, so a connection near closing time is not offered. After midnight it uses the next day's calendar. The contract splits night services at midnight, so Lechucero works across both days.
+
+| Result     | Meaning                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Open       | A published window covers the estimated boarding time                                       |
+| Later      | The first published window of that day starts later. The gap counts in the ranking          |
+| No data    | The card does not mention that day, or the date is outside validity and has no weekly hours |
+| No service | The date is suspended or the last window has ended                                          |
+
+Outside validity the app says that it has no data for the date and uses the published week as a reference. The first list keeps the options that no other option equals or beats on mean estimated time, walking and changes. The rest stays under **Ver más**.
+
+Measured on 2026-12-27 with `node scripts/check-journeys.mjs` over all 1,892 ordered station pairs:
+
+| Search                               | Options, median / p90 / max | Shown first |
+| ------------------------------------ | --------------------------- | ----------- |
+| Between stations, weekday 08:00      | 9 / 24 / 66                 | 1 / 1 / 1   |
+| Between stations, weekday 18:00      | 9 / 24 / 66                 | 1 / 1 / 1   |
+| Between stations, Sunday 12:00       | 9 / 24 / 66                 | 1 / 1 / 1   |
+| Between sampled paths, weekday 08:00 | 12 / 39 / 171               | 1 / 1 / 3   |
 
 Open **Tiempo estimado** to review the components. Sum distances between consecutive stop coordinates and use 25 km/h for all services, a rounded scenario based on a [historical commercial speed comparison](https://cpsv.upc.edu/ca/shared/tesis/tmbarch16presentacio_jara.pdf#page=16). This approximation can underestimate curves and cannot predict congestion. Add walking time rounded up at 75 m/min, 5–15 minutes per boarding and three minutes per change. The last two values are pilot assumptions without measured headways. The range varies only the wait. It excludes entry queues and internal access delays.
 

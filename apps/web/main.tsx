@@ -28,11 +28,11 @@ import {
   type Journey,
 } from "./journey";
 import { hours, type Network, type Route } from "./network";
+import { limaNow, type Departure, type Service } from "./departure";
 import {
   dateText,
   dayOn,
   dayText,
-  limaDate,
   specialDates,
   weekdayText,
 } from "./calendar";
@@ -51,12 +51,39 @@ function code(r: Route) {
     )[r.service] ?? "M"
   );
 }
+function useLimaNow() {
+  const [now, setNow] = useState(() => limaNow());
+  useEffect(() => {
+    const tick = () =>
+      setNow((old) => {
+        const next = limaNow();
+        return next.date === old.date && next.time === old.time ? old : next;
+      });
+    const timer = setInterval(tick, 15000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+  return now;
+}
+function serviceText({ state, from, name }: Service) {
+  const prefix = name ? name + ": " : "";
+  if (state === "later") return prefix + "empieza a las " + from;
+  if (state === "closed") return prefix + "sin servicio a esa hora";
+  if (state === "unknown") return prefix + "sin datos para ese día";
+  return "";
+}
 function App({ data }: { data: Network }) {
   const { routes, stations, pilot, validity } = data;
-  const today = limaDate();
-  const covered = validity.from <= today && today <= validity.through;
-  const suspended = (r: Route) =>
-    dayOn(r, validity, today).status === "unavailable";
+  const now = useLimaNow();
+  // Null follows the clock.
+  const [chosen, setChosen] = useState<Departure | null>(null);
+  const departure = chosen ?? now;
+  const today = now.date;
+  const covers = (date: string) =>
+    validity.from <= date && date <= validity.through;
   const [offline, setOffline] = useState(!navigator.onLine);
   useEffect(() => {
     const sync = () => setOffline(!navigator.onLine);
@@ -99,6 +126,8 @@ function App({ data }: { data: Network }) {
   const [a, from] = useState<Endpoint>(""),
     [b, to] = useState<Endpoint>("");
   const [journey, setJourney] = useState<Journey>();
+  const [leave, setLeave] = useState<Departure>();
+  const shownDate = leave?.date ?? today;
   const [leg, setLeg] = useState<"start" | "end">();
   const [trip, setTrip] = useState<string[]>([]);
 
@@ -117,9 +146,9 @@ function App({ data }: { data: Network }) {
   const services = routes.filter(
     (r, i) => routes.findIndex((s) => s.service === r.service) === i,
   );
-  const { options, transfers, starts, ends } = useMemo(
-    () => plan(data, a, b),
-    [data, a, b],
+  const { best, rest, starts, ends } = useMemo(
+    () => plan(data, a, b, departure),
+    [data, a, b, departure.date, departure.time],
   );
   const withWalk = typeof a !== "string" || typeof b !== "string";
   const start = trip[0] ?? route.stops[0],
@@ -144,6 +173,7 @@ function App({ data }: { data: Network }) {
       ? [result.start.station.id, result.end.station.id]
       : [];
     setJourney(result);
+    setLeave(result && departure);
     setLeg(undefined);
     setRoute(r);
     setTrip(segment);
@@ -180,10 +210,10 @@ function App({ data }: { data: Network }) {
   const dates = (r: Route) => (
     <>
       <p className="today">
-        Hoy
-        <b>{dayText(dayOn(r, validity, today))}</b>
+        {shownDate === today ? "Hoy" : weekdayText(shownDate)}
+        <b>{dayText(dayOn(r, validity, shownDate))}</b>
       </p>
-      {specialDates(r, today).map(([date, day]) => (
+      {specialDates(r, shownDate).map(([date, day]) => (
         <p key={date}>
           {weekdayText(date)}
           <b>{dayText(day)}</b>
@@ -224,7 +254,7 @@ function App({ data }: { data: Network }) {
         )}
         <small>
           {result?.transfer
-            ? "Coinciden " + result.transfer.days.join(" · ")
+            ? result.segments + " tramos"
             : result
               ? result.segments +
                 " tramos · " +
@@ -233,11 +263,9 @@ function App({ data }: { data: Network }) {
                   .join(" · ") || "Sin horario")
               : name(r.stops[0]) + " → " + name(r.stops.at(-1)!)}
         </small>
-        {result &&
-          (suspended(r) ||
-            (result.transfer && suspended(result.transfer.next))) && (
-            <small className="suspended">Hoy sin servicio</small>
-          )}
+        {result?.service && result.service.state !== "open" && (
+          <small className="suspended">{serviceText(result.service)}</small>
+        )}
       </span>
       {r.id === route.id && !result ? <Check /> : <ChevronRight />}
     </button>
@@ -419,8 +447,9 @@ function App({ data }: { data: Network }) {
                 <h2>Horario publicado</h2>
                 {transfer && (
                   <p>
-                    Coinciden {transfer.days.join(" · ")}. Confirma el cambio en{" "}
-                    {name(transfer.at)}.
+                    {transfer.days.length > 0 &&
+                      "Coinciden " + transfer.days.join(" · ") + ". "}
+                    Confirma el cambio en {name(transfer.at)}.
                   </p>
                 )}
                 {transfer && (
@@ -460,10 +489,11 @@ function App({ data }: { data: Network }) {
                     )}
                   </>
                 )}
-                {!covered && (
+                {!covers(shownDate) && (
                   <p>
-                    Los datos cargados no cubren hoy. Van del{" "}
-                    {dateText(validity.from)} al {dateText(validity.through)} de{" "}
+                    Sin datos para {shownDate === today ? "hoy" : "esa fecha"}.
+                    Los cargados van del {dateText(validity.from)} al{" "}
+                    {dateText(validity.through)} de{" "}
                     {validity.through.slice(0, 4)}.
                   </p>
                 )}
@@ -491,6 +521,14 @@ function App({ data }: { data: Network }) {
                 {journey && (
                   <details className="estimate">
                     <summary>Tiempo estimado · {range(journey.time)}</summary>
+                    {leave && (
+                      <p>
+                        Salida {weekdayText(leave.date)}, {leave.time}.{" "}
+                        {journey.service && serviceText(journey.service)}
+                        {!journey.service?.covered &&
+                          " Horario de referencia, sin datos para esa fecha."}
+                      </p>
+                    )}
                     <p>
                       {journey.time.walk} min a pie · {journey.time.ride} min en
                       bus ·{" "}
@@ -708,6 +746,22 @@ function App({ data }: { data: Network }) {
                   <ArrowUpDown />
                 </button>
               </div>
+              <div className="departure">
+                <label>
+                  Salida · hora de Lima
+                  <input
+                    type="datetime-local"
+                    value={departure.date + "T" + departure.time}
+                    onChange={(e) => {
+                      const [date, time] = e.target.value.split("T");
+                      setChosen(time ? { date, time: time.slice(0, 5) } : null);
+                    }}
+                  />
+                </label>
+                <button aria-pressed={!chosen} onClick={() => setChosen(null)}>
+                  Ahora
+                </button>
+              </div>
               {!a || !b ? (
                 <p>
                   Marca dos puntos en el mapa para incluir las caminatas.
@@ -721,20 +775,32 @@ function App({ data }: { data: Network }) {
                   a[0] === b[0] &&
                   a[1] === b[1]) ? (
                 <p>Elige un origen y un destino distintos.</p>
-              ) : options.length || transfers.length ? (
+              ) : best.length || rest.length ? (
                 <>
                   <p>
-                    Incluye 5–15 min de espera por bus. Verifica los horarios.
-                    {!covered && " Los datos cargados no cubren hoy."}
+                    {!covers(departure.date) &&
+                      "Sin datos para el " +
+                        weekdayText(departure.date).toLowerCase() +
+                        ". Se usa como referencia el horario publicado, consultado el " +
+                        dateText(validity.through) +
+                        ". "}
+                    Incluye 5–15 min de espera por bus. Horarios por confirmar.
                   </p>
-                  {options.length > 0 && <h3>Directos</h3>}
-                  {options.map((result) => row(result.route, result))}
-                  {transfers.length > 0 && (
-                    <>
-                      <h3>Un transbordo</h3>
-
-                      {transfers.map((result) => row(result.route, result))}
-                    </>
+                  <h3>
+                    {best.length
+                      ? "Mejores opciones"
+                      : "Ningún servicio publica horario a esa hora"}
+                  </h3>
+                  {best.map((result) => row(result.route, result))}
+                  {rest.length > 0 && (
+                    <details className="more">
+                      <summary>
+                        {rest.length === 1
+                          ? "Ver 1 opción más"
+                          : "Ver " + rest.length + " opciones más"}
+                      </summary>
+                      {rest.map((result) => row(result.route, result))}
+                    </details>
                   )}
                 </>
               ) : (

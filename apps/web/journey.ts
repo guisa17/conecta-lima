@@ -1,6 +1,13 @@
 import { direct, type Station, type Route, type Network } from "./network.ts";
 import { walkFrom, type Walk, type Position } from "./walking.ts";
 import { compatibleDays, estimate, type Estimate } from "./timing.ts";
+import {
+  minutes,
+  serviceAt,
+  shift,
+  type Departure,
+  type Service,
+} from "./departure.ts";
 export type Endpoint = string | Position;
 export type Leg = { station: Station; walk?: Walk };
 export type Journey = {
@@ -11,6 +18,9 @@ export type Journey = {
   segments: number;
   stops: string[];
   time: Estimate;
+  service?: Service;
+  // Minutes until the first published window, when the trip starts later.
+  delay?: number;
   transfer?: { at: string; next: Route; days: string[] };
 };
 export function connections(
@@ -37,7 +47,45 @@ export function connections(
     .filter((m) => m.walk!.adjustment <= nearest + 0.01)
     .sort((a, b) => a.walk!.metres - b.walk!.metres);
 }
-export function plan(data: Network, origin: Endpoint, destination: Endpoint) {
+const order = { open: 0, later: 1, unknown: 2, closed: 3 };
+const midpoint = (j: Journey) =>
+  (j.time.low + j.time.high) / 2 + (j.delay ?? 0);
+const state = (j: Journey) => order[j.service?.state ?? "open"];
+function compare(a: Journey, b: Journey) {
+  return (
+    state(a) - state(b) ||
+    midpoint(a) - midpoint(b) ||
+    a.metres - b.metres ||
+    Number(!!a.transfer) - Number(!!b.transfer) ||
+    a.segments - b.segments
+  );
+}
+// Keep the options that no other one equals or beats on time, walking and
+// changes. Everything else stays available in the rest.
+export function undominated(journeys: Journey[]) {
+  const best: Journey[] = [],
+    rest: Journey[] = [];
+  const sorted = [...journeys].sort(compare);
+  for (const item of sorted) {
+    const beaten =
+      state(item) === order.closed ||
+      state(item) > state(sorted[0]) ||
+      best.some(
+        (b) =>
+          midpoint(b) <= midpoint(item) &&
+          b.metres <= item.metres &&
+          Number(!!b.transfer) <= Number(!!item.transfer),
+      );
+    (beaten ? rest : best).push(item);
+  }
+  return { best, rest };
+}
+export function plan(
+  data: Network,
+  origin: Endpoint,
+  destination: Endpoint,
+  departure?: Departure,
+) {
   const starts = connections(data.stations, origin, false);
   const ends = connections(data.stations, destination, true);
   const options: Journey[] = [];
@@ -49,7 +97,39 @@ export function plan(data: Network, origin: Endpoint, destination: Endpoint) {
     origin[0] === destination[0] &&
     origin[1] === destination[1]
   )
-    return { starts, ends, options, transfers };
+    return { starts, ends, options, transfers, best: [], rest: [] };
+  function check(route: Route, after: number) {
+    if (!departure) return {};
+    const board = shift(departure, after);
+    const service = serviceAt(route, data.validity, board);
+    return {
+      service,
+      delay: service.from ? minutes(service.from) - minutes(board.time) : 0,
+    };
+  }
+  // The longest estimated wait decides whether the second bus still runs.
+  function checkBoth(
+    route: Route,
+    next: Route,
+    walk: number,
+    ride: number,
+  ): Pick<Journey, "service" | "delay"> {
+    const first = check(route, walk);
+    if (!first.service) return {};
+    const second = check(next, walk + first.delay + 15 + ride + 3);
+    const [late, name] =
+      order[second.service!.state] > order[first.service.state]
+        ? [second.service!, next.name]
+        : [first.service, route.name];
+    return {
+      service: {
+        ...late,
+        ...(late.state !== "open" && { name }),
+        covered: first.service.covered && second.service!.covered,
+      },
+      delay: first.delay + second.delay!,
+    };
+  }
   for (const start of starts)
     for (const end of ends) {
       const a = start.station.id,
@@ -69,6 +149,7 @@ export function plan(data: Network, origin: Endpoint, destination: Endpoint) {
           segments: stops.length - 1,
           metres,
           time: estimate(stops, stations, metres, false),
+          ...check(route, walkingMinutes(start)),
         });
       }
       const arrivals = data.routes.filter((r) => r.stops.indexOf(b) > 0);
@@ -91,40 +172,42 @@ export function plan(data: Network, origin: Endpoint, destination: Endpoint) {
               second = next.stops.slice(l, j + 1);
             const stops = first.concat(second.slice(1));
             if (new Set(stops).size !== stops.length) continue;
+            const ride = estimate(first, stations, 0, false).ride;
             const days = compatibleDays(
               route,
               next,
-              estimate(first, stations, 0, false).ride,
+              ride,
               estimate(second, stations, 0, false).ride,
             );
-            if (!days.length) continue;
-            const time = estimate(stops, stations, metres, true);
-            if (
-              !best ||
-              time.low < best.time.low ||
-              (time.low === best.time.low && stops.length < best.stops.length)
-            )
-              best = {
-                start,
-                end,
-                route,
-                stops,
-                segments: stops.length - 1,
-                metres,
-                time,
-                transfer: { at, next, days },
-              };
+            if (!departure && !days.length) continue;
+            const candidate: Journey = {
+              start,
+              end,
+              route,
+              stops,
+              segments: stops.length - 1,
+              metres,
+              time: estimate(stops, stations, metres, true),
+              ...checkBoth(route, next, walkingMinutes(start), ride),
+              transfer: { at, next, days },
+            };
+            if (!best || compare(candidate, best) < 0) best = candidate;
           }
           if (best) transfers.push(best);
         }
       }
     }
-  const rank = (a: Journey, b: Journey) =>
-    a.time.low - b.time.low || a.metres - b.metres || a.segments - b.segments;
-  options.sort(rank);
-  transfers.sort(rank);
-  return { starts, ends, options, transfers };
+  options.sort(compare);
+  transfers.sort(compare);
+  return {
+    starts,
+    ends,
+    options,
+    transfers,
+    ...undominated([...options, ...transfers]),
+  };
 }
+const walkingMinutes = (leg: Leg) => Math.ceil((leg.walk?.metres ?? 0) / 75);
 export function range({ low, high }: Estimate) {
   return low + "–" + high + " min";
 }

@@ -17,6 +17,9 @@ const label = new Intl.DateTimeFormat("es-PE", {
   month: "short",
 });
 
+export function weekdayOf(date: string) {
+  return weekdays[new Date(date + "T00:00:00Z").getUTCDay()];
+}
 export function limaDate(now = new Date()) {
   const parts = Object.fromEntries(
     lima.formatToParts(now).map((p) => [p.type, p.value]),
@@ -32,11 +35,7 @@ export function dayOn(
 ): ServiceDay {
   const unknown: ServiceDay = { status: "unknown", windows: [] };
   if (date < validity.from || date > validity.through) return unknown;
-  return (
-    route.exceptions[date] ??
-    route.week[weekdays[new Date(date + "T00:00:00Z").getUTCDay()]] ??
-    unknown
-  );
+  return route.exceptions[date] ?? route.week[weekdayOf(date)] ?? unknown;
 }
 export function specialDates(route: Pick<Route, "exceptions">, after: string) {
   return Object.entries(route.exceptions)

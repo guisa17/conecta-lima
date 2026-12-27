@@ -25,7 +25,7 @@ V1 favors a small, strict JSON contract with no runtime dependencies. One covera
 
 ## What the app uses
 
-`prepare.mjs` copies the validity interval, the weekly calendar and the dated exceptions into the app. [calendar.ts](../apps/web/calendar.ts) resolves the current Lima date with the same precedence as the contract, and a test compares both across the fixture. The app does not evaluate evidence, so it never presents a schedule as confirmed. Trips suspended today stay listed with a notice. Transfer days still compare weekly windows only.
+`prepare.mjs` copies the validity interval, the weekly calendar and the dated exceptions into the app. [calendar.ts](../apps/web/calendar.ts) resolves the current Lima date with the same precedence as the contract, and a test compares both across the fixture. The app does not evaluate evidence, so it never presents a schedule as confirmed. [departure.ts](../apps/web/departure.ts) applies the calendar at the estimated boarding time of each bus. Outside validity it uses the weekly hours as a labeled reference.
 
 ## Worked example
 
