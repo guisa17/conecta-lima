@@ -116,7 +116,8 @@ test("the second bus must still run after the longest estimated wait", () => {
     route("first", ["a", "b"], daily(day(["05:00", "22:00"]))),
     second,
   ];
-  const state = (time) => run(routes, at("2026-12-18", time)).transfers[0]?.service;
+  const state = (time) =>
+    run(routes, at("2026-12-18", time)).transfers[0]?.service;
   assert.equal(state("08:00").state, "open");
   assert.equal(state("08:50").state, "closed");
   second.week = daily(day(["17:00", "21:00"]));
@@ -150,11 +151,11 @@ test("hide options that another equals or beats on time, walking and changes", (
   const { best, rest } = undominated(rows);
   assert.deepEqual(
     best.map((r) => r.id),
-    ["change", "fast", "less walking"],
+    ["fast", "less walking"],
   );
   assert.deepEqual(
     rest.map((r) => r.id),
-    ["same", "slower", "bad change", "later", "closed"],
+    ["same", "change", "slower", "bad change", "later", "closed"],
   );
 });
 

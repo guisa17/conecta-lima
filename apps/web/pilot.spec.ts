@@ -1,4 +1,10 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+// Tuesday 10:00 in Lima, inside the fictional validity.
+const morning = "2026-12-15T15:00:00Z";
+const showAll = (page: Page) =>
+  page
+    .locator(".more")
+    .evaluate((el) => ((el as HTMLDetailsElement).open = true));
 for (const width of [320, 390, 1366]) {
   test("station explorer at " + width, async ({ browser }) => {
     const page = await browser.newPage({
@@ -7,6 +13,7 @@ for (const width of [320, 390, 1366]) {
       reducedMotion: "reduce",
       isMobile: width < 760,
     });
+    await page.clock.setFixedTime(morning);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("https://tiles.openfreemap.org/**", (route) =>
@@ -79,7 +86,12 @@ for (const width of [320, 390, 1366]) {
     await button("Planificar viaje").click();
     await page.locator("select").first().selectOption("matellini");
     await page.locator("select").last().selectOption("balta");
-    await page.locator("dialog .row").filter({ hasText: "Expreso 1" }).click();
+    await showAll(page);
+    await page
+      .locator("dialog .row")
+      .filter({ hasText: "Expreso 1" })
+      .first()
+      .click();
     await expect(page.locator(".stop")).toHaveCount(4);
     if (width < 760) await button("4 paradas").click();
     await page.locator(".stop").first().click();
@@ -265,6 +277,7 @@ for (const width of [320, 390, 1366]) {
 }
 
 test("mobile journey with both walks", async ({ page }) => {
+  await page.clock.setFixedTime(morning);
   await page.setViewportSize({ width: 320, height: 640 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("https://tiles.openfreemap.org/**", (route) =>
@@ -305,6 +318,7 @@ test("mobile journey with both walks", async ({ page }) => {
 test("one transfer with an estimated total and both calendars", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(morning);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("https://tiles.openfreemap.org/**", (route) =>
     route.abort(),
@@ -320,6 +334,7 @@ test("one transfer with an estimated total and both calendars", async ({
     .locator("select")
     .last()
     .selectOption(pilot ? "estadio-nacional" : "demo-one-way");
+  if (await page.locator(".more").count()) await showAll(page);
   await page
     .locator("dialog .row")
     .filter({ hasText: "Cambio en" })
@@ -339,6 +354,7 @@ test("a suspended date overrides the weekly hours", async ({ page }) => {
   test.skip(network.pilot, "Synthetic dates only");
   await page.setViewportSize({ width: 320, height: 640 });
   // 23:00 on Wednesday the 16th in Lima is already the 17th in UTC.
+  // Leave at 09:00, inside the usual hours of both directions.
   await page.clock.setFixedTime("2026-12-17T04:00:00Z");
   await page.goto("/");
   await page.locator(".plan").click();
@@ -346,13 +362,21 @@ test("a suspended date overrides the weekly hours", async ({ page }) => {
     await page.locator("select").first().selectOption(from);
     await page.locator("select").last().selectOption(to);
   };
+  await expect(page.locator(".departure input")).toHaveValue(
+    "2026-12-16T23:00",
+  );
+  await page.locator(".departure input").fill("2026-12-16T09:00");
   await plan("demo-north", "demo-south");
   await expect(page.locator("dialog .row")).toHaveCount(1);
-  await expect(page.locator("dialog")).not.toContainText("Hoy sin servicio");
+  await expect(page.locator("dialog")).not.toContainText("sin servicio");
   await plan("demo-south", "demo-north");
   await expect(
-    page.locator("dialog .row").filter({ hasText: "Hoy sin servicio" }),
+    page.locator("dialog .row").filter({ hasText: "sin servicio a esa hora" }),
   ).toHaveCount(2);
+  await expect(page.locator("dialog h3")).toHaveText(
+    "Ningún servicio publica horario a esa hora",
+  );
+  await showAll(page);
   await page.locator("dialog .row").first().click();
   await page.getByText("Horarios", { exact: true }).click();
   await expect(page.locator(".today")).toHaveText("HoySin servicio");
@@ -372,6 +396,46 @@ test("a suspended date overrides the weekly hours", async ({ page }) => {
   await page.getByText("Horarios", { exact: true }).click();
   await expect(page.locator(".today")).toHaveText("HoySin datos");
   await expect(page.locator(".hours")).toContainText(
-    "Van del 1 dic al 31 dic de 2026",
+    "Los cargados van del 1 dic al 31 dic de 2026",
+  );
+});
+
+test("departure time filters trips and keeps the rest one tap away", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(morning);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  const { pilot } = await (await page.request.get("/network.json")).json();
+  await page.locator(".plan").click();
+  await page
+    .locator("select")
+    .first()
+    .selectOption(pilot ? "matellini" : "demo-south");
+  await page
+    .locator("select")
+    .last()
+    .selectOption(pilot ? "balta" : "demo-north");
+  const input = page.locator(".departure input");
+  const visible = page.locator("dialog .row:visible");
+  await expect(input).toHaveValue("2026-12-15T10:00");
+  await expect(visible).toHaveCount(1);
+  await page.locator(".more summary").click();
+  expect(await visible.count()).toBeGreaterThan(1);
+  await input.fill(pilot ? "2027-01-04T04:30" : "2026-12-15T06:30");
+  await expect(visible.first()).toContainText("empieza a las 0");
+  if (pilot) {
+    await expect(page.locator("dialog")).toContainText(
+      "Sin datos para el lun 4 ene",
+    );
+    // Friday night runs into Saturday.
+    await input.fill("2027-01-09T01:00");
+    await expect(visible.first()).toContainText("Lechucero");
+    await expect(visible.first()).not.toContainText("empieza");
+  }
+  await page.getByRole("button", { name: "Ahora", exact: true }).click();
+  await expect(input).toHaveValue("2026-12-15T10:00");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
   );
 });
