@@ -12,7 +12,7 @@ The MIT license of this repository covers neither folder. The maintainer decided
 ## ATU schedules
 
 - Every source is `unverified`. A card states service hours, not departures, and gives no start or end date.
-- The validity covers only the day of the last consultation. On any other date the app says that it has no data for that date and shows the published hours as a reference.
+- The validity covers only the day of the last consultation. On any other date the app shows the published week, labeled as a reference with the consultation date.
 - The page for Expreso 9 from UNI to Benavides prints the hours of the opposite direction. Its southbound calendar is therefore unknown.
 - Seven services share one diagram for both directions. Their return order is the reverse of the diagram and needs a field check. So does the northbound boarding point of Canaval y Moreyra.
 - Days that a card does not mention are `unknown`, not suspended. Holidays can differ.
