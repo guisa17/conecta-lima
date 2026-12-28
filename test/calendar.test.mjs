@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dayOn, limaDate, specialDates } from "../apps/web/calendar.ts";
+import {
+  dayOn,
+  limaDate,
+  referenceDay,
+  specialDates,
+} from "../apps/web/calendar.ts";
 import { resolveServiceDay } from "../scripts/service-patterns.mjs";
 import dataset from "../data/fixtures/service-patterns.synthetic.json" with { type: "json" };
 
@@ -33,6 +38,18 @@ test("the app agrees with the data contract on every date around validity", () =
       );
       assert.deepEqual(windows, expected.windows);
     }
+});
+
+test("the published week is a reference outside validity, never a claim", () => {
+  const [route] = routes;
+  const tuesday = "2027-01-05",
+    sunday = "2027-01-03";
+  assert.equal(dayOn(route, validity, tuesday).status, "unknown");
+  assert.deepEqual(referenceDay(route, tuesday), route.week.tue);
+  assert.deepEqual(referenceDay(route, sunday), {
+    status: "unknown",
+    windows: [],
+  });
 });
 
 test("today follows the Lima date, not the UTC date", () => {

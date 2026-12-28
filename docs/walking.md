@@ -19,7 +19,7 @@ Choose a date and time in Lima, or keep **Ahora**. The planner adds the walk, th
 | No data    | The card does not mention that day, or the date is outside validity and has no weekly hours |
 | No service | The date is suspended or the last window has ended                                          |
 
-Outside validity the app says that it has no data for the date and uses the published week as a reference. The first list keeps the options that no other option equals or beats on mean estimated time, walking and changes. The rest stays under **Ver más**.
+Outside validity the app uses the published week, labels it as a reference and gives the consultation date. The first list keeps the options that no other option equals or beats on mean estimated time, walking and changes. The rest stays under **Ver más**.
 
 Measured on 2026-12-27 with `node scripts/check-journeys.mjs` over all 1,892 ordered station pairs:
 
