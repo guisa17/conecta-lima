@@ -29,7 +29,7 @@ Before merging, obtain explicit maintainer approval for that PR. Recheck the rev
 ## Engineering conventions
 
 - Use English for engineering artifacts and Spanish for passenger-facing text. Keep official place names intact and update both READMEs together.
-- Use short branches, Conventional Commits and squash PRs. The maintainer decides what merges. Never publish credentials, precise travel histories, original ATU files or images, or WikiRoutes content. Publish other derived data only after the maintainer approves it.
+- Use short branches, Conventional Commits and squash PRs. The maintainer decides what merges. Never add agent attribution, co-author trailers or session links to commits or PRs, and commit as the maintainer. Never publish credentials, precise travel histories, original ATU files or images, or WikiRoutes content. Publish other derived data only after the maintainer approves it.
 - Keep changes small. Establish a failing regression case before fixing a bug. Run the CI commands listed above and report any skipped checks.
 - Label observations, estimates and simulations separately. Never infer boardings or queues from validations alone. Record sources, dates, licensing and coverage.
 - Record consequential decisions in docs/adr. Update the context index when milestones or next steps change. Do not rely on chat history.
