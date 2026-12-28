@@ -37,6 +37,13 @@ export function dayOn(
   if (date < validity.from || date > validity.through) return unknown;
   return route.exceptions[date] ?? route.week[weekdayOf(date)] ?? unknown;
 }
+// The published week without a claim that it applies on this date.
+export function referenceDay(
+  route: Pick<Route, "week">,
+  date: string,
+): ServiceDay {
+  return route.week[weekdayOf(date)] ?? { status: "unknown", windows: [] };
+}
 export function specialDates(route: Pick<Route, "exceptions">, after: string) {
   return Object.entries(route.exceptions)
     .filter(([date]) => date > after)

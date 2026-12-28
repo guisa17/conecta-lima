@@ -431,9 +431,11 @@ test("a suspended date overrides the weekly hours", async ({ page }) => {
   await page.clock.setFixedTime("2027-01-05T15:00:00Z");
   await page.reload();
   await page.getByText("Horarios", { exact: true }).click();
-  await expect(page.locator(".today")).toHaveText("HoySin datos");
+  await expect(page.locator(".today")).toHaveText(
+    "Hoy · Referencia07:00 – 11:00",
+  );
   await expect(page.locator(".hours")).toContainText(
-    "Los cargados van del 1 dic al 31 dic de 2026",
+    "consultado el 31 dic de 2026",
   );
 });
 
@@ -463,7 +465,7 @@ test("departure time filters trips and keeps the rest one tap away", async ({
   await expect(visible.first()).toContainText("empieza a las 0");
   if (pilot) {
     await expect(page.locator("dialog")).toContainText(
-      "Sin datos para el lun 4 ene",
+      /Horario publicado, consultado el .* de 2026\. Puede haber cambiado para el lun 4 ene/,
     );
     // Friday night runs into Saturday.
     await input.fill("2027-01-09T01:00");

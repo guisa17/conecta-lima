@@ -36,6 +36,7 @@ import {
   dateText,
   dayOn,
   dayText,
+  referenceDay,
   specialDates,
   weekdayText,
 } from "./calendar";
@@ -87,6 +88,8 @@ function App({ data }: { data: Network }) {
   const today = now.date;
   const covers = (date: string) =>
     validity.from <= date && date <= validity.through;
+  const consulted =
+    dateText(validity.through) + " de " + validity.through.slice(0, 4);
   const [offline, setOffline] = useState(!navigator.onLine);
   useEffect(() => {
     const sync = () => setOffline(!navigator.onLine);
@@ -220,7 +223,14 @@ function App({ data }: { data: Network }) {
     <>
       <p className="today">
         {shownDate === today ? "Hoy" : weekdayText(shownDate)}
-        <b>{dayText(dayOn(r, validity, shownDate))}</b>
+        {!covers(shownDate) && " · Referencia"}
+        <b>
+          {dayText(
+            covers(shownDate)
+              ? dayOn(r, validity, shownDate)
+              : referenceDay(r, shownDate),
+          )}
+        </b>
       </p>
       {specialDates(r, shownDate).map(([date, day]) => (
         <p key={date}>
@@ -502,10 +512,9 @@ function App({ data }: { data: Network }) {
                 )}
                 {!covers(shownDate) && (
                   <p>
-                    Sin datos para {shownDate === today ? "hoy" : "esa fecha"}.
-                    Los cargados van del {dateText(validity.from)} al{" "}
-                    {dateText(validity.through)} de{" "}
-                    {validity.through.slice(0, 4)}.
+                    Horario publicado, consultado el {consulted}. Puede haber
+                    cambiado para {shownDate === today ? "hoy" : "esa fecha"}.
+                    Confírmalo antes de viajar.
                   </p>
                 )}
                 <p>
@@ -537,7 +546,7 @@ function App({ data }: { data: Network }) {
                         Salida {weekdayText(leave.date)}, {leave.time}.{" "}
                         {journey.service && serviceText(journey.service)}
                         {!journey.service?.covered &&
-                          " Horario de referencia, sin datos para esa fecha."}
+                          " Horario de referencia, por confirmar para esa fecha."}
                       </p>
                     )}
                     <p>
@@ -828,10 +837,10 @@ function App({ data }: { data: Network }) {
                 <>
                   <p>
                     {!covers(departure.date) &&
-                      "Sin datos para el " +
+                      "Horario publicado, consultado el " +
+                        consulted +
+                        ". Puede haber cambiado para el " +
                         weekdayText(departure.date).toLowerCase() +
-                        ". Se usa como referencia el horario publicado, consultado el " +
-                        dateText(validity.through) +
                         ". "}
                     Incluye 5–15 min de espera por bus. Horarios por confirmar.
                   </p>
