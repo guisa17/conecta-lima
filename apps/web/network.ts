@@ -21,6 +21,8 @@ export type Route = {
   name: string;
   north: boolean;
   stops: string[];
+  // One line per pair of consecutive stops, in travel order.
+  path?: [number, number][][];
   week: Partial<Record<string, ServiceDay>>;
   exceptions: Record<string, ServiceDay>;
   link: string | null;
@@ -41,6 +43,24 @@ export function direct(routes: Route[], a: string, b: string) {
   function distance(r: Route) {
     return r.stops.indexOf(b) - r.stops.indexOf(a);
   }
+}
+// The line between two stops. Straight where the lane is not mapped.
+export function track(
+  route: Route,
+  from: string,
+  to: string,
+  stations: Map<string, Station>,
+) {
+  const start = route.stops.indexOf(from);
+  return route.stops
+    .slice(start, route.stops.indexOf(to))
+    .map(
+      (id, i) =>
+        route.path?.[start + i] ??
+        [id, route.stops[start + i + 1]].map(
+          (stop) => stations.get(stop)!.position,
+        ),
+    );
 }
 export function hours(r: Route) {
   const days = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];

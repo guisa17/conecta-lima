@@ -103,6 +103,26 @@ for (const width of [320, 390, 1366]) {
   });
 }
 
+test("the line follows the lane between stops", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("./");
+  await expect(page.locator(".marker").first()).toBeVisible();
+  const { routes } = await (await page.request.get("network.json")).json();
+  const route = routes.find((r: any) => r.service === "expreso-1") ?? routes[0];
+  // Both strokes draw every point of every leg.
+  const line = page.locator(".lines > polyline").last();
+  await expect
+    .poll(async () => (await line.getAttribute("points"))!.split(" ").length)
+    .toBe(route.path.flat().length);
+  // Straight legs would have two points each.
+  expect(route.path.flat().length).toBeGreaterThan(
+    2 * (route.stops.length - 1),
+  );
+});
+
 test("sheet levels, theme and offline reload", async ({ browser }) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },

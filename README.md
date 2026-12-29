@@ -8,7 +8,7 @@ An open research project and journey planner for Lima’s public transport, star
 
 **[Open the app](https://guisa17.github.io/conecta-lima/)** · Independent pilot, not an official ATU service. Hours and entrances are still to be confirmed.
 
-**Mobile explorer · Alpha.** Choose when to leave, search a place or street offline or use your location. Pick a service, switch directions or compare direct and one-transfer trips with estimated durations between stations or points on [mapped walking paths](docs/walking.md). Open the itinerary to inspect the walks before and after the bus ride. It uses [real but unconfirmed data](data/metropolitano/README.md) read from ATU service cards and OpenStreetMap. Lines connect stops in order and only approximate the path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
+**Mobile explorer · Alpha.** Choose when to leave, search a place or street offline or use your location. Pick a service, switch directions or compare direct and one-transfer trips with estimated durations between stations or points on [mapped walking paths](docs/walking.md). Open the itinerary to inspect the walks before and after the bus ride. It uses [real but unconfirmed data](data/metropolitano/README.md) read from ATU service cards and OpenStreetMap. Lines follow the bus lanes mapped in OpenStreetMap and may differ from the actual path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
 
 <p>
   <img src="docs/explorer.png" width="265" alt="Map of Expreso 1 with real stops" />

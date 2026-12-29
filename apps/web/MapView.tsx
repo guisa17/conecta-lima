@@ -11,6 +11,7 @@ export default function MapView({
   journey,
   leg,
   points,
+  line,
   active,
   select,
   accessIndex,
@@ -24,6 +25,7 @@ export default function MapView({
   journey?: Journey;
   leg?: "start" | "end";
   points: Station[];
+  line: Position[][];
   active: string;
   accessIndex: number;
   nextAccess: (index: number) => void;
@@ -82,6 +84,7 @@ export default function MapView({
       : [];
   const extrema = (axis: number) => [
     ...points.map((s) => s.position[axis]),
+    ...line.flatMap((leg) => leg.map((pos) => pos[axis])),
     ...paths.flatMap((p) => p.walk?.path.map((pos) => pos[axis]) ?? []),
   ];
   const west = Math.min(...extrema(0)),
@@ -264,7 +267,14 @@ export default function MapView({
 
   const networkPoints =
     map && picking && graph?.tree.map(([x, y]) => map.project([x, y]));
-  const path = projected.map((p) => [p.x, p.y].join(",")).join(" ");
+  // Without a map the stops form a plain diagram.
+  const lanes = map
+    ? line.map((leg) => leg.map((pos) => map.project(pos)))
+    : projected.slice(1).map((p, i) => [projected[i], p]);
+  const path = lanes
+    .flat()
+    .map((p) => [p.x, p.y].join(","))
+    .join(" ");
   return (
     <section
       className={mode === "idle" && !detail ? "map" : "map walking"}
@@ -282,17 +292,17 @@ export default function MapView({
             strokeLinejoin="round"
           />
         ))}
-        {projected.slice(1).map(({ x, y, id }, i) => {
-          const a = projected[i];
+        {lanes.map((lane, i) => {
+          const arrow = halfway(lane);
           return (
-            Math.hypot(x - a.x, y - a.y) > 48 && (
+            arrow.length > 48 && (
               <path
-                key={id}
+                key={i}
                 d="M-3 -4L1 0L-3 4"
                 fill="none"
                 stroke="white"
                 strokeWidth="2"
-                transform={`translate(${(x + a.x) / 2} ${(y + a.y) / 2}) rotate(${(Math.atan2(y - a.y, x - a.x) * 180) / Math.PI})`}
+                transform={`translate(${arrow.x} ${arrow.y}) rotate(${arrow.angle})`}
               />
             )
           );
@@ -587,6 +597,26 @@ export default function MapView({
       </small>
     </section>
   );
+}
+
+// The middle of a line on screen and its direction there.
+function halfway(lane: { x: number; y: number }[]) {
+  const steps = lane
+    .slice(1)
+    .map((p, i) => Math.hypot(p.x - lane[i].x, p.y - lane[i].y));
+  const length = steps.reduce((sum, step) => sum + step, 0);
+  let left = length / 2,
+    i = 0;
+  while (i < steps.length - 1 && left > steps[i]) left -= steps[i++];
+  const a = lane[i],
+    b = lane[i + 1],
+    t = left / (steps[i] || 1);
+  return {
+    length,
+    x: a.x + (b.x - a.x) * t,
+    y: a.y + (b.y - a.y) * t,
+    angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
+  };
 }
 
 export function useBasemap(initial: Position, remote: boolean) {
