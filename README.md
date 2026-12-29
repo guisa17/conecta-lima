@@ -8,10 +8,10 @@ An open research project and journey planner for Lima’s public transport, star
 
 **[Open the app](https://guisa17.github.io/conecta-lima/)** · Independent pilot, not an official ATU service. Hours and entrances are still to be confirmed.
 
-**Mobile explorer · Alpha.** Choose when to leave, search a place or street offline or use your location. Pick a service, switch directions or compare direct and one-transfer trips with estimated durations between stations or points on [mapped walking paths](docs/walking.md). Open the itinerary to inspect the walks before and after the bus ride. It uses [real but unconfirmed data](data/metropolitano/README.md) read from ATU service cards and OpenStreetMap. Lines follow the bus lanes mapped in OpenStreetMap and may differ from the actual path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
+**Mobile explorer · Alpha.** Tap two stations on the network map, search a place or street offline or use your location. Then compare direct and one-transfer trips with estimated durations, including walks on [mapped paths](docs/walking.md). **Servicios** lists every service with its hours and shows which ones run now by the published schedule. Open the itinerary to inspect the walks before and after the bus ride. It uses [real but unconfirmed data](data/metropolitano/README.md) read from ATU service cards and OpenStreetMap. Lines follow the bus lanes mapped in OpenStreetMap and may differ from the actual path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
 
 <p>
-  <img src="docs/explorer.png" width="265" alt="Map of Expreso 1 with real stops" />
+  <img src="docs/explorer.png" width="265" alt="Network map to choose two stations" />
   <img src="docs/planner.png" width="265" alt="Trip options in dark mode" />
 </p>
 

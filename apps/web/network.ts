@@ -34,6 +34,24 @@ export type Network = {
   stations: Station[];
   routes: Route[];
 };
+// The short name on the badge.
+export function code(r: Route) {
+  if (r.service.startsWith("expreso-")) return "E" + r.service.slice(8);
+  if (r.service.startsWith("regular-")) return r.service.slice(8).toUpperCase();
+  return (
+    (
+      {
+        lechucero: "L",
+        superexpreso: "SX",
+        "superexpreso-norte": "SXN",
+      } as Record<string, string>
+    )[r.service] ?? "M"
+  );
+}
+export function kind({ service }: Route) {
+  if (service === "lechucero") return "Nocturno";
+  return /^(super)?expreso/.test(service) ? "Expresos" : "Regulares";
+}
 export function direct(routes: Route[], a: string, b: string) {
   return routes
     .filter(

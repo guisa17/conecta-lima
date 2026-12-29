@@ -6,8 +6,17 @@ import { Plus, Minus, Scan, X, ChevronRight, ExternalLink } from "lucide-react";
 import { walkFrom, type Position, type Walk } from "./walking";
 import type { Station } from "./network";
 
-import type { Journey } from "./journey";
+import type { Endpoint, Journey } from "./journey";
+// The whole network, to choose where a trip starts and ends.
+type Overview = {
+  lines: Position[][];
+  ends: [Endpoint, Endpoint];
+  target: 0 | 1;
+  major: string[];
+  pick: (id: string) => void;
+};
 export default function MapView({
+  network,
   journey,
   leg,
   points,
@@ -22,6 +31,7 @@ export default function MapView({
   remote,
   consulted,
 }: {
+  network?: Overview;
   journey?: Journey;
   leg?: "start" | "end";
   points: Station[];
@@ -95,7 +105,9 @@ export default function MapView({
     const area = host.current!;
     const topBar = document.querySelector(".tools")!.getBoundingClientRect();
     const left = cover ? 0 : topBar.right + 12;
-    const inset = cover ? topBar.bottom + 8 : 0;
+    // The hint of the overview sits below the bar, or alone at the top.
+    const inset =
+      (cover ? topBar.bottom + 8 : 0) + (network ? (cover ? 34 : 48) : 0);
     return {
       inset,
       left,
@@ -136,6 +148,44 @@ export default function MapView({
       map.off("click", choose);
     };
   }, [map, picking, graph]);
+  // Fingers cannot separate stations that nearly touch. Zoom in first.
+  function tap(x: number, y: number) {
+    if (!map || !network) return;
+    const [first, second] = points
+      .map((s) => {
+        const p = map.project(s.position);
+        return { id: s.id, ...p, away: Math.hypot(p.x - x, p.y - y) };
+      })
+      .sort((p, q) => p.away - q.away);
+    if (first.away > 32) return;
+    const gap = Math.hypot(first.x - second.x, first.y - second.y);
+    if (gap < 26 && second.away < 32 && map.getZoom() < 15) {
+      setCloser(true);
+      map.easeTo({
+        around: map.unproject([x, y]),
+        zoom: Math.min(15, map.getZoom() + Math.log2(56 / Math.max(5, gap))),
+        duration: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 0
+          : 380,
+      });
+    } else {
+      setCloser(false);
+      network.pick(first.id);
+    }
+  }
+  const [closer, setCloser] = useState(false);
+  const tapped = useRef(tap);
+  tapped.current = tap;
+  useEffect(() => {
+    if (!map) return;
+    const choose = (e: { point: { x: number; y: number } }) =>
+      tapped.current(e.point.x, e.point.y);
+    map.on("click", choose);
+    return () => {
+      map.off("click", choose);
+    };
+  }, [map]);
+  const [origin, destination] = network?.ends ?? [];
   const firstFrame = useRef(true);
   useEffect(() => {
     if (!map) return;
@@ -211,7 +261,20 @@ export default function MapView({
     frame(firstFrame.current ? 0 : 380);
     firstFrame.current = false;
     return () => resize.disconnect();
-  }, [map, cover, active, points, access, picking, walk, graph, journey, leg]);
+  }, [
+    map,
+    cover,
+    active,
+    points,
+    access,
+    picking,
+    walk,
+    graph,
+    journey,
+    leg,
+    origin,
+    destination,
+  ]);
   const w = host.current?.clientWidth || 360,
     h = host.current?.clientHeight || 400;
   const projected = points.map((s, i) => ({
@@ -224,12 +287,26 @@ export default function MapView({
   const taken: number[][] = pin ? [[pin.x - 26, pin.x + 26, pin.y - 20]] : [];
   const labels = new Map<string, string>();
   const last = points.length - 1;
+  const role = (i: number) =>
+    network
+      ? points[i].id === origin
+        ? "first"
+        : points[i].id === destination
+          ? "last"
+          : ""
+      : i === 0
+        ? "first"
+        : i === last
+          ? "last"
+          : "";
   const priority = (i: number) =>
     points[i].id === active || points[i].id === journey?.transfer?.at
       ? 0
-      : i === 0 || i === last
+      : role(i)
         ? 1
-        : 2;
+        : network?.major.includes(points[i].id)
+          ? 2
+          : 3;
   projected
     .map((_, i) => i)
     .sort((a, b) => priority(a) - priority(b))
@@ -238,7 +315,7 @@ export default function MapView({
         size =
           w < 370
             ? (name.length + (journey?.transfer?.at === id ? 9 : 0)) * 6.3 +
-              (i === 0 || i === last ? 16 : 5)
+              (role(i) ? 16 : 5)
             : (name.length + (journey?.transfer?.at === id ? 9 : 0)) * 7 + 24;
       for (const side of i % 2 ? ["left", "right"] : ["right", "left"]) {
         const x0 = side === "left" ? x - 17 - size : x + 17,
@@ -267,6 +344,17 @@ export default function MapView({
 
   const networkPoints =
     map && picking && graph?.tree.map(([x, y]) => map.project([x, y]));
+  const overview =
+    map && network
+      ? network.lines.map((lane) =>
+          lane
+            .map((pos) => {
+              const p = map.project(pos);
+              return p.x + "," + p.y;
+            })
+            .join(" "),
+        )
+      : [];
   // Without a map the stops form a plain diagram.
   const lanes = map
     ? line.map((leg) => leg.map((pos) => map.project(pos)))
@@ -277,36 +365,73 @@ export default function MapView({
     .join(" ");
   return (
     <section
-      className={mode === "idle" && !detail ? "map" : "map walking"}
-      aria-label="Mapa del recorrido"
+      className={
+        network
+          ? "map overview"
+          : mode === "idle" && !detail
+            ? "map"
+            : "map walking"
+      }
+      aria-label={network ? "Mapa de la red" : "Mapa del recorrido"}
     >
       <div ref={host} className="tiles" />
       <svg className="lines" width="100%" height="100%" aria-hidden="true">
-        {["var(--casing)", "var(--route)"].map((stroke, i) => (
-          <polyline
-            key={stroke}
-            points={path}
-            stroke={stroke}
-            strokeWidth={i ? 6 : 10}
-            fill="none"
-            strokeLinejoin="round"
-          />
-        ))}
-        {lanes.map((lane, i) => {
-          const arrow = halfway(lane);
-          return (
-            arrow.length > 48 && (
-              <path
+        {["var(--casing)", "var(--network)"].map((stroke, i) =>
+          overview.map((lane, j) => (
+            <polyline
+              key={stroke + j}
+              className="lane"
+              points={lane}
+              stroke={stroke}
+              strokeWidth={i ? 5 : 9}
+              fill="none"
+              strokeLinejoin="round"
+            />
+          )),
+        )}
+        {map &&
+          network?.ends.map((end, i) => {
+            if (typeof end === "string") return null;
+            const p = map.project(Array.isArray(end) ? end : end.position);
+            return (
+              <circle
                 key={i}
-                d="M-3 -4L1 0L-3 4"
-                fill="none"
+                cx={p.x}
+                cy={p.y}
+                r="8"
                 stroke="white"
-                strokeWidth="2"
-                transform={`translate(${arrow.x} ${arrow.y}) rotate(${arrow.angle})`}
+                strokeWidth="3"
+                fill={i ? "var(--route)" : "#1252aa"}
               />
-            )
-          );
-        })}
+            );
+          })}
+        {!network &&
+          ["var(--casing)", "var(--route)"].map((stroke, i) => (
+            <polyline
+              key={stroke}
+              points={path}
+              stroke={stroke}
+              strokeWidth={i ? 6 : 10}
+              fill="none"
+              strokeLinejoin="round"
+            />
+          ))}
+        {!network &&
+          lanes.map((lane, i) => {
+            const arrow = halfway(lane);
+            return (
+              arrow.length > 48 && (
+                <path
+                  key={i}
+                  d="M-3 -4L1 0L-3 4"
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="2"
+                  transform={`translate(${arrow.x} ${arrow.y}) rotate(${arrow.angle})`}
+                />
+              )
+            );
+          })}
         {networkPoints && graph && (
           <path
             className="walk-network"
@@ -357,25 +482,46 @@ export default function MapView({
             );
           })}
       </svg>
+      {network && (
+        <p className="map-hint" role="status">
+          {!map
+            ? "Cargando mapa. También puedes buscar tu estación."
+            : closer
+              ? "Ahora toca tu estación"
+              : !origin || !destination
+                ? network.target
+                  ? "Toca la estación a la que vas"
+                  : "Toca la estación de donde sales"
+                : "Toca otra para cambiar el destino"}
+        </p>
+      )}
       {mode === "idle" &&
         !detail &&
+        (map || !network) &&
         projected.map(({ id, x, y, name }, i) => (
           <button
             key={id}
             className={
               "marker " +
-              (i === 0 ? "first" : i === last ? "last" : "") +
+              role(i) +
               (journey?.transfer?.at === id ? " interchange" : "") +
               (active === id ? " active" : "")
             }
             style={{
               left: x,
               top: y,
-              zIndex: active === id ? 4 : labels.has(id) ? 2 : 1,
+              zIndex:
+                active === id || (network && role(i))
+                  ? 4
+                  : labels.has(id)
+                    ? 2
+                    : 1,
             }}
-            aria-label={"Ubicar " + name}
+            aria-label={(network ? "Elegir " : "Ubicar ") + name}
             tabIndex={-1}
-            onClick={() => select(id === active ? "" : id)}
+            onClick={() =>
+              network ? network.pick(id) : select(id === active ? "" : id)
+            }
           >
             <i />
             {labels.has(id) && (
@@ -550,9 +696,10 @@ export default function MapView({
             </button>
           </div>
           <button
-            aria-label="Ver recorrido completo"
+            aria-label={network ? "Ver toda la red" : "Ver recorrido completo"}
             onClick={() => {
               select("");
+              setCloser(false);
               fit(360);
             }}
           >

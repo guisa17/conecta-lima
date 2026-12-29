@@ -5,6 +5,28 @@ const showAll = (page: Page) =>
   page
     .locator(".more")
     .evaluate((el) => ((el as HTMLDetailsElement).open = true));
+const network = async (page: Page) =>
+  (await page.request.get("network.json")).json();
+// Fills an end of the trip by searching the name of a station.
+async function pick(page: Page, end: 0 | 1, id: string) {
+  const { stations } = await network(page);
+  const { name } = stations.find((s: { id: string }) => s.id === id);
+  await page.locator(".pick").nth(end).click();
+  await page.getByLabel("Buscar lugar, calle o estación").fill(name);
+  await page
+    .locator("dialog .row")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .first()
+    .click();
+}
+const services = (page: Page) =>
+  page.getByRole("button", { name: "Servicios", exact: true });
+async function openService(page: Page, name: string) {
+  await services(page).click();
+  await page.getByLabel("Buscar servicio o estación").fill(name);
+  await page.locator(".library .row").first().click();
+  await expect(page.locator(".picker")).toBeVisible();
+}
 for (const width of [320, 390, 1366]) {
   test("station explorer at " + width, async ({ browser }) => {
     const page = await browser.newPage({
@@ -22,58 +44,67 @@ for (const width of [320, 390, 1366]) {
     await page.goto("./");
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
-    await expect(page.locator(".picker")).toBeVisible();
+    // Nothing is chosen for the passenger.
+    await expect(page.locator(".trip")).toBeVisible();
+    await expect(page.locator(".picker")).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
-    if (
-      await page
-        .locator(".picker")
-        .innerText()
-        .then((t) => t.includes("Datos ficticios"))
-    ) {
-      await page.locator(".picker").click();
-      await expect(page.locator("dialog .row")).toHaveCount(2);
-      await page.locator("dialog .row").first().click();
+    const { pilot, stations } = await network(page);
+    await services(page).click();
+    await expect(page.locator(".library .row")).toHaveCount(pilot ? 19 : 2);
+    if (!pilot) {
+      await page.locator(".library .row").first().click();
       await expect(page.locator(".marker")).toHaveCount(3);
       await button("Cambiar sentido").click();
       await expect(page.locator(".marker")).toHaveCount(4);
       await button("Horarios").click();
       await expect(page.locator(".hours")).toBeVisible();
       if (width < 760) await button("Volver al mapa").click();
-      await button("Planificar viaje").click();
-      await page.locator("select").first().selectOption("demo-south");
-      await page.locator("select").last().selectOption("demo-north");
-      await expect(page.locator("dialog .row")).toHaveCount(2);
-      await page.locator("dialog .row").first().click();
+      await button("Todos los servicios").click();
+      await button("Viajar").click();
+      await pick(page, 0, "demo-south");
+      await pick(page, 1, "demo-north");
+      await expect(page.locator(".options .row")).toHaveCount(2);
+      await page.locator(".options .row").first().click();
       await expect(page.locator(".stop")).toHaveCount(3);
       expect(errors).toEqual([]);
       await page.close();
       return;
     }
+    // Tuesday 10:00, by the published hours.
+    const row = (name: string) =>
+      page.locator(".library .row").filter({ hasText: name }).first();
+    await expect(row("Regular A")).toContainText("Opera ahora");
+    await expect(row("Expreso 8")).toContainText("Empieza a las 17:00");
+    await expect(row("Lechucero")).not.toContainText("Opera ahora");
+    // A station name lists the services that stop there.
+    await page.getByLabel("Buscar servicio o estación").fill("Chimpu");
+    await expect(page.locator(".library .row")).toHaveCount(2);
+    await openService(page, "Expreso 1");
     await expect(page.locator(".marker")).toHaveCount(10);
     await expect(page.locator(".destination strong")).toHaveText("Matellini");
     await button("Cambiar sentido").click();
     await expect(page.locator(".destination strong")).toHaveText("Central");
     await expect(page.locator(".marker")).toHaveCount(9);
-    await page.locator(".picker").click();
-    await expect(page.locator("dialog .row")).toHaveCount(19);
+    await button("Todos los servicios").click();
     for (const [service, first, second] of [
       ["E8", "17:00 – 20:20", "17:00 – 21:00"],
       ["Expreso 9", "Horario pendiente", "05:30 – 09:00"],
     ]) {
-      await page.locator("dialog input").fill(service);
-      await page.locator("dialog .row").first().click();
+      await openService(page, service);
+      // The list opens the direction that runs, so start from the south.
+      if (/norte/.test(await page.locator(".origin").innerText()))
+        await button("Cambiar sentido").click();
       await button("Horarios").click();
       await expect(page.locator(".hours")).toContainText(first);
       await button("Cambiar sentido").click();
       await button("Horarios").click();
       await expect(page.locator(".hours")).toContainText(second);
       if (width < 760) await button("Volver al mapa").click();
-      await page.locator(".picker").click();
+      await button("Todos los servicios").click();
     }
-    await page.locator("dialog input").fill("Superexpreso Norte");
-    await page.locator("dialog .row").first().click();
+    await openService(page, "Superexpreso Norte");
     await button("Cambiar sentido").click();
     await page
       .locator("dialog .row")
@@ -83,12 +114,13 @@ for (const width of [320, 390, 1366]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
-    await button("Planificar viaje").click();
-    await page.locator("select").first().selectOption("matellini");
-    await page.locator("select").last().selectOption("balta");
+    await button("Todos los servicios").click();
+    await button("Viajar").click();
+    await pick(page, 0, "matellini");
+    await pick(page, 1, "balta");
     await showAll(page);
     await page
-      .locator("dialog .row")
+      .locator(".options .row")
       .filter({ hasText: "Expreso 1" })
       .first()
       .click();
@@ -98,6 +130,11 @@ for (const width of [320, 390, 1366]) {
     await expect(page.locator(".selection")).toContainText("Matellini");
     await button("Ver todo").click();
     await expect(page.locator(".stop")).toHaveCount(9);
+    // Back to the same options, with both ends kept.
+    await page.goBack();
+    await expect(page.locator(".pick").first()).toContainText("Matellini");
+    await expect(page.locator(".options .row").first()).toBeVisible();
+    expect(stations).toHaveLength(44);
     expect(errors).toEqual([]);
     await page.close();
   });
@@ -109,11 +146,13 @@ test("the line follows the lane between stops", async ({ page }) => {
     route.abort(),
   );
   await page.goto("./");
-  await expect(page.locator(".marker").first()).toBeVisible();
-  const { routes } = await (await page.request.get("network.json")).json();
-  const route = routes.find((r: any) => r.service === "expreso-1") ?? routes[0];
+  const { routes, pilot } = await network(page);
+  await openService(page, pilot ? "Expreso 12" : routes[0].name);
+  const route = pilot
+    ? routes.find((r: any) => r.service === "expreso-12")
+    : routes[0];
   // Both strokes draw every point of every leg.
-  const line = page.locator(".lines > polyline").last();
+  const line = page.locator(".lines > polyline:not(.lane)").last();
   await expect
     .poll(async () => (await line.getAttribute("points"))!.split(" ").length)
     .toBe(route.path.flat().length);
@@ -151,7 +190,7 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
   await expect(main).toHaveAttribute("data-level", "1");
   await drag(-475);
   await expect(main).toHaveAttribute("data-level", "2");
-  await expect(page.locator(".stop").first()).toBeInViewport();
+  await expect(page.locator(".options")).toBeInViewport();
   await page.getByRole("button", { name: "Volver al mapa" }).tap();
   await expect(main).toHaveAttribute("data-level", "1");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -159,14 +198,14 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
   await page.context().setOffline(true);
   await page.reload();
   await expect(page.locator(".plan")).toContainText("Sin conexión");
-  await expect(page.locator(".picker")).toBeVisible();
   await expect(page.locator(".marker").first()).toBeAttached();
-  await page.locator(".plan").tap();
-  await page.getByRole("button", { name: "Buscar destino" }).tap();
+  await page.getByRole("button", { name: "Destino: buscar" }).tap();
   // "Museo" matches places in both datasets and no station.
   await page.getByLabel("Buscar lugar, calle o estación").fill("museo");
   await expect(page.locator("dialog .row").first()).toContainText("Museo");
   await page.getByRole("button", { name: "Cerrar" }).tap();
+  await services(page).tap();
+  await page.locator(".library .row").first().tap();
   await page.getByRole("button", { name: "Horarios" }).tap();
   await expect(page.locator(".hours")).toBeVisible();
   await page.close();
@@ -211,7 +250,10 @@ test("the entire service header supports touch drag, swipe and tap", async ({
     hasTouch: true,
     reducedMotion: "reduce",
   });
+  await page.clock.setFixedTime(morning);
   await page.goto("./");
+  const { pilot } = await network(page);
+  await openService(page, pilot ? "Expreso 1" : "Demo");
   const cdp = await page.context().newCDPSession(page);
   const swipe = async (selector: string, dx: number, dy: number) => {
     const target = page.locator(selector);
@@ -248,11 +290,12 @@ test("the entire service header supports touch drag, swipe and tap", async ({
     await expect(page.locator(".destination strong")).toHaveText("Central");
     await expect(main).toHaveAttribute("data-level", "1");
   }
+  // A tap on the header returns to the list.
   await page.locator(".destination strong").tap();
-  await expect(page.locator("dialog")).toBeVisible();
+  await expect(page.locator(".library")).toBeVisible();
   await page.close();
 });
-test("one tap opens the service list once on a slow phone", async ({
+test("one tap opens the station search once on a slow phone", async ({
   browser,
 }) => {
   const page = await browser.newPage({
@@ -262,7 +305,7 @@ test("one tap opens the service list once on a slow phone", async ({
     reducedMotion: "reduce",
   });
   await page.goto("./");
-  await expect(page.locator(".picker")).toBeVisible();
+  await expect(page.locator(".trip")).toBeVisible();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 8 });
   // The native click arrives after the dialog opens and must not reach it.
@@ -273,7 +316,7 @@ test("one tap opens the service list once on a slow phone", async ({
       .querySelector("dialog")!
       .addEventListener("click", () => clicks.push("dialog"));
   });
-  await page.locator(".destination strong").tap();
+  await page.locator(".pick").first().tap();
   await page.waitForTimeout(700);
   expect(await page.evaluate(() => (window as any).clicks)).toEqual([]);
   await expect(page.locator("dialog")).toBeVisible();
@@ -289,9 +332,10 @@ for (const width of [320, 390, 1366]) {
       route.abort(),
     );
     await page.goto("./");
-    const network = await (await page.request.get("network.json")).json();
-    const id = network.pilot ? "matellini" : "demo-south";
-    const station = network.stations.find((s: { id: string }) => s.id === id);
+    const { pilot, stations } = await network(page);
+    const id = pilot ? "matellini" : "demo-south";
+    const station = stations.find((s: { id: string }) => s.id === id);
+    await openService(page, pilot ? "Regular C" : "Demo Express");
     const select = page.locator("#stop-" + id);
     if (width < 760) await page.locator(".tabs button").first().click();
     await select.click();
@@ -301,7 +345,7 @@ for (const width of [320, 390, 1366]) {
     await page.getByRole("button", { name: "Siguiente acceso" }).click();
     await expect(panel).toContainText("Posible acceso 2 de 2");
     await expect(panel).toContainText(station.access[1].metres + " m");
-    await expect(panel.locator("a")).toHaveCount(network.pilot ? 1 : 0);
+    await expect(panel.locator("a")).toHaveCount(pilot ? 1 : 0);
     if (await page.locator(".controls").count()) {
       await expect(page.locator(".access-pin")).toBeInViewport();
       await expect(page.locator(".marker.active")).toBeInViewport();
@@ -322,7 +366,7 @@ for (const width of [320, 390, 1366]) {
         await page.mouse.click(12, 100);
         await expect(panel).toContainText("Fuera de cobertura");
         await expect(panel.locator(".walk-fallback")).toHaveCount(
-          network.pilot ? 1 : 0,
+          pilot ? 1 : 0,
         );
       }
       await panel.getByText("Volver").click();
@@ -341,9 +385,9 @@ test("mobile journey with both walks", async ({ page }) => {
     route.abort(),
   );
   await page.goto("./");
-  await page.locator(".plan").click();
-  for (const part of ["origen", "destino"]) {
-    await page.getByRole("button", { name: "Marcar " + part }).click();
+  for (const end of [0, 1]) {
+    await page.locator(".pick").nth(end).click();
+    await page.getByRole("button", { name: "Marcar un punto" }).click();
     await expect(
       page.locator(
         ".point-map path[d^=M], dialog [role=status]:text('Mapa no disponible')",
@@ -356,7 +400,7 @@ test("mobile journey with both walks", async ({ page }) => {
     );
     await page.getByRole("button", { name: "Usar centro" }).click();
   }
-  await page.locator("dialog .row").first().click();
+  await page.locator(".options .row").first().click();
   await expect(page.locator("g.walk-path")).toHaveCount(2);
   for (const i of [0, 1]) {
     await page.getByText("Itinerario", { exact: true }).click();
@@ -381,19 +425,12 @@ test("one transfer with an estimated total and both calendars", async ({
     route.abort(),
   );
   await page.goto("./");
-  await page.locator(".plan").click();
-  const pilot = (await page.locator('option[value="naranjal"]').count()) > 0;
-  await page
-    .locator("select")
-    .first()
-    .selectOption(pilot ? "naranjal" : "demo-local");
-  await page
-    .locator("select")
-    .last()
-    .selectOption(pilot ? "estadio-nacional" : "demo-one-way");
+  const { pilot } = await network(page);
+  await pick(page, 0, pilot ? "naranjal" : "demo-local");
+  await pick(page, 1, pilot ? "estadio-nacional" : "demo-one-way");
   if (await page.locator(".more").count()) await showAll(page);
   await page
-    .locator("dialog .row")
+    .locator(".options .row")
     .filter({ hasText: "Cambio en" })
     .first()
     .click();
@@ -407,34 +444,34 @@ test("one transfer with an estimated total and both calendars", async ({
 });
 
 test("a suspended date overrides the weekly hours", async ({ page }) => {
-  const network = await (await page.request.get("network.json")).json();
-  test.skip(network.pilot, "Synthetic dates only");
+  test.skip((await network(page)).pilot, "Synthetic dates only");
   await page.setViewportSize({ width: 320, height: 640 });
   // 23:00 on Wednesday the 16th in Lima is already the 17th in UTC.
   // Leave at 09:00, inside the usual hours of both directions.
   await page.clock.setFixedTime("2026-12-17T04:00:00Z");
   await page.goto("./");
-  await page.locator(".plan").click();
   const plan = async (from: string, to: string) => {
-    await page.locator("select").first().selectOption(from);
-    await page.locator("select").last().selectOption(to);
+    await pick(page, 0, from);
+    await pick(page, 1, to);
   };
+  await plan("demo-north", "demo-south");
   await expect(page.locator(".departure input")).toHaveValue(
     "2026-12-16T23:00",
   );
   await page.locator(".departure input").fill("2026-12-16T09:00");
-  await plan("demo-north", "demo-south");
-  await expect(page.locator("dialog .row")).toHaveCount(1);
-  await expect(page.locator("dialog")).not.toContainText("sin servicio");
+  await expect(page.locator(".options .row")).toHaveCount(1);
+  await expect(page.locator(".options")).not.toContainText("sin servicio");
   await plan("demo-south", "demo-north");
   await expect(
-    page.locator("dialog .row").filter({ hasText: "sin servicio a esa hora" }),
+    page
+      .locator(".options .row")
+      .filter({ hasText: "sin servicio a esa hora" }),
   ).toHaveCount(2);
-  await expect(page.locator("dialog h3")).toHaveText(
+  await expect(page.locator(".options h3")).toHaveText(
     "Ningún servicio publica horario a esa hora",
   );
   await showAll(page);
-  await page.locator("dialog .row").first().click();
+  await page.locator(".options .row").first().click();
   await page.getByText("Horarios", { exact: true }).click();
   await expect(page.locator(".today")).toHaveText("HoySin servicio");
   await expect(page.locator(".hours")).not.toContainText("16 dic");
@@ -444,12 +481,14 @@ test("a suspended date overrides the weekly hours", async ({ page }) => {
 
   await page.clock.setFixedTime("2026-12-15T15:00:00Z");
   await page.reload();
+  await openService(page, "Demo Express");
   await page.getByText("Horarios", { exact: true }).click();
   await expect(page.locator(".today")).toHaveText("Hoy07:00 – 11:00");
   await expect(page.locator(".hours")).toContainText("Mié 16 dicSin servicio");
 
   await page.clock.setFixedTime("2027-01-05T15:00:00Z");
   await page.reload();
+  await openService(page, "Demo Express");
   await page.getByText("Horarios", { exact: true }).click();
   await expect(page.locator(".today")).toHaveText(
     "Hoy · Referencia07:00 – 11:00",
@@ -465,18 +504,11 @@ test("departure time filters trips and keeps the rest one tap away", async ({
   await page.clock.setFixedTime(morning);
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("./");
-  const { pilot } = await (await page.request.get("network.json")).json();
-  await page.locator(".plan").click();
-  await page
-    .locator("select")
-    .first()
-    .selectOption(pilot ? "matellini" : "demo-south");
-  await page
-    .locator("select")
-    .last()
-    .selectOption(pilot ? "balta" : "demo-north");
+  const { pilot } = await network(page);
+  await pick(page, 0, pilot ? "matellini" : "demo-south");
+  await pick(page, 1, pilot ? "balta" : "demo-north");
   const input = page.locator(".departure input");
-  const visible = page.locator("dialog .row:visible");
+  const visible = page.locator(".options .row:visible");
   await expect(input).toHaveValue("2026-12-15T10:00");
   await expect(visible).toHaveCount(1);
   await page.locator(".more summary").click();
@@ -484,7 +516,7 @@ test("departure time filters trips and keeps the rest one tap away", async ({
   await input.fill(pilot ? "2027-01-04T04:30" : "2026-12-15T06:30");
   await expect(visible.first()).toContainText("empieza a las 0");
   if (pilot) {
-    await expect(page.locator("dialog")).toContainText(
+    await expect(page.locator(".options")).toContainText(
       /Horario publicado, consultado el .* de 2026\. Puede haber cambiado para el lun 4 ene/,
     );
     // Friday night runs into Saturday.
@@ -546,10 +578,8 @@ test("search, device location and coverage gaps stay on the phone", async ({
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const input = page.getByLabel("Buscar lugar, calle o estación");
-  await button("Planificar viaje").click();
-
   // A denied permission explains the alternatives and keeps the search usable.
-  await button("Buscar origen").click();
+  await page.locator(".pick").first().click();
   expect(await page.evaluate(() => (window as any).asked)).toBe(0);
   await button("Usar mi ubicación").click();
   await expect(page.locator("dialog [role=status]")).toContainText(
@@ -563,12 +593,14 @@ test("search, device location and coverage gaps stay on the phone", async ({
     .filter({ hasText: pilot ? "Estación del Metropolitano" : "Bodega Ñandú" })
     .first()
     .click();
-  await expect(page.locator("select").first()).not.toHaveValue("");
+  await expect(page.locator(".pick").first()).toContainText(
+    pilot ? "Ricardo Palma" : "Bodega Ñandú",
+  );
 
   // Out of coverage: say so and offer stations.
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ latitude: -12.3, longitude: -76.8 });
-  await button("Buscar destino").click();
+  await page.locator(".pick").last().click();
   await button("Usar mi ubicación").click();
   await expect(page.locator(".gap")).toContainText("fuera de la cobertura");
   await expect(page.locator(".gap button")).toHaveCount(3);
@@ -582,19 +614,16 @@ test("search, device location and coverage gaps stay on the phone", async ({
   const [i] = origin.walking.edges[0];
   const [longitude, latitude] = origin.walking.tree[i];
   await context.setGeolocation({ latitude, longitude, accuracy: 25 });
-  await button("Buscar origen").click();
+  await page.locator(".pick").first().click();
   await button("Usar mi ubicación").click();
-  await expect(page.locator("select").first()).toContainText(
+  await expect(page.locator(".pick").first()).toContainText(
     "Mi ubicación (±25 m)",
   );
-  await page
-    .locator("select")
-    .last()
-    .selectOption(pilot ? "balta" : "demo-north");
+  await pick(page, 1, pilot ? "balta" : "demo-north");
   const base = new URL(page.url()).origin;
   const sent: string[] = [];
   page.on("request", (request) => sent.push(request.url()));
-  await page.locator("dialog .row").first().click();
+  await page.locator(".options .row").first().click();
   await expect(page.locator("g.walk-path")).toHaveCount(1);
   await page.waitForTimeout(700);
   expect(
@@ -605,4 +634,47 @@ test("search, device location and coverage gaps stay on the phone", async ({
   ).toEqual([0, 0]);
   expect(await page.evaluate(() => (window as any).asked)).toBe(3);
   await context.close();
+});
+
+test("two stations tapped on the map plan a trip", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  await page.clock.setFixedTime(morning);
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("./");
+  const { pilot, stations } = await network(page);
+  const ends = pilot ? ["uni", "balta"] : ["demo-south", "demo-north"];
+  const nameOf = (id: string) => stations.find((s: any) => s.id === id).name;
+  const markers = page.locator(".overview .marker");
+  await expect(markers).toHaveCount(stations.length);
+  const hint = page.locator(".map-hint");
+  await expect(hint).toHaveText("Toca la estación de donde sales");
+  for (const [end, id] of ends.entries()) {
+    const marker = page.getByRole("button", {
+      name: "Elegir " + nameOf(id),
+      exact: true,
+    });
+    const field = page.locator(".pick").nth(end);
+    // Crowded stations need one tap to zoom in and another one to choose.
+    for (let taps = 0; taps < 3; taps++) {
+      const box = (await marker.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(400);
+      if ((await field.innerText()).includes(nameOf(id))) break;
+      await expect(hint).toHaveText("Ahora toca tu estación");
+    }
+    await expect(field).toHaveText(nameOf(id));
+  }
+  await expect(page.locator("main")).toHaveAttribute("data-level", "2");
+  await expect(page.locator(".options .row").first()).toBeInViewport();
+  await page.getByRole("button", { name: "Volver al mapa" }).tap();
+  await page.getByRole("button", { name: "Borrar origen" }).tap();
+  await expect(hint).toHaveText("Toca la estación de donde sales");
+  await page.close();
 });

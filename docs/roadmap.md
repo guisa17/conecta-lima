@@ -34,6 +34,8 @@ These targets depend on evidence and data availability.
 - [x] Add offline place search, opt-in device location and a notice for points outside walking coverage (issue 24).
 - [x] Publish the HTTPS pilot with coverage notes, smoke tests and [rollback instructions](release.md).
 - [x] Update both READMEs, the guide and the screenshots, and write the [field check](field-check.md).
+- [x] Draw services along the mapped bus lanes ([PR 37](https://github.com/guisa17/conecta-lima/pull/37)).
+- [x] Start from the network map to choose two stations, and list every service with its hours.
 - [ ] Confirm entrances, platforms, directions and service hours in the field, starting with Matellini ↔ Balta. This depends on the maintainer.
 
 ## First research question

@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight, LocateFixed, MapPin, Search } from "lucide-react";
+import {
+  ChevronRight,
+  LocateFixed,
+  Map as MapIcon,
+  MapPin,
+  Search,
+} from "lucide-react";
 import type { Station } from "./network";
 import {
   find,
@@ -21,10 +27,12 @@ export default function PlaceSearch({
   stations,
   save,
   cancel,
+  mark,
 }: {
   stations: Station[];
   save: (value: string | Spot) => void;
   cancel: () => void;
+  mark?: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [places, setPlaces] = useState<Place[]>();
@@ -73,14 +81,25 @@ export default function PlaceSearch({
     () => stations.map((s): Place => [s.name, "", s.position]),
     [stations],
   );
-  const found = find(names, query, 5);
+  // Without a query, every station is one scroll away.
+  const found = query.trim()
+    ? find(names, query, 5)
+    : [...names].sort((x, y) => x[0].localeCompare(y[0], "es"));
   const results = find(places ?? [], query);
   return (
     <>
-      <button className="locate" disabled={locating} onClick={locate}>
-        <LocateFixed size={18} />
-        Usar mi ubicación
-      </button>
+      <div className="shortcuts">
+        <button className="locate" disabled={locating} onClick={locate}>
+          <LocateFixed size={18} />
+          Usar mi ubicación
+        </button>
+        {mark && (
+          <button onClick={mark}>
+            <MapIcon size={18} />
+            Marcar un punto
+          </button>
+        )}
+      </div>
       <p className="hint" role="status">
         {status ||
           "Solo se consulta al tocar el botón. No se guarda ni se envía."}
@@ -96,6 +115,7 @@ export default function PlaceSearch({
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
+      {!query.trim() && <h3>Estaciones</h3>}
       {found.map(([name]) => (
         <button
           key={name}
@@ -105,7 +125,7 @@ export default function PlaceSearch({
           <MapPin size={19} />
           <span>
             <b>{name}</b>
-            <small>Estación del Metropolitano</small>
+            {query.trim() && <small>Estación del Metropolitano</small>}
           </span>
           <ChevronRight size={16} />
         </button>
