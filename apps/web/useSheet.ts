@@ -1,7 +1,13 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 
 export type Level = 0 | 1 | 2;
-export function useSheet(level: Level, change: (level: Level) => void) {
+// `peek` is the share of the screen that the middle level shows. Zero keeps
+// it at the header and the tabs.
+export function useSheet(
+  level: Level,
+  change: (level: Level) => void,
+  peek = 0,
+) {
   const ref = useRef<HTMLElement>(null);
   const position = useRef(0);
   const animation = useRef<Animation | null>(null);
@@ -46,7 +52,12 @@ export function useSheet(level: Level, change: (level: Level) => void) {
       set({
         full: height,
         mini: height ? base : 0,
-        normal: height ? base + tabs.offsetHeight : 0,
+        normal: height
+          ? Math.min(
+              height,
+              Math.max(base + tabs.offsetHeight, window.innerHeight * peek),
+            )
+          : 0,
       });
     };
     const observer = new ResizeObserver(update);
@@ -55,7 +66,7 @@ export function useSheet(level: Level, change: (level: Level) => void) {
     observer.observe(tabs);
     update();
     return () => observer.disconnect();
-  }, []);
+  }, [peek]);
   function settle(index: Level, velocity = 0) {
     stop();
     const from = position.current;
@@ -122,13 +133,18 @@ export function useSheet(level: Level, change: (level: Level) => void) {
     d.last = e.clientY;
     setY(Math.min(stops[0], Math.max(0, d.offset + diff)));
   }
-  function up(e: PointerEvent<HTMLElement>, swipe?: () => void) {
+  function up(
+    e: PointerEvent<HTMLElement>,
+    swipe?: () => void,
+    tap?: () => void,
+  ) {
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId) return;
     drag.current = null;
     if (d.axis !== "y" || !full) {
       settle(level);
       // Chromium can suppress the first native click immediately after a flick.
+      if (!d.axis && !(e.target as Element).closest("button")) tap?.();
       if (!d.axis && e.pointerType === "touch") {
         const button = (e.target as Element).closest("button");
         if (button) {
@@ -156,13 +172,15 @@ export function useSheet(level: Level, change: (level: Level) => void) {
     const next =
       v < -500 && level === 1 && d.start - e.clientY > 40
         ? 2
-        : ([0, 1, 2] as const).reduce(
-            (best, k) =>
-              Math.abs(stops[k] - target) < Math.abs(stops[best] - target)
-                ? k
-                : best,
-            level,
-          );
+        : v > 500 && level > 0 && e.clientY - d.start > 40
+          ? ((level - 1) as Level)
+          : ([0, 1, 2] as const).reduce(
+              (best, k) =>
+                Math.abs(stops[k] - target) < Math.abs(stops[best] - target)
+                  ? k
+                  : best,
+              level,
+            );
     settle(next, v);
     if (next !== level) change(next);
   }
@@ -181,9 +199,9 @@ export function useSheet(level: Level, change: (level: Level) => void) {
       }
     },
   };
-  const summary = (swipe: () => void) => ({
+  const summary = (swipe: () => void, tap: () => void) => ({
     ...gestures,
-    onPointerUp: (e: PointerEvent<HTMLElement>) => up(e, swipe),
+    onPointerUp: (e: PointerEvent<HTMLElement>) => up(e, swipe, tap),
   });
   const handle = {
     ...gestures,
@@ -210,5 +228,7 @@ export function useSheet(level: Level, change: (level: Level) => void) {
     summary,
     mobile: !!full,
     cover: level === 0 ? mini : normal,
+    // Part of the sheet below the edge of the screen.
+    hidden: level === 1 ? stops[1] : 0,
   };
 }

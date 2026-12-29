@@ -3,6 +3,7 @@ import { ChevronRight, Search } from "lucide-react";
 import { dayOn, dayText, referenceDay } from "./calendar";
 import { serviceAt, type Departure } from "./departure";
 import { code, kind, type Network, type Route } from "./network";
+import Badge from "./Badge";
 import { fold } from "./places";
 
 const rank = { open: 0, later: 1, unknown: 2, closed: 3 };
@@ -92,9 +93,7 @@ export default function Library({
                   className="row"
                   onClick={() => choose(route)}
                 >
-                  <span className={"badge " + group.toLowerCase()}>
-                    {code(route)}
-                  </span>
+                  <Badge route={route} />
                   <span>
                     <b>{route.name}</b>
                     <small>

@@ -11,9 +11,11 @@ import type { Endpoint, Journey } from "./journey";
 type Overview = {
   lines: Position[][];
   ends: [Endpoint, Endpoint];
-  target: 0 | 1;
   major: string[];
   pick: (id: string) => void;
+  // The device and the stations around it.
+  here?: Position;
+  near: { station: Station; walk?: Walk }[];
 };
 export default function MapView({
   network,
@@ -92,8 +94,12 @@ export default function MapView({
           { walk: journey.end.walk, exit: true },
         ]
       : [];
+  const here = network?.here;
   const extrema = (axis: number) => [
-    ...points.map((s) => s.position[axis]),
+    ...(here
+      ? [here, ...network.near.slice(0, 3).map((n) => n.station.position)]
+      : points.map((s) => s.position)
+    ).map((pos) => pos[axis]),
     ...line.flatMap((leg) => leg.map((pos) => pos[axis])),
     ...paths.flatMap((p) => p.walk?.path.map((pos) => pos[axis]) ?? []),
   ];
@@ -105,9 +111,9 @@ export default function MapView({
     const area = host.current!;
     const topBar = document.querySelector(".tools")!.getBoundingClientRect();
     const left = cover ? 0 : topBar.right + 12;
-    // The hint of the overview sits below the bar, or alone at the top.
-    const inset =
-      (cover ? topBar.bottom + 8 : 0) + (network ? (cover ? 34 : 48) : 0);
+    // Shortcuts sit below the bar on a phone and beside it on a desktop.
+    const chips = document.querySelector(".chips")?.getBoundingClientRect();
+    const inset = Math.max(cover ? topBar.bottom : 0, chips?.bottom ?? 0) + 8;
     return {
       inset,
       left,
@@ -129,12 +135,12 @@ export default function MapView({
           left: left + Math.min(100, w * 0.24),
           right: Math.min(110, w * 0.24),
           top: inset + Math.min(62, h * 0.11),
-          bottom: cover + Math.min(65, h * 0.14),
+          bottom: cover + 26 + Math.min(40, h * 0.08),
         },
         duration: matchMedia("(prefers-reduced-motion: reduce)").matches
           ? 0
           : duration,
-        maxZoom: 15,
+        maxZoom: here ? 16 : 15,
       },
     );
   }
@@ -274,6 +280,7 @@ export default function MapView({
     leg,
     origin,
     destination,
+    here,
   ]);
   const w = host.current?.clientWidth || 360,
     h = host.current?.clientHeight || 400;
@@ -304,9 +311,11 @@ export default function MapView({
       ? 0
       : role(i)
         ? 1
-        : network?.major.includes(points[i].id)
+        : network?.near.some((n) => n.station.id === points[i].id)
           ? 2
-          : 3;
+          : network?.major.includes(points[i].id)
+            ? 3
+            : 4;
   projected
     .map((_, i) => i)
     .sort((a, b) => priority(a) - priority(b))
@@ -383,7 +392,7 @@ export default function MapView({
               className="lane"
               points={lane}
               stroke={stroke}
-              strokeWidth={i ? 5 : 9}
+              strokeWidth={i ? 2.75 : 5.5}
               fill="none"
               strokeLinejoin="round"
             />
@@ -398,45 +407,47 @@ export default function MapView({
                 key={i}
                 cx={p.x}
                 cy={p.y}
-                r="8"
+                r="6"
                 stroke="white"
-                strokeWidth="3"
-                fill={i ? "var(--route)" : "#1252aa"}
+                strokeWidth="2.5"
+                fill={i ? "var(--pin)" : "var(--blue)"}
               />
             );
           })}
+        {map && here && (
+          <g className="here">
+            {network.near[0]?.walk && (
+              <polyline
+                className="dots"
+                points={network.near[0].walk.path
+                  .map((pos) => {
+                    const p = map.project(pos);
+                    return p.x + "," + p.y;
+                  })
+                  .join(" ")}
+              />
+            )}
+            <circle className="halo" {...at(map.project(here))} r="18" />
+            <circle className="dot" {...at(map.project(here))} r="7" />
+          </g>
+        )}
         {!network &&
           ["var(--casing)", "var(--route)"].map((stroke, i) => (
             <polyline
               key={stroke}
               points={path}
               stroke={stroke}
-              strokeWidth={i ? 6 : 10}
+              strokeWidth={i ? 4.5 : 7.5}
+              strokeLinecap="round"
               fill="none"
               strokeLinejoin="round"
             />
           ))}
-        {!network &&
-          lanes.map((lane, i) => {
-            const arrow = halfway(lane);
-            return (
-              arrow.length > 48 && (
-                <path
-                  key={i}
-                  d="M-3 -4L1 0L-3 4"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="2"
-                  transform={`translate(${arrow.x} ${arrow.y}) rotate(${arrow.angle})`}
-                />
-              )
-            );
-          })}
         {networkPoints && graph && (
           <path
             className="walk-network"
             fill="none"
-            strokeWidth="5"
+            strokeWidth="3"
             strokeLinecap="round"
             d={graph.edges
               .map(([a, b]) => {
@@ -453,46 +464,31 @@ export default function MapView({
             const origin = map.project(exit ? walk.path.at(-1)! : walk.path[0]);
             return (
               <g key={exit ? "end" : "start"} className="walk-path">
-                {[9, 5].map((size) => (
-                  <polyline
-                    key={size}
-                    className="walk-path"
-                    points={walk.path
-                      .map((pos) => {
-                        const p = map.project(pos);
-                        return p.x + "," + p.y;
-                      })
-                      .join(" ")}
-                    stroke={size === 9 ? "white" : "#00645b"}
-                    fill="none"
-                    strokeWidth={size}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                ))}
+                <polyline
+                  className="walk-path dots"
+                  points={walk.path
+                    .map((pos) => {
+                      const p = map.project(pos);
+                      return p.x + "," + p.y;
+                    })
+                    .join(" ")}
+                />
                 <circle
-                  cx={origin.x}
-                  cy={origin.y}
-                  r="8"
+                  {...at(origin)}
+                  r="6"
                   stroke="white"
-                  strokeWidth="3"
-                  fill="#1252aa"
+                  strokeWidth="2.5"
+                  fill={exit ? "var(--pin)" : "var(--blue)"}
                 />
               </g>
             );
           })}
       </svg>
-      {network && (
+      {network && (closer || !map) && (
         <p className="map-hint" role="status">
-          {!map
-            ? "Cargando mapa. También puedes buscar tu estación."
-            : closer
-              ? "Ahora toca tu estación"
-              : !origin || !destination
-                ? network.target
-                  ? "Toca la estación a la que vas"
-                  : "Toca la estación de donde sales"
-                : "Toca otra para cambiar el destino"}
+          {map
+            ? "Ahora toca tu estación"
+            : "Cargando mapa. También puedes elegir en la lista."}
         </p>
       )}
       {mode === "idle" &&
@@ -561,8 +557,8 @@ export default function MapView({
                 <span>¿Desde dónde caminas?</span>
                 <small>
                   {mode === "gap"
-                    ? "Fuera de cobertura. Toca una línea verde."
-                    : "Toca una línea verde o mueve el mapa y usa el centro."}
+                    ? "Fuera de cobertura. Toca una línea azul."
+                    : "Toca una línea azul o mueve el mapa y usa el centro."}
                 </small>
               </>
             ) : walk ? (
@@ -746,25 +742,7 @@ export default function MapView({
   );
 }
 
-// The middle of a line on screen and its direction there.
-function halfway(lane: { x: number; y: number }[]) {
-  const steps = lane
-    .slice(1)
-    .map((p, i) => Math.hypot(p.x - lane[i].x, p.y - lane[i].y));
-  const length = steps.reduce((sum, step) => sum + step, 0);
-  let left = length / 2,
-    i = 0;
-  while (i < steps.length - 1 && left > steps[i]) left -= steps[i++];
-  const a = lane[i],
-    b = lane[i + 1],
-    t = left / (steps[i] || 1);
-  return {
-    length,
-    x: a.x + (b.x - a.x) * t,
-    y: a.y + (b.y - a.y) * t,
-    angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
-  };
-}
+const at = ({ x, y }: { x: number; y: number }) => ({ cx: x, cy: y });
 
 export function useBasemap(initial: Position, remote: boolean) {
   const host = useRef<HTMLDivElement>(null);
@@ -792,7 +770,7 @@ export function useBasemap(initial: Position, remote: boolean) {
           {
             id: "land",
             type: "background",
-            paint: { "background-color": "#e8edf2" },
+            paint: { "background-color": "#f2f3f4" },
           },
           {
             id: "roads",
@@ -805,9 +783,9 @@ export function useBasemap(initial: Position, remote: boolean) {
                 ["linear"],
                 ["zoom"],
                 10,
-                ["*", 0.4, ["get", "level"]],
+                ["*", 0.3, ["get", "level"]],
                 15,
-                ["*", 2, ["get", "level"]],
+                ["*", 1.7, ["get", "level"]],
               ],
             },
           },
@@ -822,7 +800,7 @@ export function useBasemap(initial: Position, remote: boolean) {
         dragRotate: false,
         touchPitch: false,
         maxZoom: 18,
-        minZoom: 9,
+        minZoom: 8,
         renderWorldCopies: false,
       });
       m = instance;
@@ -839,12 +817,14 @@ export function useBasemap(initial: Position, remote: boolean) {
         const base: StyleSpecification = await res.json();
         if (closed) return;
         for (const layer of base.layers) {
+          if (layer.type === "background")
+            layer.paint = { ...layer.paint, "background-color": "#f2f3f4" };
           if (layer.type === "symbol")
             layer.minzoom = Math.max(13, layer.minzoom ?? 0);
           if (layer.type === "fill" && /water/.test(layer.id))
-            layer.paint = { ...layer.paint, "fill-color": "#b3dcf4" };
+            layer.paint = { ...layer.paint, "fill-color": "#a5dcea" };
           if (layer.type === "fill" && /park|grass|wood/.test(layer.id))
-            layer.paint = { ...layer.paint, "fill-color": "#c5e6cf" };
+            layer.paint = { ...layer.paint, "fill-color": "#cdeed3" };
         }
         base.sources.streets = style.sources.streets;
         base.layers = base.layers.filter(

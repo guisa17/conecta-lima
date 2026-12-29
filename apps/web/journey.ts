@@ -89,6 +89,27 @@ export function undominated(journeys: Journey[]) {
   }
   return { best, rest };
 }
+// Trips that only differ in the second bus take the same time and change at
+// the same station. The passenger boards whichever comes first.
+export function interchangeable(journeys: Journey[]) {
+  const groups = new Map<string, Journey[]>();
+  journeys.forEach((j, i) => {
+    const key = j.transfer
+      ? JSON.stringify([
+          j.route.id,
+          j.transfer.at,
+          j.start.station.id,
+          j.end.station.id,
+          j.time.low,
+          j.time.high,
+          j.service,
+          j.delay,
+        ])
+      : String(i);
+    groups.set(key, [...(groups.get(key) ?? []), j]);
+  });
+  return [...groups.values()];
+}
 export function plan(
   data: Network,
   origin: Endpoint,

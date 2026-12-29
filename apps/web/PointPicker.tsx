@@ -106,8 +106,8 @@ export default function PointPicker({
         <svg width="100%" height="100%" aria-hidden="true">
           <path
             d={lines.join("")}
-            stroke="#00796f"
-            strokeWidth={6}
+            stroke="var(--blue)"
+            strokeWidth={3.5}
             strokeLinecap="round"
             fill="none"
           />
@@ -137,8 +137,8 @@ export default function PointPicker({
         {simple
           ? "Mapa no disponible. Elige una estación."
           : gap
-            ? "Fuera de cobertura. Toca un tramo verde."
-            : "Toca un tramo verde o mueve el mapa y usa el centro."}
+            ? "Fuera de cobertura. Toca un tramo azul."
+            : "Toca un tramo azul o mueve el mapa y usa el centro."}
       </p>
       <div className="point-actions">
         <button onClick={cancel}>Cancelar</button>

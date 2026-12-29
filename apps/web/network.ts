@@ -97,3 +97,45 @@ export function hours(r: Route) {
     text: g.text,
   }));
 }
+// Stations from north to south, as the all-stop services visit them. A row
+// is joined to the one above only when a bus runs directly between both, so
+// the two branches of the center never look like one street.
+export function corridor({ routes, stations }: Network) {
+  const next = new Map<string, Set<string>>();
+  for (const { stops } of routes.filter(
+    (r) => !r.north && kind(r) === "Regulares",
+  ))
+    stops.slice(1).forEach((id, i) => {
+      next.set(stops[i], (next.get(stops[i]) ?? new Set()).add(id));
+    });
+  const targets = new Set([...next.values()].flatMap((ids) => [...ids]));
+  const seen = new Set<string>();
+  const order: string[] = [];
+  function visit(id: string) {
+    if (seen.has(id)) return;
+    seen.add(id);
+    next.get(id)?.forEach(visit);
+    order.unshift(id);
+  }
+  // Northern ends go last so that they come out first.
+  const byId = new Map(stations.map((s) => [s.id, s]));
+  const heads = stations
+    .filter((s) => next.has(s.id) && !targets.has(s.id))
+    .sort((a, b) => a.position[1] - b.position[1]);
+  heads.forEach((s) => visit(s.id));
+  stations.forEach((s) => {
+    if (!seen.has(s.id)) order.push(s.id);
+  });
+  return order.map((id, i) => {
+    const joined = i > 0 && !!next.get(order[i - 1])?.has(id);
+    const from = joined
+      ? undefined
+      : [...next].find(([, ids]) => ids.has(id))?.[0];
+    return {
+      station: byId.get(id)!,
+      joined,
+      // Where a separate branch leaves the line.
+      branch: from && byId.get(from)!.name,
+    };
+  });
+}

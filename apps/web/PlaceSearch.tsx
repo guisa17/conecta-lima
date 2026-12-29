@@ -9,6 +9,7 @@ import {
 import type { Station } from "./network";
 import {
   find,
+  locate,
   loadPlaces,
   metresText,
   nearby,
@@ -17,21 +18,13 @@ import {
   type Spot,
 } from "./places";
 
-const problems: Record<number, string> = {
-  1: "No diste permiso para usar tu ubicación. Puedes activarlo en los ajustes del navegador o buscar un lugar.",
-  2: "El celular no pudo obtener tu ubicación. Busca un lugar o elige una estación.",
-  3: "La ubicación tardó demasiado. Inténtalo de nuevo o busca un lugar.",
-};
-
 export default function PlaceSearch({
   stations,
   save,
-  cancel,
   mark,
 }: {
   stations: Station[];
   save: (value: string | Spot) => void;
-  cancel: () => void;
   mark?: () => void;
 }) {
   const [query, setQuery] = useState("");
@@ -50,31 +43,16 @@ export default function PlaceSearch({
       open.current = false;
     };
   }, []);
-  // Asked only on tap. The position stays in memory until the page closes.
-  function locate() {
-    if (!navigator.geolocation) {
-      setStatus(problems[2]);
-      return;
-    }
+  function useDevice() {
     setLocating(true);
     setStatus("Buscando tu ubicación…");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (!open.current) return;
-        save({
-          position: [coords.longitude, coords.latitude],
-          label:
-            "Mi ubicación (±" + metresText(Math.ceil(coords.accuracy)) + ")",
-          tolerance: SPOT_TOLERANCE,
-          device: true,
-        });
-      },
-      ({ code }) => {
+    locate().then(
+      (spot) => open.current && save(spot),
+      (problem: string) => {
         if (!open.current) return;
         setLocating(false);
-        setStatus(problems[code] ?? problems[2]);
+        setStatus(problem);
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   }
   const names = useMemo(
@@ -88,22 +66,6 @@ export default function PlaceSearch({
   const results = find(places ?? [], query);
   return (
     <>
-      <div className="shortcuts">
-        <button className="locate" disabled={locating} onClick={locate}>
-          <LocateFixed size={18} />
-          Usar mi ubicación
-        </button>
-        {mark && (
-          <button onClick={mark}>
-            <MapIcon size={18} />
-            Marcar un punto
-          </button>
-        )}
-      </div>
-      <p className="hint" role="status">
-        {status ||
-          "Solo se consulta al tocar el botón. No se guarda ni se envía."}
-      </p>
       <label className="search">
         <Search size={19} />
         <input
@@ -115,6 +77,29 @@ export default function PlaceSearch({
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
+      {!query.trim() && (
+        <div className="shortcuts">
+          <button className="row" disabled={locating} onClick={useDevice}>
+            <LocateFixed size={20} />
+            <span>
+              <b>Usar mi ubicación</b>
+              <small role="status">
+                {status ||
+                  "Solo se consulta al tocar. No se guarda ni se envía."}
+              </small>
+            </span>
+          </button>
+          {mark && (
+            <button className="row" onClick={mark}>
+              <MapIcon size={20} />
+              <span>
+                <b>Marcar un punto</b>
+                <small>En los caminos registrados cerca de una estación</small>
+              </span>
+            </button>
+          )}
+        </div>
+      )}
       {!query.trim() && <h3>Estaciones</h3>}
       {found.map(([name]) => (
         <button
@@ -159,9 +144,6 @@ export default function PlaceSearch({
               : "Cargando lugares…"}
         </p>
       )}
-      <div className="point-actions">
-        <button onClick={cancel}>Cancelar</button>
-      </div>
       <small className="hint">
         Lugares de{" "}
         <a
