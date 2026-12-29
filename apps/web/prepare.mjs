@@ -37,6 +37,21 @@ const access = read(
 const walking = read(
   pilot ? real + "osm/walking.json" : fixtures + "walking.synthetic.json",
 );
+if (
+  walking.nodes.some((p) => p.length !== 2 || !p.every(Number.isFinite)) ||
+  walking.edges.some(
+    ([a, b, flags, ...rest]) =>
+      rest.length ||
+      a === b ||
+      !walking.nodes[a] ||
+      !walking.nodes[b] ||
+      ![1, 2, 3, 5, 6, 7].includes(flags),
+  ) ||
+  Object.keys(walking.access).some(
+    (id) => !data.stations.some((s) => s.id === id),
+  )
+)
+  throw Error("Invalid walking network");
 const stations = data.stations.map(({ id, name }) => {
   const position = coords.get(id);
   if (
@@ -70,42 +85,20 @@ const stations = data.stations.map(({ id, name }) => {
       return { position: point, evidence, metres };
     },
   );
-  const graph = walking[id];
-  for (const links of [graph, graph?.egress]) {
-    if (!links || !candidates.length) continue;
-    for (const [i, [lon, lat, parent]] of links.tree.entries()) {
-      if (
-        !Number.isFinite(lon) ||
-        !Number.isFinite(lat) ||
-        !Number.isInteger(parent) ||
-        parent >= i
-      )
-        throw Error("Invalid walking tree for " + id);
-      if (parent < 0) {
-        const end = candidates[-1 - parent]?.position;
-        if (!end || end[0] !== lon || end[1] !== lat)
-          throw Error("Stale walking access for " + id);
-      }
-    }
-    if (
-      links.edges.some(
-        (edge) =>
-          edge.length !== 2 ||
-          edge.some((i) => !Number.isInteger(i) || !links.tree[i]),
-      )
+  const nodes = walking.access[id] ?? [];
+  if (
+    nodes.length !== candidates.length ||
+    nodes.some(
+      (node, i) =>
+        walking.nodes[node]?.join() !== candidates[i].position.join(),
     )
-      throw Error("Invalid walking edge for " + id);
-  }
+  )
+    throw Error("Stale walking access for " + id);
   return {
     id,
     name,
     position,
     access: candidates,
-    walking:
-      candidates.length && graph
-        ? { tree: graph.tree, edges: graph.edges }
-        : undefined,
-    egress: candidates.length ? graph?.egress : undefined,
   };
 });
 const busway = read(
@@ -160,6 +153,7 @@ writeFileSync(
     validity: data.validity,
     stations,
     routes,
+    walking,
   }),
 );
 writeFileSync(

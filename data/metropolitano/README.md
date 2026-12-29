@@ -33,7 +33,7 @@ If a card changed, the command stops and lists it. Transcribe it by hand, review
 | `stations.osm.geojson` | One provisional pin per station with its OSM node                                               |
 | `access-review.json`   | Manual review used to detect access points                                                      |
 | `access.json`          | 64 [access candidates](../../docs/station-access.md)                                            |
-| `walking.json`         | Directed [walking paths](../../docs/walking.md) to and from the candidates, up to 2 km          |
+| `walking.json`         | One [walking network](../../docs/walking.md) within 2 km of the candidates                      |
 | `busway.json`          | One [line](#bus-lanes) per pair of consecutive stops of each directional pattern                |
 | `streets.json`         | Street centerlines for the offline map as `[level, name, coordinates]`                          |
 | `places.json`          | Public places, addresses and street names for the offline search as `[label, detail, position]` |

@@ -1,10 +1,16 @@
 # Planning a Metropolitano journey
 
-[Issue #20](https://github.com/guisa17/conecta-lima/issues/20) · Choose the origin and the destination on the network map or in the station list, or tap a field to search a station, place or street, use the device location or mark a point on highlighted paths. Where stations nearly touch, the first tap zooms in and the second one chooses. **Cerca de mí** lists the four closest stations. It gives walking minutes only on mapped paths and otherwise labels the straight-line distance. The device position stays on the phone and turns the remote map off. The area selector only centers the map. The planner considers every station connected to the nearest mapped segment within the snap tolerance. It pairs boarding and alighting stations in service order and ranks options by availability at the chosen time, estimated duration, walking distance, changes and bus segments. The line follows the [mapped bus lanes](../data/metropolitano/README.md#bus-lanes). Durations still use the straight distance between stops. The prototype has no live predictions.
+[Issue #20](https://github.com/guisa17/conecta-lima/issues/20) · Choose the origin and the destination on the network map or in the station list, or tap a field to search a station, place or street, use the device location or mark a point on the map. Where stations nearly touch, the first tap zooms in and the second one chooses. **Cerca de mí** lists the four closest stations. It gives walking minutes only along mapped paths and streets and otherwise labels the straight-line distance. The device position stays on the phone and turns the remote map off. The area selector only centers the map. The planner compares the four closest stations on foot at each end. It pairs boarding and alighting stations in service order and ranks options by availability at the chosen time, estimated duration, walking distance, changes and bus segments. The line follows the [mapped bus lanes](../data/metropolitano/README.md#bus-lanes). Durations still use the straight distance between stops. The prototype has no live predictions.
 
 Up to three trips with an open service appear first, and the map previews the best one. Trips that differ only in the second bus and take the same time share one option. The itinerary lists the other buses.
 
-Open **Itinerario** and select either walk for a closer view. The entry and exit graphs are independent. A second search follows outgoing arcs from the candidates and the client displays the resulting path in travel order. Swapping endpoints recomputes both walks. A station endpoint omits that walk. Missing coverage never creates a straight-line walk.
+Open **Itinerario** and select either walk for a closer view. The walk out follows the links in the opposite direction, and swapping the ends recomputes both walks. A station endpoint omits that walk.
+
+## Closest station
+
+The best trip between the closest station at each end leads the list. A trip from another station appears only if it saves at least three minutes, or if the closest one has no open service. Trips that walk as far as the straight distance between both ends are dropped. If none remains within 2 km, the app suggests walking.
+
+A point more than 60 m from the network keeps the closest station within 1.5 km. The app shows the straight distance, says that the total excludes that part and never turns it into minutes. Beyond that it offers the three closest stations.
 
 ## One transfer and travel estimates
 
@@ -23,14 +29,17 @@ Choose a date and time in Lima, or keep **Ahora**. The planner adds the walk, th
 
 Outside validity the app uses the published week, labels it as a reference and gives the consultation date. The first list keeps the options that no other option equals or beats on mean estimated time, walking and changes. The rest stays under **Ver más**.
 
-Measured on 2026-12-27 with `node scripts/check-journeys.mjs` over all 1,892 ordered station pairs:
+Measured on 2026-12-29 with `node scripts/check-journeys.mjs` over all 1,892 ordered station pairs and 500 fixed random pairs of places and of numbered addresses:
 
-| Search                               | Options, median / p90 / max | Shown first |
-| ------------------------------------ | --------------------------- | ----------- |
-| Between stations, weekday 08:00      | 9 / 24 / 66                 | 1 / 1 / 1   |
-| Between stations, weekday 18:00      | 9 / 24 / 66                 | 1 / 1 / 1   |
-| Between stations, Sunday 12:00       | 9 / 24 / 66                 | 1 / 1 / 1   |
-| Between sampled paths, weekday 08:00 | 12 / 39 / 171               | 1 / 1 / 3   |
+| Search                           | Options, median / p90 / max | Shown first |
+| -------------------------------- | --------------------------- | ----------- |
+| Between stations, weekday 08:00  | 9 / 24 / 66                 | 1 / 1 / 1   |
+| Between stations, weekday 18:00  | 9 / 24 / 66                 | 1 / 1 / 1   |
+| Between stations, Sunday 12:00   | 9 / 24 / 66                 | 1 / 1 / 1   |
+| Between places, weekday 08:00    | 10 / 26 / 51                | 1 / 2 / 4   |
+| Between addresses, weekday 08:00 | 10 / 25 / 56                | 1 / 2 / 3   |
+
+Of the 500 pairs of places, 465 got a trip, 34 were too close for a bus or shared their station, and one was too far. Of the 500 pairs of addresses, 421 got a trip and 79 were too close or shared their station. With the earlier network of mapped sidewalks alone, about 9% of random place pairs got a trip.
 
 Open **Tiempo estimado** to review the components. Sum distances between consecutive stop coordinates and use 25 km/h for all services, a rounded scenario based on a [historical commercial speed comparison](https://cpsv.upc.edu/ca/shared/tesis/tmbarch16presentacio_jara.pdf#page=16). This approximation can underestimate curves and cannot predict congestion. Add walking time rounded up at 75 m/min, 5–15 minutes per boarding and three minutes per change. The last two values are pilot assumptions without measured headways. The range varies only the wait. It excludes entry queues and internal access delays.
 
@@ -38,17 +47,18 @@ Open **Tiempo estimado** to review the components. Sum distances between consecu
 
 [Issue #18](https://github.com/guisa17/conecta-lima/issues/18) · Local pilot review, 2026-12-20.
 
-Select a station and choose **Cómo llegar a pie**. Tap a highlighted segment or pan the map and choose **Usar centro**. The blue dot marks the snapped start. The numbered marker identifies the selected [candidate](station-access.md). **Cambiar inicio** resets the origin. With incomplete coverage, the pilot offers an external Google Maps link to the currently selected candidate. That link passes only its destination. Map tiles can require a network connection. The cached graph and routing calculation work locally with WebGL.
+Select a station and choose **Cómo llegar a pie**. Tap the map or pan it and choose **Usar centro**. The blue dot marks the snapped start. The numbered marker identifies the selected [candidate](station-access.md). **Cambiar inicio** resets the origin. With incomplete coverage, the pilot offers an external Google Maps link to the currently selected candidate. That link passes only its destination. Map tiles can require a network connection. The cached graph and routing calculation work locally with WebGL.
 
 ## Coverage
 
-The private replay used the same 21 complete OpenStreetMap XML extracts from 2026-12-13 and 64 provisional access nodes as the [station audit](station-access.md). Geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The derived paths are [published](../data/metropolitano/README.md). Keep the extracts outside Git. The local replay grew from 6,225 to 13,545 station-specific inbound node records across 44 stations. Nodes may appear in multiple station graphs. Terán still has only six inbound nodes. Disconnected sidewalks and missing crossings limit reach. These lengths describe mapped connectivity only.
+The private replay used the same 21 complete OpenStreetMap XML extracts from 2026-12-13 and 64 provisional access nodes as the [station audit](station-access.md). Geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The derived paths are [published](../data/metropolitano/README.md). Keep the extracts outside Git. The network has 59,766 nodes and 69,741 links, 37,280 of them on streets without a mapped sidewalk. Disconnected sidewalks and missing crossings limit reach. These lengths describe mapped connectivity only.
 
 ## Method
 
-- Retain footways, pedestrian ways, steps, paths, living streets, cycleways explicitly tagged for pedestrians and selected street centerlines with sidewalks tagged on both sides. Skip separately mapped sidewalks when considering centerlines. Exclude polygons, barriers, turnstiles and restricted links. Honor pedestrian one-way tags. Require a common OSM node at intersections.
-- Use reverse multi-source Dijkstra bounded at 2 km per station. The tree stores longitude, latitude and the next node toward the shortest reachable candidate. A negative value encodes minus one minus the zero-based candidate index. Directed edges allow a start within a segment to use either permitted direction.
-- Snap to the closest highlighted segment within 12 m. Display the distance from the snapped point, excluding that offset. Estimate time at 75 m/min without waiting, traffic or elevation. Highlighted paths can contain steps, provisional junctions and street centerlines. Public entry, accessible passage and the boarding platform remain unverified.
+- Retain footways, pedestrian ways, steps, paths, living streets, cycleways explicitly tagged for pedestrians and street centerlines with sidewalks tagged on both sides. Exclude polygons, barriers, turnstiles and restricted links. Honor pedestrian one-way tags. Require a common OSM node at intersections.
+- Add other public residential, service, tertiary, secondary and primary streets and mark them. Skip motorways, trunk roads, tunnels, bus lanes, driveways, parking aisles and streets tagged without a sidewalk or with a separate one. A marked street costs 20% more, so a mapped path of similar length wins. The itinerary states the metres on marked streets and the map draws them lighter.
+- Keep one network of nodes, links and candidates for all stations. Drop every node that cannot reach a candidate, or be reached from one, within 2 km. The phone searches it from the chosen point with Dijkstra.
+- Snap to the closest segment within 60 m. Display the distance from the snapped point and mention offsets of 15 m or more. Estimate time at 75 m/min without waiting, traffic or elevation. Paths can contain steps, provisional junctions and street centerlines. Crossings, public entry, accessible passage and the boarding platform remain unverified.
 
 ## Reproduce
 
@@ -70,12 +80,12 @@ pnpm build:synthetic
 pnpm --filter @conecta/web test:ui
 ```
 
-These checks use synthetic inputs, including a detour that makes the geographically farther access shorter to walk to, a one-way link, barriers, stale references and disconnected origins.
+These checks use synthetic inputs, including one-way links, barriers, isolated paths, stale references and points without a mapped path.
 
 ## Search and device location
 
-- The search runs on the phone over station names and 13,454 OpenStreetMap records: public places, full addresses and named streets. It ignores accents, case and word order. The service worker keeps the list for offline use.
+- The search runs on the phone over station names and 16,241 OpenStreetMap records: public places, full addresses and named streets. It ignores accents, case and word order. The service worker keeps the list for offline use.
 - A street has one entry for each station it passes. A place outline uses its known vertex closest to the walking network.
-- A searched place or device location may snap up to 40 m to a mapped path, against 12 m for a tap on the map. The itinerary shows the adjustment.
-- Only 4,199 records (31%) lie within 40 m of a mapped path. For the rest the app says that the point is outside walking coverage and offers the three closest stations with the straight-line distance.
+- A missing house number is placed between two known numbers of the same street, up to 300 numbers away on each side, if their distance agrees with about 100 numbers per 100 m. Otherwise it takes a neighbour within 60 numbers. The app labels the result as approximate and names the numbers used. It also accepts blocks, such as "Arequipa cuadra 24".
+- The same script hides 300 known addresses and places them again. On 2026-12-29 the median error was 18 m, with 62 m at the 90th percentile and 40 addresses without an estimate. Then the app offers the street or the map instead. Streets that share a name across districts can be off by kilometres, so each result shows its closest station.
 - **Usar mi ubicación** asks for the position once per tap. The app keeps it in memory only. While a trip starts or ends there, the map uses the local street outline and requests nothing from the remote map, because those requests would reveal the area.

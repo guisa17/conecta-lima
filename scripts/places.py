@@ -72,9 +72,8 @@ def read(file):
 
 def build(parts, walking, stations):
     cells = {}
-    for graph in walking.values():
-        for x, y, _ in graph["tree"]:
-            cells.setdefault((round(x * 500), round(y * 500)), set()).add((x, y))
+    for x, y in walking["nodes"]:
+        cells.setdefault((round(x * 500), round(y * 500)), set()).add((x, y))
 
     def gap(point):
         i, j = round(point[0] * 500), round(point[1] * 500)

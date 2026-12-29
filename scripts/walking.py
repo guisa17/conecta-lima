@@ -1,4 +1,4 @@
-"""Build bounded, offline shortest-path trees toward station candidates."""
+"""Build one offline walking network around the station candidates."""
 import argparse
 import heapq
 import json
@@ -9,87 +9,112 @@ from pathlib import Path
 from scripts.station_access import allowed, delta, read_map
 
 
+PATHS = {"footway", "steps", "pedestrian", "path", "living_street"}
 STREETS = {"residential", "unclassified", "tertiary", "secondary", "service", "primary"}
+SIDEWALKS = ("sidewalk", "sidewalk:both", "sidewalk:left", "sidewalk:right")
+FORWARD, BACKWARD, STREET = 1, 2, 4
 
 
-def pedestrian_edges(nodes, ways):
-    incoming = defaultdict(dict)
+def walkable(tags):
+    """Return None, 0 for a mapped path or STREET for a plain street."""
+    kind = tags.get("highway")
+    if tags.get("access") not in {None, "yes", "permissive", "designated"}:
+        return None
+    if not allowed(tags) or tags.get("area") == "yes" or tags.get("construction"):
+        return None
+    if tags.get("foot", "yes") not in {"yes", "designated", "permissive"}:
+        return None
+    if kind in PATHS:
+        return 0
+    if kind == "cycleway":
+        return 0 if tags.get("foot") in {"yes", "designated"} else None
+    # A sidewalk mapped on its own replaces the centerline.
+    if kind not in STREETS or any(tags.get(k) in {"separate", "no", "none"} for k in SIDEWALKS):
+        return None
+    if (tags.get("sidewalk") == "both" or tags.get("sidewalk:both") == "yes"
+            or tags.get("sidewalk:left") == tags.get("sidewalk:right") == "yes"):
+        return 0
+    # Without a mapped sidewalk, keep only streets open to the public.
+    if (tags.get("service") not in {None, "alley"} or tags.get("tunnel", "no") != "no"
+            or tags.get("motorroad") == "yes"
+            or any(tags.get(k) in {"yes", "designated"} for k in ("bus", "psv"))):
+        return None
+    return STREET
+
+
+def links(nodes, ways):
+    """Return {(a, b): [metres, flags]} with a < b."""
+    result = {}
     for refs, tags in ways.values():
-        if tags.get("highway") in STREETS:
-            # Keep only explicitly mapped sidewalks on both sides.
-            both = (tags.get("sidewalk") == "both" or tags.get("sidewalk:both") == "yes"
-                    or tags.get("sidewalk:left") == tags.get("sidewalk:right") == "yes")
-            if not both or any(tags.get(k) in {"separate", "no", "none"} for k in
-                               ("sidewalk", "sidewalk:both", "sidewalk:left", "sidewalk:right")):
-                continue
-        elif tags.get("highway") == "cycleway":
-            if tags.get("foot") not in {"yes", "designated"}:
-                continue
-        elif tags.get("highway") not in {"footway", "steps", "pedestrian", "path", "living_street"}:
-            continue
-        if tags.get("access") not in {None, "yes", "permissive", "designated"}:
-            continue
-        if not allowed(tags) or tags.get("area") == "yes" or tags.get("construction"):
-            continue
-        if tags.get("foot", "yes") not in {"yes", "designated", "permissive"}:
+        street = walkable(tags)
+        if street is None:
             continue
         direction = tags.get("oneway:foot", "no")
+        forward = direction in {"no", "0", "false", "yes", "1", "true"}
+        backward = direction in {"no", "0", "false", "-1"}
         for a, b in zip(refs, refs[1:]):
             if not all(i in nodes and allowed(nodes[i][1]) for i in (a, b)):
                 continue
-            length = math.hypot(*delta(nodes[a][0], nodes[b][0]))
-            if not length:
+            metres = math.hypot(*delta(nodes[a][0], nodes[b][0]))
+            if not metres:
                 continue
-            if direction in {"no", "0", "false", "yes", "1", "true"}:
-                incoming[b][a] = length
-            if direction in {"no", "0", "false", "-1"}:
-                incoming[a][b] = length
-    return incoming
+            flip = a > b
+            flags = (FORWARD if (backward if flip else forward) else 0) | (
+                BACKWARD if (forward if flip else backward) else 0)
+            if not flags:
+                continue
+            key = (b, a) if flip else (a, b)
+            old = result.get(key)
+            # A mapped path wins over a street between the same nodes.
+            if old and old[1] & STREET <= street:
+                if old[1] & STREET == street:
+                    old[1] |= flags
+                continue
+            result[key] = [metres, flags | street]
+    return result
 
 
-def routes(nodes, incoming, candidates, limit=2000):
-    # Reverse multi-source Dijkstra. Each parent is already finalized when
-    # appended. Negative parent values encode the chosen access index.
-    queue = []
-    best = {}
-    for index, candidate in enumerate(candidates):
-        key = candidate["node"]
-        if list(nodes[key][0]) != candidate["position"]:
-            raise ValueError("Access and walking snapshots differ")
-        if incoming.get(key):
-            heapq.heappush(queue, (0, index, key, -1 - index))
-            best[key] = 0
-    tree = []
-    visited = {}
+def reach(edges, sources, limit, outward):
+    """Return the nodes within the limit from the sources, or toward them."""
+    near = defaultdict(list)
+    for (a, b), (metres, flags) in edges.items():
+        if flags & (FORWARD if outward else BACKWARD):
+            near[a].append((b, metres))
+        if flags & (BACKWARD if outward else FORWARD):
+            near[b].append((a, metres))
+    best = dict.fromkeys(sources, 0)
+    queue = [(0, node) for node in sorted(best)]
     while queue:
-        distance, index, node, parent = heapq.heappop(queue)
-        if node in visited:
+        distance, node = heapq.heappop(queue)
+        if distance > best[node]:
             continue
-        visited[node] = len(tree)
-        tree.append([*nodes[node][0], parent])
-        for neighbor, length in incoming.get(node, {}).items():
-            total = distance + length
-            if total <= limit and total < best.get(neighbor, math.inf):
-                best[neighbor] = total
-                heapq.heappush(queue, (total, index, neighbor, visited[node]))
-    # Retain non-tree links too, so a start halfway down a block can
-    # approach either endpoint when pedestrian direction permits it.
-    edges = []
-    for target, t in visited.items():
-        for source in incoming.get(target, {}):
-            if source in visited:
-                edges.append([visited[source], t])
-    return {"tree": tree, "edges": edges}
+        for other, metres in near[node]:
+            total = distance + metres
+            if total <= limit and total < best.get(other, math.inf):
+                best[other] = total
+                heapq.heappush(queue, (total, other))
+    return best.keys()
 
 
-def reverse_edges(incoming):
-    # Searching from station roots on the original outgoing arcs finds
-    # legal paths from the station to the final destination.
-    outgoing = defaultdict(dict)
-    for target, sources in incoming.items():
-        for source, length in sources.items():
-            outgoing[source][target] = length
-    return outgoing
+def build(nodes, ways, access, limit=2000):
+    for rows in access.values():
+        for row in rows:
+            if list(nodes[row["node"]][0]) != row["position"]:
+                raise ValueError("Access and walking snapshots differ")
+    edges = links(nodes, ways)
+    roots = {row["node"] for rows in access.values() for row in rows}
+    # Isolated pieces would catch a point without leading anywhere.
+    kept = reach(edges, roots, limit, True) & reach(edges, roots, limit, False)
+    order = sorted(kept, key=lambda i: (nodes[i][0], i))
+    index = {node: i for i, node in enumerate(order)}
+    return {
+        "nodes": [[round(v, 6) if node not in roots else v for v in nodes[node][0]]
+                  for node in order],
+        "edges": sorted([index[a], index[b], flags] for (a, b), (_, flags) in edges.items()
+                        if a in index and b in index),
+        "access": {station: [index[row["node"]] for row in rows]
+                   for station, rows in access.items()},
+    }
 
 
 def main():
@@ -98,18 +123,13 @@ def main():
     parser.add_argument("extracts", nargs="+", type=Path)
     args = parser.parse_args()
     nodes, ways, _ = read_map(args.extracts, (*STREETS, "living_street", "cycleway"))
-    incoming = pedestrian_edges(nodes, ways)
-    outgoing = reverse_edges(incoming)
     access = json.loads((args.directory / "access.json").read_text(encoding="utf8"))
-    output = {}
-    for station, candidates in access.items():
-        graph = routes(nodes, incoming, candidates)
-        graph["egress"] = routes(nodes, outgoing, candidates)
-        output[station] = graph
-        print(station, len(graph["tree"]), len(graph["edges"]))
+    network = build(nodes, ways, access)
+    street = sum(flags >= STREET for *_, flags in network["edges"])
+    print(len(network["nodes"]), "nodes,", len(network["edges"]), "links,", street, "on streets")
     target = args.directory / "walking.json"
     tmp = target.with_suffix(".tmp")
-    tmp.write_text(json.dumps(output, separators=(",", ":")), encoding="utf8")
+    tmp.write_text(json.dumps(network, separators=(",", ":")) + "\n", encoding="utf8", newline="\n")
     tmp.replace(target)
 
 

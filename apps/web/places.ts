@@ -7,13 +7,12 @@ export type Place = [label: string, detail: string, position: Position];
 export type Spot = {
   position: Position;
   label: string;
-  tolerance: number;
   device?: true;
+  // Explains how an address missing from the map was placed.
+  estimated?: string;
 };
 export const fromDevice = (value: string | Position | Spot) =>
   typeof value === "object" && "device" in value;
-// Buildings sit farther from the pavement than a tap on it.
-export const SPOT_TOLERANCE = 40;
 
 const abbreviations: Record<string, string> = {
   jr: "jiron",
@@ -65,6 +64,116 @@ export function find(places: Place[], query: string, limit = 20) {
     .map(({ place }) => place);
 }
 
+const kinds = new Set(
+  (
+    "avenida av jiron calle ca pasaje alameda paseo malecon prolongacion " +
+    "carretera autopista ovalo plaza parque de del la las los el y"
+  ).split(" "),
+);
+// "Av. Arequipa 2450, Lince" or "Arequipa cuadra 24".
+export function address(query: string) {
+  const words = fold(query)
+    .split(" ")
+    .filter((word) => !["nro", "no", "numero"].includes(word));
+  const at = words.findLastIndex((word) => /^\d{1,5}$/.test(word));
+  if (at < 1) return;
+  const block = ["cuadra", "cdra"].includes(words[at - 1]);
+  const street = words.slice(0, block ? at - 1 : at);
+  // "Av. 28 de Julio" names a street, not a number.
+  if (street.every((word) => kinds.has(word))) return;
+  const number = Number(words[at]);
+  return {
+    street: street.join(" "),
+    number: block ? number * 100 + 50 : number,
+    block: block ? number : undefined,
+  };
+}
+
+type Numbered = { number: number; position: Position };
+type Street = { name: string; text: string; numbers: Numbered[] };
+const numbered = new WeakMap<Place[], Street[]>();
+function streetsOf(places: Place[]) {
+  let streets = numbered.get(places);
+  if (!streets) {
+    const found = new Map<string, Street>();
+    for (const [label, detail, position] of places)
+      for (const part of [label, ...detail.split(" · ")]) {
+        const match = /^(.*\p{L}.*) (\d{1,5})[a-z]?$/iu.exec(part);
+        if (!match) continue;
+        const text = " " + fold(match[1]);
+        // "Colegio No. 868" is a name, not an address.
+        if (/ (no|nro|n)$/.test(text)) continue;
+        if (!found.has(text))
+          found.set(text, { name: match[1], text, numbers: [] });
+        found.get(text)!.numbers.push({ number: Number(match[2]), position });
+        break;
+      }
+    streets = [...found.values()];
+    for (const street of streets)
+      street.numbers.sort((a, b) => a.number - b.number);
+    numbered.set(places, streets);
+  }
+  return streets;
+}
+// Numbers advance about 100 per block of 100 m. Two known numbers can place
+// the ones between them when their distance agrees with that.
+export function approximate(places: Place[], query: string, limit = 3) {
+  const wanted = address(query);
+  if (!wanted) return [];
+  const { number, block } = wanted;
+  const words = wanted.street.split(" ").map((word) => " " + word);
+  const results: { spot: Spot; span: number }[] = [];
+  for (const { name, text, numbers } of streetsOf(places)) {
+    if (!words.every((word) => text.includes(word))) continue;
+    const add = (position: Position, span: number, estimated: string) =>
+      results.push({
+        span,
+        spot: {
+          position,
+          label:
+            name + " " + (block === undefined ? number : "cuadra " + block),
+          estimated,
+        },
+      });
+    for (const low of numbers) {
+      if (low.number > number) break;
+      if (number - low.number > 300) continue;
+      for (const high of numbers) {
+        const span = high.number - low.number;
+        if (high.number < number || high.number - number > 300) continue;
+        const metres = distance(low.position, high.position);
+        if (metres > span * 1.7 + 60 || metres < span * 0.3 - 60) continue;
+        const t = span ? (number - low.number) / span : 0;
+        add(
+          [
+            low.position[0] + t * (high.position[0] - low.position[0]),
+            low.position[1] + t * (high.position[1] - low.position[1]),
+          ],
+          span,
+          span
+            ? "entre los números " + low.number + " y " + high.number
+            : "junto al número " + low.number,
+        );
+      }
+    }
+    for (const near of numbers) {
+      const span = Math.abs(near.number - number);
+      // Prefer a pair of numbers over a single neighbour.
+      if (span <= 60)
+        add(near.position, 300 + span, "cerca del número " + near.number);
+    }
+  }
+  // The same name can exist in several districts.
+  const kept: Spot[] = [];
+  for (const { spot } of results.sort((a, b) => a.span - b.span))
+    if (
+      kept.length < limit &&
+      kept.every((other) => distance(other.position, spot.position) > 400)
+    )
+      kept.push(spot);
+  return kept;
+}
+
 export function nearby(stations: Station[], position: Position, limit = 3) {
   return stations
     .map((station) => ({
@@ -96,7 +205,6 @@ export function locate() {
           position: [coords.longitude, coords.latitude],
           label:
             "Mi ubicación (±" + metresText(Math.ceil(coords.accuracy)) + ")",
-          tolerance: SPOT_TOLERANCE,
           device: true,
         }),
       ({ code }) => reject(problems[code] ?? problems[2]),

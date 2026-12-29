@@ -24,7 +24,7 @@ class PlacesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder) / "map.osm"
             file.write_text(MAP, encoding="utf8")
-            walking = {"a": {"tree": [[-77, -12.0001, -1], [-77, -12.02, -1]]}}
+            walking = {"nodes": [[-77, -12.0001], [-77, -12.02]]}
             stations = {"a": [-77, -12], "b": [-77, -12.02]}
             self.assertEqual(build([read(file)], walking, stations), [
                 ["Jirón Uno", "", (-77.0, -12.02)],

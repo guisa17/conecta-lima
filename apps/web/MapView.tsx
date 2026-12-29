@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as GLMap, StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Plus, Minus, Scan, X, ChevronRight, ExternalLink } from "lucide-react";
-import { walkFrom, type Position, type Walk } from "./walking";
+import {
+  runs,
+  walksFrom,
+  type Position,
+  type Walk,
+  type WalkingNetwork,
+} from "./walking";
 import type { Station } from "./network";
 
 import type { Endpoint, Journey } from "./journey";
@@ -19,6 +25,7 @@ type Overview = {
 };
 export default function MapView({
   network,
+  walking,
   journey,
   leg,
   points,
@@ -34,6 +41,7 @@ export default function MapView({
   consulted,
 }: {
   network?: Overview;
+  walking: WalkingNetwork;
   journey?: Journey;
   leg?: "start" | "end";
   points: Station[];
@@ -58,7 +66,9 @@ export default function MapView({
   }
   const picking = mode === "pick" || mode === "gap";
   const walk = detail?.walk ?? (typeof mode === "object" ? mode : null);
-  const graph = station?.walking;
+  const walkable = !!station && !!walking.access[station.id]?.length;
+  const walkTo = (position: Position) =>
+    walksFrom(walking, position).get(station!.id) ?? "gap";
   const current = walk?.index ?? accessIndex;
   const access = station?.access[current];
   const side =
@@ -145,15 +155,15 @@ export default function MapView({
     );
   }
   useEffect(() => {
-    if (!map || !picking || !graph) return;
+    if (!map || !picking || !station) return;
     const choose = (e: { lngLat: { lng: number; lat: number } }) => {
-      setMode(walkFrom(graph, [e.lngLat.lng, e.lngLat.lat]) ?? "gap");
+      setMode(walkTo([e.lngLat.lng, e.lngLat.lat]));
     };
     map.on("click", choose);
     return () => {
       map.off("click", choose);
     };
-  }, [map, picking, graph]);
+  }, [map, picking, station]);
   // Fingers cannot separate stations that nearly touch. Zoom in first.
   function tap(x: number, y: number) {
     if (!map || !network) return;
@@ -220,7 +230,7 @@ export default function MapView({
             Math.max(60, height - (detail ? 282 : 240)),
         );
         zoom = Math.min(
-          picking && graph && graph.tree.length > 40 ? 16.5 : 18,
+          picking ? 16.5 : 18,
           Math.log2(76500 / Math.max(0.1, resolution)),
         );
       } else if (access) {
@@ -241,7 +251,7 @@ export default function MapView({
           (inset -
             cover -
             (access
-              ? !detail && mode === "idle" && graph?.edges.length
+              ? !detail && mode === "idle" && walkable
                 ? 194
                 : 140
               : 0)) /
@@ -275,7 +285,7 @@ export default function MapView({
     access,
     picking,
     walk,
-    graph,
+    walkable,
     journey,
     leg,
     origin,
@@ -351,8 +361,6 @@ export default function MapView({
       }
     });
 
-  const networkPoints =
-    map && picking && graph?.tree.map(([x, y]) => map.project([x, y]));
   const overview =
     map && network
       ? network.lines.map((lane) =>
@@ -416,17 +424,7 @@ export default function MapView({
           })}
         {map && here && (
           <g className="here">
-            {network.near[0]?.walk && (
-              <polyline
-                className="dots"
-                points={network.near[0].walk.path
-                  .map((pos) => {
-                    const p = map.project(pos);
-                    return p.x + "," + p.y;
-                  })
-                  .join(" ")}
-              />
-            )}
+            {network.near[0]?.walk && dotted(network.near[0].walk, map)}
             <circle className="halo" {...at(map.project(here))} r="18" />
             <circle className="dot" {...at(map.project(here))} r="7" />
           </g>
@@ -443,36 +441,13 @@ export default function MapView({
               strokeLinejoin="round"
             />
           ))}
-        {networkPoints && graph && (
-          <path
-            className="walk-network"
-            fill="none"
-            strokeWidth="3"
-            strokeLinecap="round"
-            d={graph.edges
-              .map(([a, b]) => {
-                const p = networkPoints[a],
-                  q = networkPoints[b];
-                return "M" + p.x + "," + p.y + "L" + q.x + "," + q.y;
-              })
-              .join("")}
-          />
-        )}
         {map &&
           paths.map(({ walk, exit }) => {
             if (!walk) return null;
             const origin = map.project(exit ? walk.path.at(-1)! : walk.path[0]);
             return (
               <g key={exit ? "end" : "start"} className="walk-path">
-                <polyline
-                  className="walk-path dots"
-                  points={walk.path
-                    .map((pos) => {
-                      const p = map.project(pos);
-                      return p.x + "," + p.y;
-                    })
-                    .join(" ")}
-                />
+                {dotted(walk, map)}
                 <circle
                   {...at(origin)}
                   r="6"
@@ -539,7 +514,7 @@ export default function MapView({
           }}
         />
       )}
-      {pin && !picking && (
+      {pin && (
         <div
           className="access-pin"
           aria-hidden="true"
@@ -557,8 +532,8 @@ export default function MapView({
                 <span>¿Desde dónde caminas?</span>
                 <small>
                   {mode === "gap"
-                    ? "Fuera de cobertura. Toca una línea azul."
-                    : "Toca una línea azul o mueve el mapa y usa el centro."}
+                    ? "No hay un camino registrado desde ahí. Prueba otro punto."
+                    : "Toca el mapa o muévelo y usa el centro."}
                 </small>
               </>
             ) : walk ? (
@@ -573,8 +548,12 @@ export default function MapView({
                 <small>
                   {leg === "end" ? "Posible salida" : "Posible acceso"}{" "}
                   {current + 1} · {side}.{" "}
-                  {walk.adjustment >= 1
+                  {walk.adjustment >= 15
                     ? "Punto ajustado " + Math.round(walk.adjustment) + " m. "
+                    : ""}
+                  {walk.streetMetres >= 1
+                    ? Math.round(walk.streetMetres) +
+                      " m por calles sin vereda registrada. "
                     : ""}
                   Paso por confirmar.
                 </small>
@@ -623,7 +602,7 @@ export default function MapView({
                   </a>
                 )}
                 <button onClick={() => setMode("idle")}>Volver</button>
-                {picking && map && graph ? (
+                {picking && map ? (
                   <button
                     onClick={() => {
                       const { left, inset, width, height } = bounds();
@@ -631,7 +610,7 @@ export default function MapView({
                         left + width / 2,
                         inset + (height - 140) / 2,
                       ]);
-                      setMode(walkFrom(graph, [p.lng, p.lat]) ?? "gap");
+                      setMode(walkTo([p.lng, p.lat]));
                     }}
                   >
                     Usar centro
@@ -644,7 +623,7 @@ export default function MapView({
               </>
             ) : (
               <>
-                {map && !!graph?.edges.length && (
+                {map && walkable && (
                   <button
                     className="walk-start"
                     onClick={() => setMode("pick")}
@@ -742,6 +721,20 @@ export default function MapView({
   );
 }
 
+// Plain streets look lighter than mapped paths.
+const dotted = (walk: Walk, map: GLMap) =>
+  runs(walk).map(({ street, path }, i) => (
+    <polyline
+      key={i}
+      className={"walk-path dots" + (street ? " street" : "")}
+      points={path
+        .map((pos) => {
+          const p = map.project(pos);
+          return p.x + "," + p.y;
+        })
+        .join(" ")}
+    />
+  ));
 const at = ({ x, y }: { x: number; y: number }) => ({ cx: x, cy: y });
 
 export function useBasemap(initial: Position, remote: boolean) {

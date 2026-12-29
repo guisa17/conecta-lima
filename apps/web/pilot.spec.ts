@@ -355,24 +355,15 @@ for (const width of [320, 390, 1366]) {
       await expect(page.locator(".access-pin")).toBeInViewport();
       await expect(page.locator(".marker.active")).toBeInViewport();
       await page.locator(".walk-start").click();
-      const lines = page.locator(".walk-network");
-      await expect(lines).toBeAttached();
-      const start = await lines.evaluate((el) => {
-        const shape = el as SVGPathElement;
-        const point = shape.getPointAtLength(0);
-        const end = shape.getPointAtLength(5);
-        return { x: (point.x + end.x) / 2, y: (point.y + end.y) / 2 };
-      });
-      await page.mouse.click(start.x, start.y);
+      // Any spot next to a path or street works, such as the entrance.
+      const pin = (await page.locator(".access-pin").boundingBox())!;
+      await page.mouse.click(pin.x + pin.width / 2, pin.y + pin.height / 2);
       await expect(panel).toContainText("min a pie");
       await expect(page.locator(".walk-path").first()).toBeAttached();
       await panel.getByText("Cambiar inicio").click();
-      if (width === 390) {
+      if (width === 390 && !pilot) {
         await page.mouse.click(12, 100);
-        await expect(panel).toContainText("Fuera de cobertura");
-        await expect(panel.locator(".walk-fallback")).toHaveCount(
-          pilot ? 1 : 0,
-        );
+        await expect(panel).toContainText("No hay un camino registrado");
       }
       await panel.getByText("Volver").click();
       await expect(page.locator(".walk-start")).toBeVisible();
@@ -395,7 +386,7 @@ test("mobile journey with both walks", async ({ page }) => {
     await page.getByRole("button", { name: "Marcar un punto" }).click();
     await expect(
       page.locator(
-        ".point-map path[d^=M], dialog [role=status]:text('Mapa no disponible')",
+        ".point-actions button:nth-child(2):enabled, dialog [role=status]:text('Mapa no disponible')",
       ),
     ).toHaveCount(1);
     test.skip(
@@ -612,7 +603,9 @@ test("search, device location and coverage gaps stay on the phone", async ({
   await context.setGeolocation({ latitude: -12.3, longitude: -76.8 });
   await page.locator(".pick").last().click();
   await button("Usar mi ubicación").click();
-  await expect(page.locator(".gap")).toContainText("fuera de la cobertura");
+  await expect(page.locator(".gap")).toContainText(
+    "queda lejos de las estaciones",
+  );
   await expect(page.locator(".gap button")).toHaveCount(3);
   await page.locator(".gap button").first().click();
   await expect(page.locator(".gap")).toHaveCount(0);
@@ -621,8 +614,7 @@ test("search, device location and coverage gaps stay on the phone", async ({
   const origin = stations.find(
     (s: any) => s.id === (pilot ? "matellini" : "demo-south"),
   );
-  const [i] = origin.walking.edges[0];
-  const [longitude, latitude] = origin.walking.tree[i];
+  const [longitude, latitude] = origin.access[0].position;
   await context.setGeolocation({ latitude, longitude, accuracy: 25 });
   await page.locator(".pick").first().click();
   await button("Usar mi ubicación").click();
@@ -644,6 +636,51 @@ test("search, device location and coverage gaps stay on the phone", async ({
   ).toEqual([0, 0]);
   expect(await page.evaluate(() => (window as any).asked)).toBe(3);
   await context.close();
+});
+
+test("two addresses plan a walk, a bus and a walk", async ({ page }) => {
+  await page.clock.setFixedTime(morning);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("./");
+  const { pilot } = await network(page);
+  const input = page.getByLabel("Buscar lugar, calle o estación");
+  // Neither number is on the map.
+  const queries = pilot
+    ? ["Jr. Washington 1300", "Av. Larco 700"]
+    : ["Calle Ficticia 121", "Calle Lejana 48"];
+  for (const [end, query] of queries.entries()) {
+    await page.locator(".pick").nth(end).click();
+    await input.fill(query);
+    const row = page
+      .locator("dialog .row")
+      .filter({ hasText: "Ubicación aproximada" })
+      .first();
+    await expect(row).toContainText(query.split(" ").at(-1)!);
+    await row.click();
+  }
+  await page.locator(".options .row").first().click();
+  await expect(page.locator("g.walk-path")).toHaveCount(2);
+  await page.getByText("Itinerario", { exact: true }).click();
+  await expect(page.locator(".walk-leg")).toHaveCount(2);
+  await expect(page.locator(".walk-leg").first()).toContainText(
+    "Dirección aproximada",
+  );
+  await expect(page.locator(".walk-leg").last()).toContainText(
+    "sin vereda registrada",
+  );
+  // A street without that number still leads somewhere.
+  await page.getByRole("button", { name: "Opciones de viaje" }).click();
+  await page.locator(".pick").first().click();
+  await input.fill(pilot ? "Av. Larco 9000" : "Bodega 9000");
+  await expect(page.locator("dialog")).toContainText(
+    "No encontramos el número 9000",
+  );
+  await expect(
+    page.getByRole("button", { name: "Marcar el punto en el mapa" }),
+  ).toBeVisible();
 });
 
 test("two stations tapped on the map plan a trip", async ({ browser }) => {
@@ -712,8 +749,7 @@ test("nearby stations lead the list and keep the position private", async ({
   const station = stations.find(
     (s: any) => s.id === (pilot ? "matellini" : "demo-south"),
   );
-  const [i] = station.walking.edges[0];
-  const [longitude, latitude] = station.walking.tree[i];
+  const [longitude, latitude] = station.access[0].position;
   await context.setGeolocation({ latitude, longitude, accuracy: 20 });
   await expect(page.locator(".station")).toHaveCount(stations.length);
   const base = new URL(page.url()).origin;
