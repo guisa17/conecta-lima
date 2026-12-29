@@ -30,7 +30,7 @@ import {
   type Endpoint,
   type Journey,
 } from "./journey";
-import { hours, type Network, type Route } from "./network";
+import { hours, track, type Network, type Route } from "./network";
 import { limaNow, type Departure, type Service } from "./departure";
 import {
   dateText,
@@ -177,6 +177,13 @@ function App({ data }: { data: Network }) {
           ),
     [points, start, end, route, journey, stationsById],
   );
+  const line = useMemo(() => {
+    if (!transfer) return track(route, start, end, stationsById);
+    return [
+      ...track(route, start, transfer.at, stationsById),
+      ...track(transfer.next, transfer.at, end, stationsById),
+    ];
+  }, [route, start, end, transfer, stationsById]);
   const times = hours(route);
   const matches = (s: string) => fold(s).includes(fold(query));
   function choose(r: Route, result?: Journey) {
@@ -360,6 +367,7 @@ function App({ data }: { data: Network }) {
             journey={journey}
             leg={leg}
             points={visible}
+            line={line}
             active={active}
             accessIndex={accessIndex}
             nextAccess={setAccessIndex}
@@ -887,7 +895,8 @@ function App({ data }: { data: Network }) {
               <p>
                 La caminata usa caminos registrados, puede incluir escaleras y
                 estima 75 m por minuto. Comprueba los cruces y el acceso. La
-                línea une las paradas en orden. Al elegir una parada puedes ver
+                línea del bus sigue la vía registrada en OpenStreetMap y puede
+                diferir del recorrido real. Al elegir una parada puedes ver
                 posibles accesos peatonales. Son puntos aproximados. La
                 apertura, la accesibilidad y el andén están por confirmar.
                 Algunos sentidos se deducen de una ficha compartida.

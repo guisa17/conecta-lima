@@ -8,7 +8,7 @@ Proyecto de investigación abierta y planificador de viajes para el transporte p
 
 **[Abrir la app](https://guisa17.github.io/conecta-lima/)** · Piloto independiente, no oficial de la ATU. Los horarios y accesos están por confirmar.
 
-**Explorador móvil · Alfa.** Elige cuándo sales, busca un lugar o una calle sin conexión o usa tu ubicación. Elige un servicio, cambia de sentido o compara la duración estimada de viajes directos o con un transbordo entre estaciones o puntos de la [red peatonal](docs/walking.md). Abre el itinerario para revisar las caminatas antes y después del viaje en bus. Usa [datos reales por confirmar](data/metropolitano/README.md) tomados de las fichas de la ATU y de OpenStreetMap. Las líneas conectan las paradas en orden y solo aproximan el recorrido. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
+**Explorador móvil · Alfa.** Elige cuándo sales, busca un lugar o una calle sin conexión o usa tu ubicación. Elige un servicio, cambia de sentido o compara la duración estimada de viajes directos o con un transbordo entre estaciones o puntos de la [red peatonal](docs/walking.md). Abre el itinerario para revisar las caminatas antes y después del viaje en bus. Usa [datos reales por confirmar](data/metropolitano/README.md) tomados de las fichas de la ATU y de OpenStreetMap. Las líneas siguen las vías de buses registradas en OpenStreetMap y pueden diferir del recorrido real. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
 
 <p>
   <img src="docs/explorer.png" width="265" alt="Mapa del Expreso 1 con paradas reales" />

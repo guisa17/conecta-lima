@@ -108,15 +108,41 @@ const stations = data.stations.map(({ id, name }) => {
     egress: candidates.length ? graph?.egress : undefined,
   };
 });
+const busway = read(
+  pilot ? real + "osm/busway.json" : fixtures + "busway.synthetic.json",
+);
+function pathOf(id, stops) {
+  const path = busway[id];
+  const near = (p, station) =>
+    Math.hypot(
+      (p[0] - coords.get(station)[0]) * 108800,
+      (p[1] - coords.get(station)[1]) * 111200,
+    ) <= 160;
+  if (
+    path?.length !== stops.length - 1 ||
+    !path.every(
+      (line, i) =>
+        line.length > 1 &&
+        line.every((p) => p.length === 2 && p.every(Number.isFinite)) &&
+        near(line[0], stops[i]) &&
+        near(line.at(-1), stops[i + 1]) &&
+        (!i || path[i - 1].at(-1).join() === line[0].join()),
+    )
+  )
+    throw Error("Invalid busway path for " + id);
+  return path;
+}
 const routes = data.patterns.map((p) => {
   const source = sources.get(p.sourceIds[0]);
   const calendar = calendars.get(p.calendarId);
+  const stops = p.platformIds.map((id) => platforms.get(id).stationId);
   return {
     id: p.id,
     service: p.serviceId,
     name: services.get(p.serviceId).name,
     north: p.direction === "northbound",
-    stops: p.platformIds.map((id) => platforms.get(id).stationId),
+    stops,
+    path: pathOf(p.id, stops),
     week: calendar.week,
     exceptions: Object.fromEntries(
       Object.entries(calendar.exceptions).map(([date, { day }]) => [date, day]),
