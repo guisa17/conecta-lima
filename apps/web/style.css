@@ -58,7 +58,6 @@ button,
 .summary,
 .service,
 .tabs,
-.fields,
 .search,
 .title {
   display: flex;
@@ -516,7 +515,6 @@ small {
   color: var(--muted);
   text-align: center;
 }
-.fields,
 .search {
   background: var(--soft);
   border-radius: 16px;
@@ -529,19 +527,6 @@ small {
   background: none;
   border: 0;
   min-width: 0;
-}
-.fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
-}
-.fields > button {
-  grid-area: 1/2/3/3;
-}
-.fields label {
-  display: grid;
-  gap: 6px;
-  font-weight: 600;
-  font-size: 13px;
 }
 select {
   background: var(--paper);
@@ -852,12 +837,6 @@ main[data-level="0"] .tabs[inert] {
   transform: translate(-50%, -50%);
 }
 
-.endpoint,
-.endpoint select {
-  min-width: 0;
-  width: 100%;
-}
-.endpoint button,
 .point-actions button,
 .walk-leg {
   display: flex;
@@ -866,12 +845,6 @@ main[data-level="0"] .tabs[inert] {
   min-height: 44px;
   font-size: 14px;
   font-weight: 600;
-}
-.endpoint button {
-  color: #00645b;
-}
-:root[data-theme="dark"] .endpoint button {
-  color: #74e3ce;
 }
 .point-map {
   position: relative;
@@ -1032,11 +1005,6 @@ article h3 {
   font-size: 14px;
   font-weight: 650;
 }
-.endpoint-actions {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 18px;
-}
 .locate {
   display: flex;
   align-items: center;
@@ -1072,4 +1040,169 @@ article h3 {
 }
 :root[data-theme="dark"] .gap button {
   color: #74e3ce;
+}
+:root {
+  --network: #6b7f86;
+  --action: #00645b;
+}
+:root[data-theme="dark"] {
+  --network: #8fa6ae;
+  --action: #74e3ce;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  font-weight: 650;
+}
+.brand img {
+  border-radius: 8px;
+}
+.summary .heading,
+.trip {
+  flex: 1;
+  min-width: 0;
+  min-height: 104px;
+}
+.heading {
+  align-content: center;
+}
+.trip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: center;
+}
+.field {
+  display: flex;
+  min-width: 0;
+  height: 48px;
+  border-radius: 14px;
+  background: #ffffff14;
+}
+.field.next {
+  box-shadow: inset 0 0 0 2px #ff9878;
+}
+.field .pick {
+  flex: 1;
+  min-width: 0;
+  justify-content: start;
+  text-align: left;
+  gap: 12px;
+  padding-left: 14px;
+  font-size: 16px;
+}
+.field span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.field .empty {
+  color: #d0dbd9;
+  font-weight: 500;
+}
+.field i {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+}
+.field.to i {
+  border: 0;
+  border-radius: 4px;
+  background: #ff815d;
+}
+.field .clear {
+  width: 44px;
+  flex: none;
+  color: #d0dbd9;
+}
+.swap {
+  grid-area: 1/2/3/3;
+  width: 44px;
+  background: #ffffff14;
+  border-radius: 50%;
+}
+.swap:disabled {
+  opacity: 0.4;
+}
+.map-hint {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--top) + 66px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 9px 16px;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+@media (min-width: 761px), (min-width: 540px) and (orientation: landscape) {
+  .map-hint {
+    top: var(--top);
+    left: calc((100% + var(--side) + var(--panel)) / 2);
+  }
+}
+/* The map decides which station a tap means. */
+.overview .marker {
+  pointer-events: none;
+}
+.overview .marker:not(.first, .last) i {
+  width: 11px;
+  height: 11px;
+  border-color: var(--network);
+}
+.options,
+.library {
+  padding: 4px 6px 16px;
+}
+.library section h3 {
+  margin: 18px 0 2px;
+  font-size: 15px;
+}
+.badge {
+  flex: none;
+  min-width: 46px;
+  padding: 7px 5px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 750;
+  color: #fff;
+  background: #00645b;
+}
+.badge.expresos {
+  background: #b93213;
+}
+.badge.nocturno {
+  background: #37457e;
+}
+.state.open {
+  color: var(--action);
+  font-weight: 650;
+}
+.state span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shortcuts button {
+  flex: 1 1 150px;
+  background: var(--soft);
+  font-size: 14px;
+}
+.shortcuts .locate {
+  width: auto;
+  background: #00645b;
 }

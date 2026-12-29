@@ -1,17 +1,18 @@
-import { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useMemo, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  ArrowLeft,
   Clock3,
   ArrowLeftRight,
   ChevronDown,
   ChevronRight,
   Info,
   ListOrdered,
-  Search,
+  Route as RouteIcon,
+  BookOpen,
   X,
   ExternalLink,
   MapPin,
-  ArrowUpDown,
   Check,
   Map as MapIcon,
 } from "lucide-react";
@@ -21,7 +22,9 @@ import { useSheet, type Level } from "./useSheet";
 import MapView from "./MapView";
 import PointPicker from "./PointPicker";
 import PlaceSearch from "./PlaceSearch";
-import { fold, fromDevice, metresText, nearby } from "./places";
+import TripFields from "./TripFields";
+import Library, { summarize } from "./Library";
+import { fromDevice, metresText, nearby } from "./places";
 import {
   plan,
   range,
@@ -30,7 +33,7 @@ import {
   type Endpoint,
   type Journey,
 } from "./journey";
-import { hours, track, type Network, type Route } from "./network";
+import { code, hours, kind, track, type Network, type Route } from "./network";
 import { limaNow, type Departure, type Service } from "./departure";
 import {
   dateText,
@@ -42,19 +45,6 @@ import {
 } from "./calendar";
 import "./style.css";
 
-function code(r: Route) {
-  if (r.service.startsWith("expreso-")) return "E" + r.service.slice(8);
-  if (r.service.startsWith("regular-")) return r.service.slice(8).toUpperCase();
-  return (
-    (
-      {
-        lechucero: "L",
-        superexpreso: "SX",
-        "superexpreso-norte": "SXN",
-      } as Record<string, string>
-    )[r.service] ?? "M"
-  );
-}
 function useLimaNow() {
   const [now, setNow] = useState(() => limaNow());
   useEffect(() => {
@@ -79,6 +69,7 @@ function serviceText({ state, from, name }: Service) {
   if (state === "unknown") return prefix + "sin datos para ese día";
   return "";
 }
+const none: [number, number][][] = [];
 function App({ data }: { data: Network }) {
   const { routes, stations, pilot, validity } = data;
   const now = useLimaNow();
@@ -100,6 +91,10 @@ function App({ data }: { data: Network }) {
       window.removeEventListener("offline", sync);
     };
   }, []);
+  // Home shows the whole network. A route shows one service or trip.
+  const [view, setView] = useState<"home" | "route">("home");
+  const home = view === "home";
+  const [tab, setTab] = useState<"trip" | "services">("trip");
   const [route, setRoute] = useState(
     routes.find((r) => r.service === "expreso-1") ?? routes[0],
   );
@@ -128,12 +123,15 @@ function App({ data }: { data: Network }) {
   }, [dark]);
   const [schedule, showSchedule] = useState(false);
   const [modal, open] = useState("");
-  const [query, search] = useState("");
   const [a, from] = useState<Endpoint>(""),
     [b, to] = useState<Endpoint>("");
+  // The end that the next tap on the map fills.
+  const [target, setTarget] = useState<0 | 1>(0);
   const [journey, setJourney] = useState<Journey>();
   const [leave, setLeave] = useState<Departure>();
   const [located, setLocated] = useState(false);
+  // Drop the remote map as soon as the device location is in use.
+  const nearDevice = fromDevice(a) || fromDevice(b);
   const shownDate = leave?.date ?? today;
   const [leg, setLeg] = useState<"start" | "end">();
   const [trip, setTrip] = useState<string[]>([]);
@@ -150,8 +148,22 @@ function App({ data }: { data: Network }) {
     [route],
   );
   const variants = routes.filter((r) => r.service === route.service);
-  const services = routes.filter(
-    (r, i) => routes.findIndex((s) => s.service === r.service) === i,
+  const services = useMemo(() => summarize(data, now), [data, now]);
+  const running = services.filter((s) => s.state === "open").length;
+  // One direction of each all-stop service draws every lane once.
+  const lanes = useMemo(
+    () =>
+      services
+        .map(({ variants }) => variants[0])
+        .filter((r) => kind(r) === "Regulares"),
+    [data],
+  );
+  const lines = useMemo(
+    () =>
+      lanes.map((r) =>
+        track(r, r.stops[0], r.stops.at(-1)!, stationsById).flat(),
+      ),
+    [lanes, stationsById],
   );
   const { best, rest, starts, ends } = useMemo(
     () => plan(data, a, b, departure),
@@ -185,8 +197,48 @@ function App({ data }: { data: Network }) {
     ];
   }, [route, start, end, transfer, stationsById]);
   const times = hours(route);
-  const matches = (s: string) => fold(s).includes(fold(query));
+  // On a phone the visible map always belongs to the planner.
+  useEffect(() => {
+    if (home && sheet.mobile && level < 2) setTab("trip");
+  }, [home, sheet.mobile, level]);
+  const scrolled = useRef(0);
+  useEffect(() => {
+    // The back gesture of the phone returns to the list, as the button does.
+    const back = () => {
+      setView("home");
+      setLevel(2);
+      setActive("");
+      setLeg(undefined);
+      showSchedule(false);
+      open("");
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  useLayoutEffect(() => {
+    list.current?.scrollTo(0, home ? scrolled.current : 0);
+  }, [home]);
+  function setEnd(end: 0 | 1, value: Endpoint) {
+    (end ? to : from)(value);
+    scrolled.current = 0;
+    if (!value) setTarget(end);
+    else if (end ? a : b) {
+      setTarget(1);
+      expand(true);
+    } else setTarget(end ? 0 : 1);
+  }
+  function tapStation(id: string) {
+    setTab("trip");
+    if (id === a) setEnd(0, "");
+    else if (id === b) setEnd(1, "");
+    else setEnd(target, id);
+  }
   function choose(r: Route, result?: Journey) {
+    if (home) {
+      scrolled.current = list.current?.scrollTop ?? 0;
+      history.pushState(null, "");
+      setView("route");
+    }
     const segment = result
       ? [result.start.station.id, result.end.station.id]
       : [];
@@ -200,7 +252,6 @@ function App({ data }: { data: Network }) {
     open("");
     showSchedule(false);
     expand(false);
-    list.current?.scrollTo(0, 0);
   }
   function focus(id: string) {
     setLeg(undefined);
@@ -224,7 +275,6 @@ function App({ data }: { data: Network }) {
       dialog.current?.showModal();
       dialog.current?.scrollTo(0, 0);
     } else dialog.current?.close();
-    search("");
   }, [modal]);
   const dates = (r: Route) => (
     <>
@@ -336,17 +386,25 @@ function App({ data }: { data: Network }) {
         style={{ "--cover": sheet.cover + "px" } as React.CSSProperties}
       >
         <div className="tools">
-          <button
-            className="plan"
-            aria-label="Planificar viaje"
-            onClick={() => open("Planificar viaje")}
-          >
-            <Search size={21} />
-            <span>
-              {journey ? "Editar viaje" : "¿A dónde vas?"}
-              {offline && <small>Sin conexión · Datos locales</small>}
-            </span>
-          </button>
+          {home ? (
+            <div className="plan brand">
+              <img src="./conecta.svg" alt="" width="28" height="28" />
+              <span>
+                Conecta Lima
+                <small>
+                  {offline ? "Sin conexión · Datos locales" : "Metropolitano"}
+                </small>
+              </span>
+            </div>
+          ) : (
+            <button className="plan" onClick={() => history.back()}>
+              <ArrowLeft size={21} />
+              <span>
+                {tab === "trip" ? "Opciones de viaje" : "Todos los servicios"}
+                {offline && <small>Sin conexión · Datos locales</small>}
+              </span>
+            </button>
+          )}
           <button
             className="theme"
             aria-label={dark ? "Modo claro" : "Modo oscuro"}
@@ -364,21 +422,37 @@ function App({ data }: { data: Network }) {
         </div>
         <div inert={expanded} className="mapFrame">
           <MapView
-            journey={journey}
-            leg={leg}
-            points={visible}
-            line={line}
+            network={
+              home
+                ? {
+                    lines,
+                    ends: [a, b],
+                    target,
+                    major: lanes.flatMap((r) => [r.stops[0], r.stops.at(-1)!]),
+                    pick: tapStation,
+                  }
+                : undefined
+            }
+            journey={home ? undefined : journey}
+            leg={home ? undefined : leg}
+            points={home ? stations : visible}
+            line={home ? none : line}
             active={active}
             accessIndex={accessIndex}
             nextAccess={setAccessIndex}
             select={focus}
             pilot={pilot}
             consulted={dateText(route.date)}
-            remote={pilot && !located}
+            remote={pilot && !nearDevice && (home || !located)}
             cover={sheet.cover}
           />
         </div>
-        <aside ref={sheet.ref} aria-label="Detalles del servicio">
+        <aside
+          ref={sheet.ref}
+          aria-label={
+            home ? "Planificador y servicios" : "Detalles del servicio"
+          }
+        >
           <button
             className="handle"
             {...sheet.handle}
@@ -390,88 +464,261 @@ function App({ data }: { data: Network }) {
           <div
             className="summary"
             {...sheet.summary(() => {
-              if (!trip.length && variants.length === 2)
+              if (!home && !trip.length && variants.length === 2)
                 choose(variants.find((r) => r !== route)!);
             })}
           >
-            <button
-              className="picker"
-              aria-label={"Elegir servicio, actual " + route.name}
-              onClick={() => open("Elegir servicio")}
-            >
-              <span className="destination" key={route.id + end}>
-                <span className="service">
-                  {transfer
-                    ? code(route) + " → " + code(transfer.next)
-                    : pilot
-                      ? route.name
-                      : route.name + " · Datos ficticios"}{" "}
-                  <ChevronDown size={16} />
-                </span>
-                <strong>{name(end)}</strong>
-                <span className="origin">
-                  {journey
-                    ? "≈ " + range(journey.time) + " · "
-                    : "Desde " + name(start) + " · "}
-                  {transfer
-                    ? "Cambio en " + name(transfer.at)
-                    : trip.length
-                      ? "Bus a " + name(route.stops.at(-1)!)
-                      : route.north
-                        ? "Hacia el norte"
-                        : "Hacia el sur"}
-                </span>
-              </span>
-            </button>
-            <div className="ends">
-              {trip.length ? (
-                <button className="full" onClick={() => choose(route)}>
-                  Ver todo
-                </button>
-              ) : variants.length > 1 ? (
-                <button
-                  aria-label="Cambiar sentido"
-                  onClick={() =>
-                    variants.length === 2
-                      ? choose(variants.find((r) => r !== route)!)
-                      : open("Elegir recorrido")
+            {home ? (
+              tab === "trip" ? (
+                <TripFields
+                  ends={[a, b]}
+                  target={target}
+                  stations={stationsById}
+                  search={(end) =>
+                    open(end ? "Buscar destino" : "Buscar origen")
                   }
-                >
-                  <ArrowLeftRight size={19} />
-                </button>
+                  clear={(end) => setEnd(end, "")}
+                  swap={() => {
+                    from(b);
+                    to(a);
+                    setTarget(b ? 1 : 0);
+                  }}
+                />
               ) : (
-                <small>Sentido único</small>
-              )}
-            </div>
+                <div className="destination heading">
+                  <strong>Servicios</strong>
+                  <span className="origin">
+                    {services.length} servicios · {running || "ninguno"}{" "}
+                    {running > 1 ? "operan" : "opera"} ahora
+                  </span>
+                </div>
+              )
+            ) : (
+              <>
+                <button
+                  className="picker"
+                  aria-label={
+                    (journey
+                      ? "Cambiar viaje, actual "
+                      : "Cambiar servicio, actual ") + route.name
+                  }
+                  onClick={() => history.back()}
+                >
+                  <span className="destination" key={route.id + end}>
+                    <span className="service">
+                      {transfer
+                        ? code(route) + " → " + code(transfer.next)
+                        : pilot
+                          ? route.name
+                          : route.name + " · Datos ficticios"}{" "}
+                      <ChevronDown size={16} />
+                    </span>
+                    <strong>{name(end)}</strong>
+                    <span className="origin">
+                      {journey
+                        ? "≈ " + range(journey.time) + " · "
+                        : "Desde " + name(start) + " · "}
+                      {transfer
+                        ? "Cambio en " + name(transfer.at)
+                        : trip.length
+                          ? "Bus a " + name(route.stops.at(-1)!)
+                          : route.north
+                            ? "Hacia el norte"
+                            : "Hacia el sur"}
+                    </span>
+                  </span>
+                </button>
+                <div className="ends">
+                  {trip.length ? (
+                    <button className="full" onClick={() => choose(route)}>
+                      Ver todo
+                    </button>
+                  ) : variants.length > 1 ? (
+                    <button
+                      aria-label="Cambiar sentido"
+                      onClick={() =>
+                        variants.length === 2
+                          ? choose(variants.find((r) => r !== route)!)
+                          : open("Elegir recorrido")
+                      }
+                    >
+                      <ArrowLeftRight size={19} />
+                    </button>
+                  ) : (
+                    <small>Sentido único</small>
+                  )}
+                </div>
+              </>
+            )}
           </div>
 
           <div className="tabs" inert={sheet.mobile && level === 0}>
-            <button
-              aria-pressed={!schedule}
-              onClick={() => {
-                showSchedule(false);
-                expand(true);
-              }}
-            >
-              <ListOrdered size={19} />
-              {journey && (transfer || journey.start.walk || journey.end.walk)
-                ? "Itinerario"
-                : visible.length + " paradas"}
-            </button>
-            <button
-              aria-pressed={schedule}
-              onClick={() => {
-                showSchedule(true);
-                expand(true);
-              }}
-            >
-              <Clock3 size={18} />
-              Horarios
-            </button>
+            {home ? (
+              <>
+                <button
+                  aria-pressed={tab === "trip"}
+                  onClick={() => {
+                    setTab("trip");
+                    list.current?.scrollTo(0, 0);
+                    // Without both ends the map is the way forward.
+                    expand(!!a && !!b && (tab !== "trip" || !expanded));
+                  }}
+                >
+                  <RouteIcon size={18} />
+                  {a && b ? "Opciones" : "Viajar"}
+                </button>
+                <button
+                  aria-pressed={tab === "services"}
+                  onClick={() => {
+                    setTab("services");
+                    list.current?.scrollTo(0, 0);
+                    expand(true);
+                  }}
+                >
+                  <BookOpen size={18} />
+                  Servicios
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  aria-pressed={!schedule}
+                  onClick={() => {
+                    showSchedule(false);
+                    expand(true);
+                  }}
+                >
+                  <ListOrdered size={19} />
+                  {journey &&
+                  (transfer || journey.start.walk || journey.end.walk)
+                    ? "Itinerario"
+                    : visible.length + " paradas"}
+                </button>
+                <button
+                  aria-pressed={schedule}
+                  onClick={() => {
+                    showSchedule(true);
+                    expand(true);
+                  }}
+                >
+                  <Clock3 size={18} />
+                  Horarios
+                </button>
+              </>
+            )}
           </div>
 
           <div className="content" ref={list} inert={sheet.mobile && !expanded}>
-            {schedule ? (
+            {home && tab === "services" ? (
+              <Library
+                data={data}
+                now={now}
+                consulted={consulted}
+                choose={choose}
+              />
+            ) : home ? (
+              <div className="options">
+                {!a || !b ? (
+                  <>
+                    <p>
+                      <b>Toca dos estaciones en el mapa:</b> primero de dónde
+                      sales y luego a dónde vas.
+                    </p>
+                    <p>
+                      También puedes tocar los campos de arriba para buscar un
+                      lugar o una calle, o usar tu ubicación. Así se incluye la
+                      caminata.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="departure">
+                      <label>
+                        Salida · hora de Lima
+                        <input
+                          type="datetime-local"
+                          value={departure.date + "T" + departure.time}
+                          onChange={(e) => {
+                            const [date, time] = e.target.value.split("T");
+                            setChosen(
+                              time ? { date, time: time.slice(0, 5) } : null,
+                            );
+                          }}
+                        />
+                      </label>
+                      <button
+                        aria-pressed={!chosen}
+                        onClick={() => setChosen(null)}
+                      >
+                        Ahora
+                      </button>
+                    </div>
+                    {gaps.map(({ value, end }) => (
+                      <section className="gap" role="status" key={String(end)}>
+                        <p>
+                          <b>
+                            {Array.isArray(value)
+                              ? "El punto elegido"
+                              : value.label}
+                          </b>{" "}
+                          queda fuera de la cobertura peatonal. No hay una
+                          caminata registrada {end ? "desde" : "hasta"} una
+                          estación. Puedes usar una cercana, en línea recta:
+                        </p>
+                        {nearby(
+                          stations,
+                          Array.isArray(value) ? value : value.position,
+                        ).map(({ station, metres }) => (
+                          <button
+                            key={station.id}
+                            onClick={() => setEnd(end ? 1 : 0, station.id)}
+                          >
+                            {station.name} · {metresText(metres)}
+                          </button>
+                        ))}
+                      </section>
+                    ))}
+                    {gaps.length ? null : samePoint(a, b) ? (
+                      <p>Elige un origen y un destino distintos.</p>
+                    ) : best.length || rest.length ? (
+                      <>
+                        <p>
+                          {!covers(departure.date) &&
+                            "Horario publicado, consultado el " +
+                              consulted +
+                              ". Puede haber cambiado para el " +
+                              weekdayText(departure.date).toLowerCase() +
+                              ". "}
+                          Incluye 5–15 min de espera por bus. Horarios por
+                          confirmar.
+                        </p>
+                        <h3>
+                          {best.length
+                            ? "Mejores opciones"
+                            : "Ningún servicio publica horario a esa hora"}
+                        </h3>
+                        {best.map((result) => row(result.route, result))}
+                        {rest.length > 0 && (
+                          <details className="more">
+                            <summary>
+                              {rest.length === 1
+                                ? "Ver 1 opción más"
+                                : "Ver " + rest.length + " opciones más"}
+                            </summary>
+                            {rest.map((result) => row(result.route, result))}
+                          </details>
+                        )}
+                      </>
+                    ) : (
+                      <p>
+                        Sin ruta directa ni con un transbordo compatible en este
+                        sentido.
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            ) : schedule ? (
               <div className="hours">
                 <h2>Horario publicado</h2>
                 {transfer && (
@@ -666,216 +913,42 @@ function App({ data }: { data: Network }) {
               <X />
             </button>
           </div>
-          {modal === "Elegir servicio" && (
-            <>
-              <label className="search">
-                <Search size={19} />
-                <input
-                  placeholder="Buscar servicio o estación"
-                  aria-label="Buscar servicio o estación"
-                  value={query}
-                  onChange={(e) => search(e.target.value)}
-                />
-              </label>
-              {services
-                .filter((r) => matches(r.name) || matches(code(r)))
-                .map((r) => row(r))}
-              {query.trim() &&
-                stations
-                  .filter((s) => matches(s.name))
-                  .map((s) => (
-                    <button
-                      key={s.id}
-                      className="row"
-                      onClick={() => {
-                        from(s.id);
-                        to("");
-                        open("Planificar viaje");
-                      }}
-                    >
-                      <MapPin />
-                      {s.name}
-                      <ChevronRight />
-                    </button>
-                  ))}
-              {!services.some((r) => matches(r.name) || matches(code(r))) &&
-                !stations.some((s) => matches(s.name)) && (
-                  <p>Sin coincidencias. Prueba con otro nombre.</p>
-                )}
-            </>
-          )}
           {modal === "Elegir recorrido" && variants.map((r) => row(r))}
           {(modal === "Marcar origen" || modal === "Marcar destino") && (
             <PointPicker
               data={data}
               value={modal === "Marcar origen" ? a : b}
               exit={modal === "Marcar destino"}
-              cancel={() => open("Planificar viaje")}
+              cancel={() => open("")}
               save={(pos) => {
-                (modal === "Marcar origen" ? from : to)(pos);
-                open("Planificar viaje");
+                open("");
+                setEnd(modal === "Marcar origen" ? 0 : 1, pos);
               }}
             />
           )}
           {(modal === "Buscar origen" || modal === "Buscar destino") && (
             <PlaceSearch
               stations={stations}
-              cancel={() => open("Planificar viaje")}
+              cancel={() => open("")}
               save={(value) => {
-                (modal === "Buscar origen" ? from : to)(value);
-                open("Planificar viaje");
+                open("");
+                setEnd(modal === "Buscar origen" ? 0 : 1, value);
               }}
+              mark={
+                stations.some(
+                  (s) =>
+                    (modal === "Buscar origen" ? s.walking : s.egress)?.edges
+                      .length,
+                )
+                  ? () =>
+                      open(
+                        modal === "Buscar origen"
+                          ? "Marcar origen"
+                          : "Marcar destino",
+                      )
+                  : undefined
+              }
             />
-          )}
-          {modal === "Planificar viaje" && (
-            <>
-              <div className="fields">
-                {[a, b].map((v, i) => {
-                  const near = (i ? ends : starts)[0]?.station;
-                  const heading = i ? "Destino" : "Origen";
-                  return (
-                    <div key={i} className="endpoint">
-                      <label>
-                        {heading}
-                        <select
-                          value={typeof v === "string" ? v : "@point"}
-                          onChange={(e) => (i ? to : from)(e.target.value)}
-                        >
-                          {typeof v !== "string" && (
-                            <option value="@point">
-                              {Array.isArray(v)
-                                ? "Punto · " + (near?.name ?? "Sin cobertura")
-                                : v.label}
-                            </option>
-                          )}
-                          <option value="">Elige una estación</option>
-                          {[...stations]
-                            .sort((x, y) => x.name.localeCompare(y.name, "es"))
-                            .map((s) => (
-                              <option key={s.id} value={s.id}>
-                                {s.name}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-                      <div className="endpoint-actions">
-                        <button
-                          aria-label={i ? "Buscar destino" : "Buscar origen"}
-                          onClick={() =>
-                            open(i ? "Buscar destino" : "Buscar origen")
-                          }
-                        >
-                          <Search size={17} />
-                          Buscar
-                        </button>
-                        {stations.some(
-                          (s) => (i ? s.egress : s.walking)?.edges.length,
-                        ) && (
-                          <button
-                            aria-label={i ? "Marcar destino" : "Marcar origen"}
-                            onClick={() =>
-                              open(i ? "Marcar destino" : "Marcar origen")
-                            }
-                          >
-                            <MapPin size={17} />
-                            En el mapa
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-                <button
-                  aria-label="Intercambiar estaciones"
-                  onClick={() => {
-                    from(b);
-                    to(a);
-                  }}
-                >
-                  <ArrowUpDown />
-                </button>
-              </div>
-              <div className="departure">
-                <label>
-                  Salida · hora de Lima
-                  <input
-                    type="datetime-local"
-                    value={departure.date + "T" + departure.time}
-                    onChange={(e) => {
-                      const [date, time] = e.target.value.split("T");
-                      setChosen(time ? { date, time: time.slice(0, 5) } : null);
-                    }}
-                  />
-                </label>
-                <button aria-pressed={!chosen} onClick={() => setChosen(null)}>
-                  Ahora
-                </button>
-              </div>
-              {gaps.map(({ value, end }) => (
-                <section className="gap" role="status" key={String(end)}>
-                  <p>
-                    <b>
-                      {Array.isArray(value) ? "El punto elegido" : value.label}
-                    </b>{" "}
-                    queda fuera de la cobertura peatonal. No hay una caminata
-                    registrada {end ? "desde" : "hasta"} una estación. Puedes
-                    usar una cercana, en línea recta:
-                  </p>
-                  {nearby(
-                    stations,
-                    Array.isArray(value) ? value : value.position,
-                  ).map(({ station, metres }) => (
-                    <button
-                      key={station.id}
-                      onClick={() => (end ? to : from)(station.id)}
-                    >
-                      {station.name} · {metresText(metres)}
-                    </button>
-                  ))}
-                </section>
-              ))}
-              {gaps.length ? null : !a || !b ? (
-                <p>
-                  Busca un lugar, usa tu ubicación o marca un punto en el mapa
-                  para incluir las caminatas. También puedes elegir estaciones.
-                </p>
-              ) : samePoint(a, b) ? (
-                <p>Elige un origen y un destino distintos.</p>
-              ) : best.length || rest.length ? (
-                <>
-                  <p>
-                    {!covers(departure.date) &&
-                      "Horario publicado, consultado el " +
-                        consulted +
-                        ". Puede haber cambiado para el " +
-                        weekdayText(departure.date).toLowerCase() +
-                        ". "}
-                    Incluye 5–15 min de espera por bus. Horarios por confirmar.
-                  </p>
-                  <h3>
-                    {best.length
-                      ? "Mejores opciones"
-                      : "Ningún servicio publica horario a esa hora"}
-                  </h3>
-                  {best.map((result) => row(result.route, result))}
-                  {rest.length > 0 && (
-                    <details className="more">
-                      <summary>
-                        {rest.length === 1
-                          ? "Ver 1 opción más"
-                          : "Ver " + rest.length + " opciones más"}
-                      </summary>
-                      {rest.map((result) => row(result.route, result))}
-                    </details>
-                  )}
-                </>
-              ) : (
-                <p>
-                  Sin ruta directa ni con un transbordo compatible en este
-                  sentido.
-                </p>
-              )}
-            </>
           )}
           {modal === "Sobre el mapa" && (
             <>

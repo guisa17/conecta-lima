@@ -40,7 +40,7 @@ test("the next start uses a new version, except while another tab is open", asyn
   const site = await serve();
   try {
     const versions = (page) => page.evaluate(() => caches.keys());
-    const started = (page) => expect(page.locator(".picker")).toBeVisible();
+    const started = (page) => expect(page.locator(".trip")).toBeVisible();
     const first = await context.newPage();
     await first.goto(site.url);
     await started(first);
