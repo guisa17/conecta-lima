@@ -19,6 +19,10 @@ async function pick(page: Page, end: 0 | 1, id: string) {
     .first()
     .click();
 }
+const tripEnd = async (page: Page, end: number) =>
+  (await network(page)).pilot
+    ? ["matellini", "balta"][end]
+    : ["demo-south", "demo-north"][end];
 const services = (page: Page) =>
   page.getByRole("button", { name: "Servicios", exact: true });
 async function openService(page: Page, name: string) {
@@ -180,6 +184,12 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
   await page.getByRole("button", { name: "Cerrar" }).tap();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const drag = async (distance: number) => {
+    // A handle that is still moving would leave the pointer behind.
+    await page
+      .locator("aside")
+      .evaluate((el) =>
+        Promise.allSettled(el.getAnimations().map((a) => a.finished)),
+      );
     const box = (await handle.boundingBox())!;
     const y = box.y + box.height / 2;
     await page.mouse.move(190, y);
@@ -394,6 +404,9 @@ test("mobile journey with both walks", async ({ page }) => {
         0,
       "WebGL unavailable",
     );
+    await page
+      .getByLabel("Acercar el mapa a")
+      .selectOption(await tripEnd(page, end));
     await page.getByRole("button", { name: "Usar centro" }).click();
   }
   await page.locator(".options .row").first().click();
@@ -598,14 +611,12 @@ test("search, device location and coverage gaps stay on the phone", async ({
     pilot ? "Ricardo Palma" : "Bodega Ñandú",
   );
 
-  // Out of coverage: say so and offer stations.
+  // Outside Lima: say so and offer stations.
   await context.grantPermissions(["geolocation"]);
-  await context.setGeolocation({ latitude: -12.3, longitude: -76.8 });
+  await context.setGeolocation({ latitude: -13.5, longitude: -76.1 });
   await page.locator(".pick").last().click();
   await button("Usar mi ubicación").click();
-  await expect(page.locator(".gap")).toContainText(
-    "queda lejos de las estaciones",
-  );
+  await expect(page.locator(".gap")).toContainText("queda fuera de Lima");
   await expect(page.locator(".gap button")).toHaveCount(3);
   await page.locator(".gap button").first().click();
   await expect(page.locator(".gap")).toHaveCount(0);
@@ -681,6 +692,58 @@ test("two addresses plan a walk, a bus and a walk", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Marcar el punto en el mapa" }),
   ).toBeVisible();
+});
+
+test("any point of Lima works, with the long stretch apart", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(morning);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("./");
+  const status = page.locator("dialog [role=status]");
+  async function mark(end: 0 | 1, x: number, y: number) {
+    await page.locator(".pick").nth(end).click();
+    await page.getByRole("button", { name: "Marcar un punto" }).click();
+    await expect(page.getByLabel("Acercar el mapa a")).toHaveValue("all");
+    await expect(
+      page.getByRole("button", { name: "Usar centro" }),
+    ).toBeEnabled();
+    const box = (await page.locator(".point-map").boundingBox())!;
+    // The first tap zooms in and the second one chooses.
+    await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+    await expect(status).toContainText("Ahora toca el punto exacto");
+    await page.mouse.click(
+      box.x + box.width / 2 + 9,
+      box.y + box.height / 2 + 9,
+    );
+    await expect(page.locator("dialog")).not.toBeVisible();
+  }
+  // Two points far west gain nothing from the corridor.
+  await mark(0, 0.2, 0.3);
+  await mark(1, 0.2, 0.65);
+  await expect(page.locator(".options > p")).toContainText(
+    "El Metropolitano no conviene para este viaje",
+  );
+  // From the far south the trip is worth it, with its first stretch apart.
+  await page.getByRole("button", { name: "Empezar de nuevo" }).click();
+  await mark(0, 0.25, 0.95);
+  await pick(page, 1, await tripEnd(page, 1));
+  await expect(page.locator(".gap")).toContainText(
+    "Queda lejos para ir a pie y el tiempo no lo incluye",
+  );
+  const option = page.locator(".options .option").first();
+  await expect(option).toContainText("+ tramo aparte");
+  await option.click();
+  await expect(page.locator("circle.loose")).toHaveCount(1);
+  await expect(page.locator("circle.loose")).toBeInViewport();
+  await page.getByText("Itinerario", { exact: true }).click();
+  await expect(page.locator(".walk-leg").first()).toContainText(
+    "El tiempo total no incluye este tramo",
+  );
 });
 
 test("two stations tapped on the map plan a trip", async ({ browser }) => {

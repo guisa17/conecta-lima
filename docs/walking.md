@@ -1,6 +1,6 @@
 # Planning a Metropolitano journey
 
-[Issue #20](https://github.com/guisa17/conecta-lima/issues/20) · Choose the origin and the destination on the network map or in the station list, or tap a field to search a station, place or street, use the device location or mark a point on the map. Where stations nearly touch, the first tap zooms in and the second one chooses. **Cerca de mí** lists the four closest stations. It gives walking minutes only along mapped paths and streets and otherwise labels the straight-line distance. The device position stays on the phone and turns the remote map off. The area selector only centers the map. The planner compares the four closest stations on foot at each end. It pairs boarding and alighting stations in service order and ranks options by availability at the chosen time, estimated duration, walking distance, changes and bus segments. The line follows the [mapped bus lanes](../data/metropolitano/README.md#bus-lanes). Durations still use the straight distance between stops. The prototype has no live predictions.
+[Issue #20](https://github.com/guisa17/conecta-lima/issues/20) · Choose the origin and the destination on the network map or in the station list, or tap a field to search a station, place or street, use the device location or mark a point on the map. Where stations nearly touch, the first tap zooms in and the second one chooses. **Cerca de mí** lists the four closest stations. It gives walking minutes only along mapped paths and streets and otherwise labels the straight-line distance. The device position stays on the phone and turns the remote map off. A point can be anywhere in Lima. The map opens on the whole city, so the first tap zooms in and the second one chooses. The area selector only centers the map. The planner compares the four closest stations on foot at each end. It pairs boarding and alighting stations in service order and ranks options by availability at the chosen time, estimated duration, walking distance, changes and bus segments. The line follows the [mapped bus lanes](../data/metropolitano/README.md#bus-lanes). Durations still use the straight distance between stops. The prototype has no live predictions.
 
 Up to three trips with an open service appear first, and the map previews the best one. Trips that differ only in the second bus and take the same time share one option. The itinerary lists the other buses.
 
@@ -10,7 +10,7 @@ Open **Itinerario** and select either walk for a closer view. The walk out follo
 
 The best trip between the closest station at each end leads the list. A trip from another station appears only if it saves at least three minutes, or if the closest one has no open service. Trips that walk as far as the straight distance between both ends are dropped. If none remains within 2 km, the app suggests walking.
 
-A point more than 60 m from the network keeps the closest station within 1.5 km. The app shows the straight distance, says that the total excludes that part and never turns it into minutes. Beyond that it offers the three closest stations.
+A point without a mapped walk keeps the closest station in a straight line. The app shows that distance, says that the total excludes that part and never turns it into minutes. Beyond 1.5 km it also says that the stretch is too long to walk and counts the departure time from the station, because the app has no data on taxis or other buses. If reaching and leaving the stations adds up to at least the straight distance between both ends, the app says that the Metropolitano does not help. More than 45 km from every station it treats the point as outside Lima and offers the three closest stations.
 
 ## One transfer and travel estimates
 
@@ -29,7 +29,7 @@ Choose a date and time in Lima, or keep **Ahora**. The planner adds the walk, th
 
 Outside validity the app uses the published week, labels it as a reference and gives the consultation date. The first list keeps the options that no other option equals or beats on mean estimated time, walking and changes. The rest stays under **Ver más**.
 
-Measured on 2026-12-29 with `node scripts/check-journeys.mjs` over all 1,892 ordered station pairs and 500 fixed random pairs of places and of numbered addresses:
+Measured on 2026-12-29 with `node scripts/check-journeys.mjs` over all 1,892 ordered station pairs and 500 fixed random pairs of places, of numbered addresses and of points anywhere in a box around the city:
 
 | Search                           | Options, median / p90 / max | Shown first |
 | -------------------------------- | --------------------------- | ----------- |
@@ -38,8 +38,9 @@ Measured on 2026-12-29 with `node scripts/check-journeys.mjs` over all 1,892 ord
 | Between stations, Sunday 12:00   | 9 / 24 / 66                 | 1 / 1 / 1   |
 | Between places, weekday 08:00    | 10 / 26 / 51                | 1 / 2 / 4   |
 | Between addresses, weekday 08:00 | 10 / 25 / 56                | 1 / 2 / 3   |
+| Anywhere, weekday 08:00          | 5 / 17 / 42                 | 1 / 1 / 3   |
 
-Of the 500 pairs of places, 465 got a trip, 34 were too close for a bus or shared their station, and one was too far. Of the 500 pairs of addresses, 421 got a trip and 79 were too close or shared their station. With the earlier network of mapped sidewalks alone, about 9% of random place pairs got a trip.
+Of the 500 pairs of places, 466 got a trip, one of them with a long stretch apart, and 34 were too close for a bus or shared their station. Of the 500 pairs of addresses, 421 got a trip and 79 were too close or shared their station. With the earlier network of mapped sidewalks alone, about 9% of random place pairs got a trip. Of the 500 pairs of points anywhere, 356 got a trip, 352 of them with a long stretch apart, and for 144 the Metropolitano did not help.
 
 Open **Tiempo estimado** to review the components. Sum distances between consecutive stop coordinates and use 25 km/h for all services, a rounded scenario based on a [historical commercial speed comparison](https://cpsv.upc.edu/ca/shared/tesis/tmbarch16presentacio_jara.pdf#page=16). This approximation can underestimate curves and cannot predict congestion. Add walking time rounded up at 75 m/min, 5–15 minutes per boarding and three minutes per change. The last two values are pilot assumptions without measured headways. The range varies only the wait. It excludes entry queues and internal access delays.
 

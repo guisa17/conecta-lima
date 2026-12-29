@@ -29,6 +29,7 @@ import {
   apart,
   connections,
   interchangeable,
+  far,
   onFoot,
   partial,
   plan,
@@ -186,7 +187,7 @@ function App({ data }: { data: Network }) {
       ),
     [lanes, stationsById],
   );
-  const { best, rest, starts, ends } = useMemo(
+  const { best, rest, starts, ends, detour } = useMemo(
     () => plan(data, a, b, departure),
     [data, a, b, departure.date, departure.time],
   );
@@ -196,6 +197,14 @@ function App({ data }: { data: Network }) {
   ].flatMap(({ value, end, legs }) =>
     typeof value === "string" || legs.length ? [] : [{ value, end }],
   );
+  // Ends too far to walk, each with its closest station.
+  const distant = [starts[0], ends[0]].flatMap((leg, end) =>
+    leg && far(leg) ? [{ leg, end: !!end }] : [],
+  );
+  const labelOf = (value: Endpoint) =>
+    typeof value === "object" && "label" in value
+      ? value.label
+      : "El punto elegido";
   const groups = useMemo(
     () => ({
       best: interchangeable(best),
@@ -438,6 +447,7 @@ function App({ data }: { data: Network }) {
             <b className="duration">
               {range(j.time)}
               {partial(j) && " + caminata"}
+              {(far(j.start) || far(j.end)) && " + tramo aparte"}
             </b>
             {badges(j)}
           </span>
@@ -461,8 +471,9 @@ function App({ data }: { data: Network }) {
           )}
           {withWalk && (
             <small>
-              {j.start.station.name} → {j.end.station.name} ·{" "}
-              {metresText(Math.round(onFoot(j)))} a pie
+              {j.start.station.name} → {j.end.station.name}
+              {onFoot(j) > 0 &&
+                " · " + metresText(Math.round(onFoot(j))) + " a pie"}
               {partial(j) && ", en parte en línea recta"}
             </small>
           )}
@@ -531,7 +542,7 @@ function App({ data }: { data: Network }) {
     if (item?.straight !== undefined)
       return (
         <div className="walk-leg">
-          <Footprints size={18} />
+          {far(item) ? <MapPin size={18} /> : <Footprints size={18} />}
           <span>
             <b>
               {part === "start"
@@ -539,8 +550,10 @@ function App({ data }: { data: Network }) {
                 : item.station.name + " → Destino"}
             </b>
             <small>
-              {metresText(item.straight)} en línea recta. No hay un camino
-              registrado, así que el tiempo total no incluye este tramo.
+              {metresText(item.straight)} en línea recta.{" "}
+              {far(item)
+                ? "Queda lejos para ir a pie. El tiempo total no incluye este tramo."
+                : "No hay un camino registrado, así que el tiempo total no incluye este tramo."}
             </small>
           </span>
         </div>
@@ -886,13 +899,8 @@ function App({ data }: { data: Network }) {
                     {gaps.map(({ value, end }) => (
                       <section className="gap" role="status" key={String(end)}>
                         <p>
-                          <b>
-                            {Array.isArray(value)
-                              ? "El punto elegido"
-                              : value.label}
-                          </b>{" "}
-                          queda lejos de las estaciones para ir a pie. Las más
-                          cercanas, en línea recta:
+                          <b>{labelOf(value)}</b> queda fuera de Lima. Las
+                          estaciones más cercanas, en línea recta:
                         </p>
                         {nearby(
                           stations,
@@ -914,8 +922,35 @@ function App({ data }: { data: Network }) {
                         Tu destino está a {metresText(Math.round(whole))} en
                         línea recta. A esa distancia conviene ir a pie.
                       </p>
+                    ) : detour ? (
+                      <p>
+                        El Metropolitano no conviene para este viaje. Tu destino
+                        está a {metresText(Math.round(whole))} en línea recta, y
+                        solo llegar a las estaciones y salir de ellas suma lo
+                        mismo o más.
+                      </p>
                     ) : best.length || rest.length ? (
                       <>
+                        {distant.length > 0 && (
+                          <section className="gap">
+                            <p>
+                              <b>
+                                {distant
+                                  .map(
+                                    ({ leg, end }) =>
+                                      metresText(leg.straight!) +
+                                      (end ? " desde " : " hasta ") +
+                                      leg.station.name,
+                                  )
+                                  .join(" y ")}
+                              </b>
+                              , en línea recta. Queda lejos para ir a pie y el
+                              tiempo no lo incluye.
+                              {!distant[0].end &&
+                                " La salida cuenta desde la estación."}
+                            </p>
+                          </section>
+                        )}
                         {!best.length && (
                           <h3>Ningún servicio publica horario a esa hora</h3>
                         )}

@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { connections, partial, plan } from "../apps/web/journey.ts";
+import {
+  connections,
+  far,
+  onFoot,
+  partial,
+  plan,
+} from "../apps/web/journey.ts";
 
 // A street along the equator. Each station has one entrance on it.
 const street = (stations, links = []) => {
@@ -59,7 +65,38 @@ test("a point without a mapped path keeps the closest station and says so", () =
   assert.ok(partial(trip));
   // The unknown walk adds no invented minutes.
   assert.equal(trip.time.walk, 1);
-  assert.deepEqual(connections(data, [1.0005, 0.02], true), []);
+});
+
+test("a point far from every station keeps the closest one as a separate stretch", () => {
+  const away = [1.0005, 0.02];
+  const [leg] = connections(data, away, true);
+  assert.equal(leg.station.id, "b");
+  assert.deepEqual(leg.point, away);
+  assert.ok(leg.straight > 2000 && far(leg));
+  const [trip] = plan(data, start, away).options;
+  // Neither the walk nor the total includes it.
+  assert.equal(partial(trip), false);
+  assert.equal(onFoot(trip), trip.start.walk.metres);
+  assert.equal(trip.time.walk, 1);
+  // Outside Lima there is nothing to offer.
+  assert.deepEqual(connections(data, [1, 2], true), []);
+});
+
+test("a trip that starts farther from its station than from its end is a detour", () => {
+  const west = [0, 0.05],
+    east = [0.02, 0.05];
+  const near = { id: "near", position: [0.02, 0] };
+  const search = (from, to) =>
+    plan(network([a, near], [{ stops: ["a", "near"] }]), from, to);
+  const { best, rest, detour } = search(west, east);
+  assert.deepEqual([...best, ...rest], []);
+  assert.equal(detour, true);
+  // Both ends share their closest station.
+  assert.equal(search(west, [0.001, 0.09]).detour, true);
+  assert.equal(search(west, "a").detour, true);
+  // No service in that direction is another matter.
+  assert.equal(search("near", "a").detour, false);
+  assert.equal(search("a", "near").detour, false);
 });
 
 test("the closest station leads and another one must save time", () => {

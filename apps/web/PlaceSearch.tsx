@@ -111,7 +111,7 @@ export default function PlaceSearch({
               <MapIcon size={20} />
               <span>
                 <b>Marcar un punto</b>
-                <small>Mueve el mapa hasta el lugar</small>
+                <small>En cualquier parte de Lima</small>
               </span>
             </button>
           )}

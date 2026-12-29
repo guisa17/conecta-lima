@@ -16,8 +16,17 @@ export function samePoint(a: Endpoint, b: Endpoint) {
   return p[0] === q[0] && p[1] === q[1];
 }
 // Without a mapped walk, a nearby station keeps only the straight distance.
-export type Leg = { station: Station; walk?: Walk; straight?: number };
+export type Leg = {
+  station: Station;
+  walk?: Walk;
+  straight?: number;
+  point?: Position;
+};
 const STRAIGHT_LIMIT = 1500;
+// From the farthest stations this still covers all of Lima.
+const LIMA = 45000;
+// Too long to walk. The passenger covers it by other means.
+export const far = (leg: Leg) => (leg.straight ?? 0) > STRAIGHT_LIMIT;
 // Stations compared at each end, closest on foot first.
 const COMPARED = 4;
 // Leaving the closest station must save at least this many minutes.
@@ -58,8 +67,14 @@ export function connections(
     .slice(0, COMPARED);
   if (legs.length) return legs;
   const [closest] = nearby(stations, position, 1);
-  return closest && closest.metres <= STRAIGHT_LIMIT
-    ? [{ station: closest.station, straight: closest.metres }]
+  return closest && closest.metres <= LIMA
+    ? [
+        {
+          station: closest.station,
+          straight: closest.metres,
+          point: position,
+        },
+      ]
     : [];
 }
 // Straight distance between both ends, to notice trips that are a walk.
@@ -72,11 +87,13 @@ export function apart(stations: Station[], a: Endpoint, b: Endpoint) {
   return p && q ? distance(p, q) : Infinity;
 }
 const order = { open: 0, later: 1, unknown: 2, closed: 3 };
+const unmapped = (leg: Leg) => leg.straight !== undefined && !far(leg);
+const reach = (leg: Leg) => leg.walk?.metres ?? leg.straight ?? 0;
 // Mapped walks plus the straight distances that replace the missing ones.
+// Stretches too long to walk stay apart.
 export const onFoot = (j: Journey) =>
-  j.metres + (j.start.straight ?? 0) + (j.end.straight ?? 0);
-export const partial = (j: Journey) =>
-  j.start.straight !== undefined || j.end.straight !== undefined;
+  [j.start, j.end].reduce((sum, leg) => sum + (far(leg) ? 0 : reach(leg)), 0);
+export const partial = (j: Journey) => unmapped(j.start) || unmapped(j.end);
 const midpoint = (j: Journey) =>
   (j.time.low + j.time.high) / 2 + (j.delay ?? 0);
 const state = (j: Journey) => order[j.service?.state ?? "open"];
@@ -142,7 +159,15 @@ export function plan(
   const transfers: Journey[] = [];
   const stations = new Map(data.stations.map((s) => [s.id, s]));
   if (typeof origin !== "string" && samePoint(origin, destination))
-    return { starts, ends, options, transfers, best: [], rest: [] };
+    return {
+      starts,
+      ends,
+      options,
+      transfers,
+      best: [],
+      rest: [],
+      detour: false,
+    };
   function check(route: Route, after: number) {
     if (!departure) return {};
     const board = shift(departure, after);
@@ -242,11 +267,11 @@ export function plan(
         }
       }
     }
-  // Walking to the bus and from it must beat walking all the way.
+  // Reaching the bus and leaving it must beat going all the way.
   const whole = apart(data.stations, origin, destination);
   const sensible = (j: Journey) => {
-    const walked = onFoot(j);
-    return !walked || walked < whole;
+    const outside = reach(j.start) + reach(j.end);
+    return !outside || outside < whole;
   };
   const closest = (j: Journey) => j.start === starts[0] && j.end === ends[0];
   const [reference] = [...options, ...transfers]
@@ -265,7 +290,22 @@ export function plan(
   // The closest stations lead when their services run.
   const lead = best.findIndex(closest);
   if (lead > 0) best.unshift(...best.splice(lead, 1));
-  return { starts, ends, options: kept, transfers: changes, best, rest };
+  // Both sides are rounded, so allow a small difference.
+  const detour =
+    !kept.length &&
+    !changes.length &&
+    !!starts.length &&
+    !!ends.length &&
+    reach(starts[0]) + reach(ends[0]) >= whole - 2;
+  return {
+    starts,
+    ends,
+    options: kept,
+    transfers: changes,
+    best,
+    rest,
+    detour,
+  };
 }
 const walkingMinutes = (leg: Leg) => Math.ceil((leg.walk?.metres ?? 0) / 75);
 export function range({ low, high }: Estimate) {
