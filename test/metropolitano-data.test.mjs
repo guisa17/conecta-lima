@@ -70,6 +70,6 @@ test("OpenStreetMap data covers every station inside Lima and carries its licens
     const [lon, lat] = located.get(id);
     assert.ok(lon > -77.2 && lon < -76.8 && lat > -12.3 && lat < -11.8, id);
     assert.ok(access[id].length, id);
-    assert.ok(walking[id].edges.length && walking[id].egress.edges.length, id);
+    assert.equal(walking.access[id].length, access[id].length, id);
   }
 });

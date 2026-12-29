@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { find, fold, nearby } from "../apps/web/places.ts";
+import {
+  address,
+  approximate,
+  find,
+  fold,
+  nearby,
+} from "../apps/web/places.ts";
 import { plan, samePoint } from "../apps/web/journey.ts";
 
 const places = [
@@ -20,19 +26,11 @@ test("search ignores accents, case, order and common abbreviations", () => {
   assert.deepEqual(labels(" . "), []);
 });
 
-const tree = [
-  [-77, -12, -1],
-  [-77, -12.001, 0],
+const stations = [
+  { id: "a", position: [-77, -12] },
+  { id: "b", position: [-77, -12.1] },
+  { id: "c", position: [-77, -12.05] },
 ];
-const station = (id, y) => ({
-  id,
-  name: id,
-  position: [-77, y],
-  access: [],
-  walking: { tree, edges: [[0, 1]] },
-  egress: { tree, edges: [[0, 1]] },
-});
-const stations = [station("a", -12), station("b", -12.1), station("c", -12.05)];
 
 test("nearby stations use the straight distance and come in order", () => {
   assert.deepEqual(
@@ -44,14 +42,56 @@ test("nearby stations use the straight distance and come in order", () => {
   );
 });
 
-test("a named spot snaps farther than a tap and reports the adjustment", () => {
-  const data = { stations: [stations[0]], routes: [] };
+test("an address query separates the street, the number and the block", () => {
+  assert.deepEqual(address("Av. Arequipa Nro. 2450, Lince"), {
+    street: "av arequipa",
+    number: 2450,
+    block: undefined,
+  });
+  assert.deepEqual(address("arequipa cuadra 24"), {
+    street: "arequipa",
+    number: 2450,
+    block: 24,
+  });
+  for (const text of ["Av. 28 de Julio", "Calle Schell", "2450", ""])
+    assert.equal(address(text), undefined, text);
+});
+
+test("a missing number sits between its known neighbours", () => {
+  const known = [
+    ["Avenida Uno 100", "", [-77, -12]],
+    ["Bodega", "Avenida Uno 200 · Lince", [-77, -12.0009]],
+    // The same name in another district.
+    ["Avenida Uno 110", "", [-77.05, -12]],
+    ["Colegio No. 150", "", [-77.09, -12]],
+  ];
+  const [first, second, ...none] = approximate(known, "av uno 150 lince");
+  assert.equal(first.label, "Avenida Uno 150");
+  assert.equal(first.estimated, "entre los números 100 y 200");
+  assert.ok(Math.abs(first.position[1] + 12.00045) < 1e-9);
+  assert.equal(second.estimated, "cerca del número 110");
+  assert.deepEqual(none, []);
+  assert.deepEqual(approximate(known, "av uno 900"), []);
+  assert.deepEqual(approximate(known, "colegio 150"), []);
+});
+
+test("a named spot reports how far it is from the walking network", () => {
+  const data = {
+    stations: [stations[0]],
+    routes: [],
+    walking: {
+      nodes: [
+        [-77, -12],
+        [-77, -12.001],
+      ],
+      edges: [[0, 1, 3]],
+      access: { a: [0] },
+    },
+  };
   const off = [-77 + 30 / 108800, -12.0005];
-  const spot = { position: off, label: "Bodega", tolerance: 40 };
-  assert.equal(plan(data, off, "b").starts.length, 0);
+  const spot = { position: off, label: "Bodega" };
   const [start] = plan(data, spot, "b").starts;
   assert.equal(Math.round(start.walk.adjustment), 30);
-  assert.equal(plan(data, { ...spot, tolerance: 20 }, "b").starts.length, 0);
   assert.equal(samePoint(spot, off), true);
   assert.equal(samePoint(spot, "a"), false);
 });

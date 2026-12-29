@@ -1,6 +1,6 @@
 import { direct, type Station, type Route, type Network } from "./network.ts";
-import type { Spot } from "./places.ts";
-import { walkFrom, type Walk, type Position } from "./walking.ts";
+import { nearby, type Spot } from "./places.ts";
+import { distance, walksFrom, type Walk, type Position } from "./walking.ts";
 import { compatibleDays, estimate, type Estimate } from "./timing.ts";
 import {
   minutes,
@@ -12,10 +12,16 @@ import {
 export type Endpoint = string | Position | Spot;
 export function samePoint(a: Endpoint, b: Endpoint) {
   if (typeof a === "string" || typeof b === "string") return a === b;
-  const [p, q] = [a, b].map((e) => (Array.isArray(e) ? e : e.position));
+  const [p, q] = [positionOf(a), positionOf(b)];
   return p[0] === q[0] && p[1] === q[1];
 }
-export type Leg = { station: Station; walk?: Walk };
+// Without a mapped walk, a nearby station keeps only the straight distance.
+export type Leg = { station: Station; walk?: Walk; straight?: number };
+const STRAIGHT_LIMIT = 1500;
+// Stations compared at each end, closest on foot first.
+const COMPARED = 4;
+// Leaving the closest station must save at least this many minutes.
+const WORTH = 3;
 export type Journey = {
   start: Leg;
   end: Leg;
@@ -29,34 +35,48 @@ export type Journey = {
   delay?: number;
   transfer?: { at: string; next: Route; days: string[] };
 };
+const positionOf = (point: Position | Spot) =>
+  Array.isArray(point) ? point : point.position;
 export function connections(
-  stations: Station[],
+  { stations, walking }: Pick<Network, "stations" | "walking">,
   point: Endpoint,
   exit: boolean,
 ): Leg[] {
+  if (!point) return [];
   if (typeof point === "string")
     return stations
       .filter((s) => s.id === point)
       .map((station) => ({ station }));
-  const { position, tolerance = undefined } = Array.isArray(point)
-    ? { position: point }
-    : point;
-  const matches: Leg[] = [];
-  for (const station of stations) {
-    const graph = exit ? station.egress : station.walking;
-    if (!graph) continue;
-    const walk = walkFrom(graph, position, tolerance);
-    if (!walk) continue;
-    if (exit) walk.path.reverse();
-    matches.push({ station, walk });
-  }
-  // A tap must refer to the same piece of pavement across station graphs.
-  const nearest = Math.min(...matches.map((m) => m.walk!.adjustment));
-  return matches
-    .filter((m) => m.walk!.adjustment <= nearest + 0.01)
-    .sort((a, b) => a.walk!.metres - b.walk!.metres);
+  const position = positionOf(point);
+  const walks = walksFrom(walking, position, exit);
+  const legs = stations
+    .flatMap((station) => {
+      const walk = walks.get(station.id);
+      return walk ? [{ station, walk }] : [];
+    })
+    .sort((a, b) => a.walk.metres - b.walk.metres)
+    .slice(0, COMPARED);
+  if (legs.length) return legs;
+  const [closest] = nearby(stations, position, 1);
+  return closest && closest.metres <= STRAIGHT_LIMIT
+    ? [{ station: closest.station, straight: closest.metres }]
+    : [];
+}
+// Straight distance between both ends, to notice trips that are a walk.
+export function apart(stations: Station[], a: Endpoint, b: Endpoint) {
+  const [p, q] = [a, b].map((end) =>
+    typeof end === "string"
+      ? stations.find((s) => s.id === end)?.position
+      : positionOf(end),
+  );
+  return p && q ? distance(p, q) : Infinity;
 }
 const order = { open: 0, later: 1, unknown: 2, closed: 3 };
+// Mapped walks plus the straight distances that replace the missing ones.
+export const onFoot = (j: Journey) =>
+  j.metres + (j.start.straight ?? 0) + (j.end.straight ?? 0);
+export const partial = (j: Journey) =>
+  j.start.straight !== undefined || j.end.straight !== undefined;
 const midpoint = (j: Journey) =>
   (j.time.low + j.time.high) / 2 + (j.delay ?? 0);
 const state = (j: Journey) => order[j.service?.state ?? "open"];
@@ -116,8 +136,8 @@ export function plan(
   destination: Endpoint,
   departure?: Departure,
 ) {
-  const starts = connections(data.stations, origin, false);
-  const ends = connections(data.stations, destination, true);
+  const starts = connections(data, origin, false);
+  const ends = connections(data, destination, true);
   const options: Journey[] = [];
   const transfers: Journey[] = [];
   const stations = new Map(data.stations.map((s) => [s.id, s]));
@@ -222,15 +242,30 @@ export function plan(
         }
       }
     }
-  options.sort(compare);
-  transfers.sort(compare);
-  return {
-    starts,
-    ends,
-    options,
-    transfers,
-    ...undominated([...options, ...transfers]),
+  // Walking to the bus and from it must beat walking all the way.
+  const whole = apart(data.stations, origin, destination);
+  const sensible = (j: Journey) => {
+    const walked = onFoot(j);
+    return !walked || walked < whole;
   };
+  const closest = (j: Journey) => j.start === starts[0] && j.end === ends[0];
+  const [reference] = [...options, ...transfers]
+    .filter((j) => closest(j) && sensible(j))
+    .sort(compare);
+  const keep = (j: Journey) =>
+    sensible(j) &&
+    (closest(j) ||
+      !reference ||
+      state(j) < state(reference) ||
+      (state(j) === state(reference) &&
+        midpoint(j) <= midpoint(reference) - WORTH));
+  const kept = options.filter(keep).sort(compare),
+    changes = transfers.filter(keep).sort(compare);
+  const { best, rest } = undominated([...kept, ...changes]);
+  // The closest stations lead when their services run.
+  const lead = best.findIndex(closest);
+  if (lead > 0) best.unshift(...best.splice(lead, 1));
+  return { starts, ends, options: kept, transfers: changes, best, rest };
 }
 const walkingMinutes = (leg: Leg) => Math.ceil((leg.walk?.metres ?? 0) / 75);
 export function range({ low, high }: Estimate) {

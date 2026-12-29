@@ -1043,12 +1043,11 @@ aside {
   box-shadow: 0 1px 4px #0005;
   pointer-events: none;
 }
-.walking .lines > :not(.walk-path, .walk-network, circle) {
+.walking .lines > :not(.walk-path, circle) {
   display: none;
 }
-.walk-network {
-  stroke: var(--route);
-  opacity: 0.8;
+.dots.street {
+  opacity: 0.55;
 }
 .crosshair {
   position: absolute;

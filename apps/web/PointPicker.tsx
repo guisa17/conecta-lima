@@ -19,9 +19,9 @@ export default function PointPicker({
   cancel: () => void;
 }) {
   const stations = data.stations.filter(
-    (s) => (exit ? s.egress : s.walking)?.edges.length,
+    (s) => data.walking.access[s.id]?.length,
   );
-  const original = connections(stations, value, exit)[0]?.station;
+  const original = connections(data, value, exit)[0]?.station;
   const [area, setArea] = useState(
     original ??
       stations.find((s) => s.id === (exit ? "balta" : "matellini")) ??
@@ -35,20 +35,16 @@ export default function PointPicker({
   useEffect(() => {
     if (!map) return;
     map.resize();
-    const graph = (exit ? area.egress : area.walking)!;
-    const [a, b] = graph.edges[0];
-    const x = (graph.tree[a][0] + graph.tree[b][0]) / 2;
-    const y = (graph.tree[a][1] + graph.tree[b][1]) / 2;
     const center: Position =
       area !== original || typeof value === "string"
-        ? [x, y]
+        ? area.position
         : Array.isArray(value)
           ? value
           : value.position;
     map.jumpTo({ center, zoom: 17 });
-  }, [map, area, original, value, exit]);
+  }, [map, area, original, value]);
   function choose(pos: Position) {
-    if (!connections(stations, pos, exit).length) {
+    if (!connections(data, pos, exit).length) {
       setGap(true);
       return;
     }
@@ -63,24 +59,6 @@ export default function PointPicker({
       map.off("click", tap);
     };
   });
-  const lines: string[] = [];
-  if (map) {
-    const bounds = map.getBounds();
-    for (const station of stations) {
-      const graph = (exit ? station.egress : station.walking)!;
-      const projected = graph.tree.map(([x, y]) =>
-        bounds.contains([x, y]) ? map.project([x, y]) : null,
-      );
-      for (const [a, b] of graph.edges) {
-        if (!projected[a] && !projected[b]) continue;
-        const p =
-          projected[a] ?? map.project([graph.tree[a][0], graph.tree[a][1]]);
-        const q =
-          projected[b] ?? map.project([graph.tree[b][0], graph.tree[b][1]]);
-        lines.push("M" + p.x + "," + p.y + "L" + q.x + "," + q.y);
-      }
-    }
-  }
   return (
     <>
       <label className="area-select">
@@ -103,15 +81,6 @@ export default function PointPicker({
       </label>
       <div className="point-map">
         <div className="tiles" ref={host} />
-        <svg width="100%" height="100%" aria-hidden="true">
-          <path
-            d={lines.join("")}
-            stroke="var(--blue)"
-            strokeWidth={3.5}
-            strokeLinecap="round"
-            fill="none"
-          />
-        </svg>
         <span aria-hidden="true" className="crosshair" />
         {data.pilot && (
           <small className="point-credit">
@@ -137,8 +106,8 @@ export default function PointPicker({
         {simple
           ? "Mapa no disponible. Elige una estación."
           : gap
-            ? "Fuera de cobertura. Toca un tramo azul."
-            : "Toca un tramo azul o mueve el mapa y usa el centro."}
+            ? "Ese punto queda lejos de las estaciones. Prueba otro."
+            : "Toca el mapa o muévelo y usa el centro."}
       </p>
       <div className="point-actions">
         <button onClick={cancel}>Cancelar</button>

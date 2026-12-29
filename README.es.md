@@ -8,7 +8,7 @@ Proyecto de investigación abierta y planificador de viajes para el transporte p
 
 **[Abrir la app](https://guisa17.github.io/conecta-lima/)** · Piloto independiente, no oficial de la ATU. Los horarios y accesos están por confirmar.
 
-**Explorador móvil · Alfa.** Elige dos estaciones en el mapa o en la lista, busca un lugar o una calle sin conexión, o mira las estaciones cercanas y su tiempo a pie. Luego compara la duración estimada de viajes directos o con un transbordo, con las caminatas por la [red peatonal](docs/walking.md). **Servicios** reúne todos los servicios con su horario e indica cuáles operan ahora según lo publicado. Abre el itinerario para revisar las caminatas antes y después del viaje en bus. Usa [datos reales por confirmar](data/metropolitano/README.md) tomados de las fichas de la ATU y de OpenStreetMap. Las líneas siguen las vías de buses registradas en OpenStreetMap y pueden diferir del recorrido real. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
+**Explorador móvil · Alfa.** Elige dos estaciones en el mapa o en la lista, busca una dirección o un lugar sin conexión, o mira las estaciones cercanas y su tiempo a pie. Luego compara la duración estimada de viajes directos o con un transbordo, con las [caminatas por caminos y calles registrados](docs/walking.md). **Servicios** reúne todos los servicios con su horario e indica cuáles operan ahora según lo publicado. Abre el itinerario para revisar las caminatas antes y después del viaje en bus. Usa [datos reales por confirmar](data/metropolitano/README.md) tomados de las fichas de la ATU y de OpenStreetMap. Las líneas siguen las vías de buses registradas en OpenStreetMap y pueden diferir del recorrido real. Consulta la [auditoría de fuentes](docs/metropolitano-audit.md) y el [modelo de datos](docs/service-patterns.md).
 
 <p>
   <img src="docs/explorer.png" width="265" alt="Mapa de la red para elegir dos estaciones" />
@@ -17,7 +17,7 @@ Proyecto de investigación abierta y planificador de viajes para el transporte p
 
 Para instalarla, abre el enlace en tu celular. En Chrome para Android, usa el menú y **Instalar app** o **Agregar a la pantalla principal**. En Safari para iPhone, usa **Compartir** y **Agregar a inicio**. Tras la primera carga también funciona sin conexión. Tu ubicación se lee solo cuando tocas el botón, y la app no la guarda ni la envía.
 
-Los caminos peatonales cubren parte del corredor. Fuera de ellos, la app lo avisa y ofrece estaciones cercanas. La [comprobación en campo](docs/field-check.md) está pendiente.
+Las caminatas parten de la estación más cercana. La app marca las calles sin vereda registrada y las direcciones ubicadas entre números conocidos. La [comprobación en campo](docs/field-check.md) está pendiente.
 
 La investigación estudiará las colas y los flujos de pasajeros, simulará la demanda de viajes y comparará cambios operativos con inversiones en infraestructura propuestas. Se distinguirán las observaciones, las estimaciones y las simulaciones.
 

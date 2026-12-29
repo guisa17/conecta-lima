@@ -8,7 +8,7 @@ An open research project and journey planner for Lima’s public transport, star
 
 **[Open the app](https://guisa17.github.io/conecta-lima/)** · Independent pilot, not an official ATU service. Hours and entrances are still to be confirmed.
 
-**Mobile explorer · Alpha.** Pick two stations on the map or in the list, search a place or street offline, or see the stations near you with their walking time. Then compare direct and one-transfer trips with estimated durations, including walks on [mapped paths](docs/walking.md). **Servicios** lists every service with its hours and shows which ones run now by the published schedule. Open the itinerary to inspect the walks before and after the bus ride. It uses [real but unconfirmed data](data/metropolitano/README.md) read from ATU service cards and OpenStreetMap. Lines follow the bus lanes mapped in OpenStreetMap and may differ from the actual path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
+**Mobile explorer · Alpha.** Pick two stations on the map or in the list, search an address or place offline, or see the stations near you with their walking time. Then compare direct and one-transfer trips with estimated durations, including [walks on mapped paths and streets](docs/walking.md). **Servicios** lists every service with its hours and shows which ones run now by the published schedule. Open the itinerary to inspect the walks before and after the bus ride. It uses [real but unconfirmed data](data/metropolitano/README.md) read from ATU service cards and OpenStreetMap. Lines follow the bus lanes mapped in OpenStreetMap and may differ from the actual path. See the [source audit](docs/metropolitano-audit.md) and [data model](docs/service-patterns.md).
 
 <p>
   <img src="docs/explorer.png" width="265" alt="Network map to choose two stations" />
@@ -17,7 +17,7 @@ An open research project and journey planner for Lima’s public transport, star
 
 To install it, open the link on your phone. In Chrome on Android, use the menu and **Install app** or **Add to Home screen**. In Safari on iPhone, use **Share** and **Add to Home Screen**. After the first load it also works offline. Your location is read only when you tap the button, and the app neither stores nor sends it.
 
-Walking paths cover part of the corridor. Outside them the app says so and offers nearby stations. The [field check](docs/field-check.md) is pending.
+Walks start from the closest station. The app marks streets without a mapped sidewalk and addresses placed between known numbers. The [field check](docs/field-check.md) is pending.
 
 The research track will study queues and passenger flows, simulate travel demand and compare operational changes with proposed infrastructure investments. Observations, estimates and simulations will be labeled separately.
 

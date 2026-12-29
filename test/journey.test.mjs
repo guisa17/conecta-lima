@@ -1,29 +1,34 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { plan, connections } from "../apps/web/journey.ts";
+import { connections, partial, plan } from "../apps/web/journey.ts";
 
-const graph = (x, y = 0) => ({
-  tree: [
-    [x, y, -1],
-    [x + 0.001, y, 0],
-  ],
-  edges: [[1, 0]],
-});
-const stations = [
-  { id: "a", position: [0, 0], walking: graph(0) },
-  { id: "b", position: [1, 0], egress: graph(1) },
-];
-const data = {
-  stations: [...stations, { id: "c", position: [0.0001, 0] }],
-  routes: [
-    { stops: ["a", "c", "b"] },
-    { stops: ["b", "a"] },
-    { stops: ["a", "b"] },
-  ],
+// A street along the equator. Each station has one entrance on it.
+const street = (stations, links = []) => {
+  const nodes = stations.flatMap(({ position: [x, y] }) => [
+    [x, y],
+    [x + 0.001, y],
+  ]);
+  return {
+    nodes,
+    edges: [...stations.map((_, i) => [2 * i, 2 * i + 1, 3]), ...links],
+    access: Object.fromEntries(stations.map((s, i) => [s.id, [2 * i]])),
+  };
 };
+const network = (stations, routes, links) => ({
+  stations,
+  routes,
+  walking: street(stations, links),
+});
+const a = { id: "a", position: [0, 0] },
+  b = { id: "b", position: [1, 0] },
+  c = { id: "c", position: [0.5, 0] };
+const data = network(
+  [a, b, c],
+  [{ stops: ["a", "c", "b"] }, { stops: ["b", "a"] }, { stops: ["a", "b"] }],
+);
 const start = [0.0002, 0],
   end = [1.0005, 0];
-test("a single itinerary joins two directed walks and ordered stops", () => {
+test("a single itinerary joins two walks and ordered stops", () => {
   const { options } = plan(data, start, end);
   assert.deepEqual(
     options.map((o) => o.segments),
@@ -34,30 +39,60 @@ test("a single itinerary joins two directed walks and ordered stops", () => {
   assert.deepEqual(first.start.walk.path.at(-1), [0, 0]);
   assert.deepEqual(first.end.walk.path, [[1, 0], end]);
   assert.equal(Math.round(first.metres), 76);
-  assert.deepEqual(plan(data, end, start).options, []);
-  assert.deepEqual(plan(data, start, [1.0005, 0.001]).options, []);
+  assert.equal(plan(data, end, start).options.length, 1);
   assert.equal(plan(data, "a", end).options[0].metres, first.end.walk.metres);
   assert.equal(plan(data, "a", "b").options[0].metres, 0);
+  assert.deepEqual(plan(data, start, [...start]).options, []);
 });
-test("do not jump to a nearby parallel path or recommend a trip to the same point", () => {
-  const parallel = {
-    id: "c",
-    position: [0.0001, 0],
-    walking: graph(0.0001, 0.00005),
-  };
+
+test("a point without a mapped path keeps the closest station and says so", () => {
+  const off = [1.0005, 0.001];
   assert.deepEqual(
-    connections([...stations, parallel], start, false).map((s) => s.station.id),
-    ["a"],
+    connections(data, off, true).map((leg) => [
+      leg.station.id,
+      leg.walk,
+      leg.straight,
+    ]),
+    [["b", undefined, 124]],
   );
-  const shared = {
-    id: "c",
-    position: [0.0001, 0],
-    walking: graph(0.0001),
-    egress: graph(0),
-  };
-  const network = { ...data, stations: [...stations, shared] };
-  assert.equal(plan(network, start, end).options[0].start.station.id, "c");
-  assert.deepEqual(plan(network, start, [...start]).options, []);
+  const [trip] = plan(data, start, off).options;
+  assert.ok(partial(trip));
+  // The unknown walk adds no invented minutes.
+  assert.equal(trip.time.walk, 1);
+  assert.deepEqual(connections(data, [1.0005, 0.02], true), []);
+});
+
+test("the closest station leads and another one must save time", () => {
+  // The origin sits 100 m from "a" and 400 m from "near".
+  const near = { id: "near", position: [0.0045, 0] };
+  const far = { id: "far", position: [0.3, 0] };
+  const point = [0.0009, 0];
+  const search = (routes) =>
+    plan(network([a, near, far], routes, [[1, 2, 3]]), point, "far").best.map(
+      (j) => [j.start.station.id, !!j.transfer],
+    );
+  const direct = { service: "x", stops: ["near", "far"] };
+  assert.deepEqual(search([{ service: "y", stops: ["a", "far"] }, direct]), [
+    ["a", false],
+  ]);
+  assert.deepEqual(search([direct]), [["near", false]]);
+  // A change from the closest station costs more than the longer walk.
+  const week = { mon: { windows: [{ start: "05:00", end: "22:00" }] } };
+  const found = search([
+    { ...direct, week },
+    { service: "y", stops: ["a", "mid"], week },
+  ]);
+  assert.deepEqual(found, [["near", false]]);
+});
+
+test("a trip that walks as far as the whole way is not offered", () => {
+  const near = { id: "near", position: [0.002, 0] };
+  const { best, rest } = plan(
+    network([a, near], [{ stops: ["a", "near"] }], [[1, 2, 3]]),
+    [0.0009, 0],
+    [0.0011, 0],
+  );
+  assert.deepEqual([...best, ...rest], []);
 });
 
 test("a same-station change joins both walks, counts two waits and rejects incompatible calendars", () => {
@@ -65,16 +100,11 @@ test("a same-station change joins both walks, counts two waits and rejects incom
   const week = window("05:00", "21:00");
   const first = { service: "one", stops: ["a", "c"], week };
   const second = { service: "two", stops: ["c", "b"], week };
-  const network = {
-    ...data,
-    stations: [
-      stations[0],
-      { id: "c", position: [0.01, 0] },
-      { id: "b", position: [0.02, 0], egress: graph(0.02) },
-    ],
-    routes: [first, second],
-  };
-  const search = () => plan(network, start, [0.0205, 0]);
+  const nearby = network(
+    [a, { id: "c", position: [0.01, 0] }, { id: "b", position: [0.02, 0] }],
+    [first, second],
+  );
+  const search = () => plan(nearby, start, [0.0205, 0]);
   const { options, transfers } = search();
   assert.equal(options.length, 0);
   assert.equal(transfers.length, 1);

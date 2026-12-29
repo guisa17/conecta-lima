@@ -26,8 +26,11 @@ import StationList, { type Near } from "./StationList";
 import Badge from "./Badge";
 import { fromDevice, locate, metresText, nearby, type Spot } from "./places";
 import {
+  apart,
   connections,
   interchangeable,
+  onFoot,
+  partial,
   plan,
   range,
   samePoint,
@@ -208,12 +211,30 @@ function App({ data }: { data: Network }) {
   const rows = useMemo(() => corridor(data), [data]);
   const near = useMemo((): Near[] => {
     if (!here) return [];
-    const walks = connections(stations, here, false);
-    return nearby(stations, here.position, 4).map((item) => ({
-      ...item,
-      walk: walks.find((w) => w.station === item.station)?.walk,
-    }));
+    const walks = connections(data, here, false);
+    return nearby(stations, here.position, 4)
+      .map((item) => ({
+        ...item,
+        walk: walks.find((w) => w.station === item.station)?.walk,
+      }))
+      .sort(
+        (a, b) =>
+          (a.walk?.metres ?? Infinity) - (b.walk?.metres ?? Infinity) ||
+          a.metres - b.metres,
+      );
   }, [here, stations]);
+  const viaClosest = (j: Journey) =>
+    j.start.station === starts[0]?.station &&
+    j.end.station === ends[0]?.station;
+  const nearest = best.some(viaClosest);
+  // Too close for a bus.
+  const whole = a && b ? apart(stations, a, b) : Infinity;
+  const tooClose =
+    !gaps.length &&
+    !samePoint(a, b) &&
+    !best.length &&
+    !rest.length &&
+    whole < 2000;
   const withWalk = typeof a !== "string" || typeof b !== "string";
   const start = trip[0] ?? route.stops[0],
     end = trip[1] ?? route.stops.at(-1)!;
@@ -414,7 +435,10 @@ function App({ data }: { data: Network }) {
       >
         <span>
           <span className="lead">
-            <b className="duration">{range(j.time)}</b>
+            <b className="duration">
+              {range(j.time)}
+              {partial(j) && " + caminata"}
+            </b>
             {badges(j)}
           </span>
           <span>
@@ -438,7 +462,13 @@ function App({ data }: { data: Network }) {
           {withWalk && (
             <small>
               {j.start.station.name} → {j.end.station.name} ·{" "}
-              {Math.round(j.metres)} m a pie
+              {metresText(Math.round(onFoot(j)))} a pie
+              {partial(j) && ", en parte en línea recta"}
+            </small>
+          )}
+          {nearest && !viaClosest(j) && (
+            <small className="faster">
+              Caminas más, pero llegas antes que por la estación más cercana
             </small>
           )}
           {j.service && j.service.state !== "open" && (
@@ -498,8 +528,26 @@ function App({ data }: { data: Network }) {
   };
   const walkRow = (part: "start" | "end") => {
     const item = journey?.[part];
+    if (item?.straight !== undefined)
+      return (
+        <div className="walk-leg">
+          <Footprints size={18} />
+          <span>
+            <b>
+              {part === "start"
+                ? "Origen → " + item.station.name
+                : item.station.name + " → Destino"}
+            </b>
+            <small>
+              {metresText(item.straight)} en línea recta. No hay un camino
+              registrado, así que el tiempo total no incluye este tramo.
+            </small>
+          </span>
+        </div>
+      );
     if (!item?.walk) return null;
     const w = item.walk;
+    const guessed = [a, b][part === "start" ? 0 : 1];
     return (
       <button
         className="walk-leg"
@@ -520,7 +568,17 @@ function App({ data }: { data: Network }) {
             {Math.round(w.metres)} m a pie · {walkingTime(w.metres)} ·{" "}
             {part === "start" ? "Acceso" : "Salida"} {w.index + 1} por confirmar
           </small>
-          {w.adjustment >= 1 && (
+          {w.streetMetres >= 1 && (
+            <small>
+              {Math.round(w.streetMetres)} m por calles sin vereda registrada
+            </small>
+          )}
+          {typeof guessed === "object" &&
+            "estimated" in guessed &&
+            guessed.estimated && (
+              <small>Dirección aproximada, {guessed.estimated}</small>
+            )}
+          {w.adjustment >= 15 && (
             <small>Punto ajustado {Math.round(w.adjustment)} m</small>
           )}
         </span>
@@ -588,7 +646,7 @@ function App({ data }: { data: Network }) {
                     height="28"
                   />
                   <span>
-                    Lugar, calle o estación
+                    Dirección, lugar o estación
                     {offline && <small>Sin conexión · Datos locales</small>}
                   </span>
                   <Search size={20} />
@@ -635,6 +693,7 @@ function App({ data }: { data: Network }) {
         )}
         <div inert={expanded} className="mapFrame">
           <MapView
+            walking={data.walking}
             network={
               home && !preview
                 ? {
@@ -832,9 +891,8 @@ function App({ data }: { data: Network }) {
                               ? "El punto elegido"
                               : value.label}
                           </b>{" "}
-                          queda fuera de la cobertura peatonal. No hay una
-                          caminata registrada {end ? "desde" : "hasta"} una
-                          estación. Puedes usar una cercana, en línea recta:
+                          queda lejos de las estaciones para ir a pie. Las más
+                          cercanas, en línea recta:
                         </p>
                         {nearby(
                           stations,
@@ -851,6 +909,11 @@ function App({ data }: { data: Network }) {
                     ))}
                     {gaps.length ? null : samePoint(a, b) ? (
                       <p>Elige un origen y un destino distintos.</p>
+                    ) : tooClose ? (
+                      <p>
+                        Tu destino está a {metresText(Math.round(whole))} en
+                        línea recta. A esa distancia conviene ir a pie.
+                      </p>
                     ) : best.length || rest.length ? (
                       <>
                         {!best.length && (
@@ -1117,11 +1180,7 @@ function App({ data }: { data: Network }) {
                 setEnd(modal === "Buscar origen" ? 0 : 1, value);
               }}
               mark={
-                stations.some(
-                  (s) =>
-                    (modal === "Buscar origen" ? s.walking : s.egress)?.edges
-                      .length,
-                )
+                data.walking.edges.length
                   ? () =>
                       open(
                         modal === "Buscar origen"
@@ -1152,13 +1211,14 @@ function App({ data }: { data: Network }) {
                 Sin información en tiempo real.
               </p>
               <p>
-                La caminata usa caminos registrados, puede incluir escaleras y
-                estima 75 m por minuto. Comprueba los cruces y el acceso. La
-                línea del bus sigue la vía registrada en OpenStreetMap y puede
-                diferir del recorrido real. Al elegir una parada puedes ver
-                posibles accesos peatonales. Son puntos aproximados. La
-                apertura, la accesibilidad y el andén están por confirmar.
-                Algunos sentidos se deducen de una ficha compartida.
+                La caminata usa caminos y calles registrados, puede incluir
+                escaleras y estima 75 m por minuto. En el mapa, los puntos
+                claros son calles sin vereda registrada. Comprueba los cruces y
+                el acceso. La línea del bus sigue la vía registrada en
+                OpenStreetMap y puede diferir del recorrido real. Al elegir una
+                parada puedes ver posibles accesos peatonales. Son puntos
+                aproximados. La apertura, la accesibilidad y el andén están por
+                confirmar. Algunos sentidos se deducen de una ficha compartida.
               </p>
               {route.link && (
                 <a href={route.link} target="_blank" rel="noreferrer">

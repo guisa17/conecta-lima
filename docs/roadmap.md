@@ -37,6 +37,7 @@ These targets depend on evidence and data availability.
 - [x] Draw services along the mapped bus lanes ([PR 37](https://github.com/guisa17/conecta-lima/pull/37)).
 - [x] Start from the network map to choose two stations, and list every service with its hours.
 - [x] Redesign the interface around the map, with nearby stations and grouped trip options.
+- [x] Plan between addresses, with walks on streets and approximate house numbers.
 - [ ] Confirm entrances, platforms, directions and service hours in the field, starting with Matellini ↔ Balta. This depends on the maintainer.
 
 ## First research question

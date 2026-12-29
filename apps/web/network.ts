@@ -4,8 +4,6 @@ export type Access = {
   metres: number;
 };
 export type Station = {
-  egress?: import("./walking").WalkingGraph;
-  walking?: import("./walking").WalkingGraph;
   access: Access[];
   id: string;
   name: string;
@@ -33,6 +31,7 @@ export type Network = {
   validity: { from: string; through: string };
   stations: Station[];
   routes: Route[];
+  walking: import("./walking").WalkingNetwork;
 };
 // The short name on the badge.
 export function code(r: Route) {
