@@ -184,6 +184,12 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
   await page.getByRole("button", { name: "Cerrar" }).tap();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const drag = async (distance: number) => {
+    // A handle that is still moving would leave the pointer behind.
+    await page
+      .locator("aside")
+      .evaluate((el) =>
+        Promise.allSettled(el.getAnimations().map((a) => a.finished)),
+      );
     const box = (await handle.boundingBox())!;
     const y = box.y + box.height / 2;
     await page.mouse.move(190, y);
