@@ -21,31 +21,50 @@ export default function PointPicker({
   const stations = data.stations.filter(
     (s) => data.walking.access[s.id]?.length,
   );
-  const original = connections(data, value, exit)[0]?.station;
-  const [area, setArea] = useState(
-    original ??
-      stations.find((s) => s.id === (exit ? "balta" : "matellini")) ??
-      (exit ? stations.at(-1)! : stations[0]),
-  );
-  const [gap, setGap] = useState(false);
+  const current: Position | undefined =
+    typeof value === "string"
+      ? stations.find((s) => s.id === value)?.position
+      : Array.isArray(value)
+        ? value
+        : value.position;
+  // "" keeps the current point, "all" shows the city, the rest are stations.
+  const [area, setArea] = useState(current ? "" : "all");
+  const [status, setStatus] = useState<"" | "outside" | "closer">("");
+  const middle = (axis: 0 | 1) => {
+    const values = stations.map((s) => s.position[axis]);
+    return (Math.min(...values) + Math.max(...values)) / 2;
+  };
+  const city: Position = [middle(0), middle(1)];
   const { host, map, simple } = useBasemap(
-    area.position,
+    current ?? city,
     data.pilot && !fromDevice(value),
+    true,
   );
   useEffect(() => {
     if (!map) return;
     map.resize();
-    const center: Position =
-      area !== original || typeof value === "string"
-        ? area.position
-        : Array.isArray(value)
-          ? value
-          : value.position;
-    map.jumpTo({ center, zoom: 17 });
-  }, [map, area, original, value]);
+    if (area === "all") map.jumpTo({ center: city, zoom: 10.5 });
+    else
+      map.jumpTo({
+        center: stations.find((s) => s.id === area)?.position ?? current,
+        zoom: 17,
+      });
+  }, [map, area, value]);
   function choose(pos: Position) {
     if (!connections(data, pos, exit).length) {
-      setGap(true);
+      setStatus("outside");
+      return;
+    }
+    // A finger covers whole blocks from afar. Zoom in first.
+    if (map!.getZoom() < 14) {
+      setStatus("closer");
+      map!.easeTo({
+        center: pos,
+        zoom: 16,
+        duration: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 0
+          : 380,
+      });
       return;
     }
     save(pos);
@@ -64,12 +83,14 @@ export default function PointPicker({
       <label className="area-select">
         Acercar el mapa a
         <select
-          value={area.id}
+          value={area}
           onChange={(e) => {
-            setGap(false);
-            setArea(stations.find((s) => s.id === e.target.value)!);
+            setStatus("");
+            setArea(e.target.value);
           }}
         >
+          {current && <option value="">Punto actual</option>}
+          <option value="all">Toda Lima</option>
           {[...stations]
             .sort((a, b) => a.name.localeCompare(b.name, "es"))
             .map((s) => (
@@ -105,9 +126,11 @@ export default function PointPicker({
       <p role="status">
         {simple
           ? "Mapa no disponible. Elige una estación."
-          : gap
-            ? "Ese punto queda lejos de las estaciones. Prueba otro."
-            : "Toca el mapa o muévelo y usa el centro."}
+          : status === "outside"
+            ? "Ese punto queda fuera de Lima. Prueba otro."
+            : status === "closer"
+              ? "Ahora toca el punto exacto o usa el centro."
+              : "Toca cualquier punto de Lima o mueve el mapa y usa el centro."}
       </p>
       <div className="point-actions">
         <button onClick={cancel}>Cancelar</button>

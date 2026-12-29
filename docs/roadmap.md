@@ -38,6 +38,8 @@ These targets depend on evidence and data availability.
 - [x] Start from the network map to choose two stations, and list every service with its hours.
 - [x] Redesign the interface around the map, with nearby stations and grouped trip options.
 - [x] Plan between addresses, with walks on streets and approximate house numbers.
+- [x] Accept any point of Lima on the map and show the long stretch to the station apart.
+- [ ] Search addresses and places across Lima, not only near the corridor.
 - [ ] Confirm entrances, platforms, directions and service hours in the field, starting with Matellini ↔ Balta. This depends on the maintainer.
 
 ## First research question

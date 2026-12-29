@@ -613,7 +613,10 @@ aside {
   background: var(--soft);
 }
 .gap p {
-  margin: 0 0 6px;
+  margin: 0;
+}
+.gap p + button {
+  margin-top: 6px;
 }
 .gap b {
   color: var(--ink);
@@ -752,6 +755,8 @@ aside {
   width: 100%;
 }
 .walk-leg {
+  display: flex;
+  align-items: center;
   width: 100%;
   min-height: 60px;
   padding: 10px 16px;

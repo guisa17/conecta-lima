@@ -17,7 +17,7 @@ An open research project and journey planner for Lima’s public transport, star
 
 To install it, open the link on your phone. In Chrome on Android, use the menu and **Install app** or **Add to Home screen**. In Safari on iPhone, use **Share** and **Add to Home Screen**. After the first load it also works offline. Your location is read only when you tap the button, and the app neither stores nor sends it.
 
-Walks start from the closest station. The app marks streets without a mapped sidewalk and addresses placed between known numbers. The [field check](docs/field-check.md) is pending.
+Walks start from the closest station. Any point of Lima works on the map. If its station is too far to walk, the app shows that stretch apart and leaves it out of the time. The app marks streets without a mapped sidewalk and addresses placed between known numbers. The [field check](docs/field-check.md) is pending.
 
 The research track will study queues and passenger flows, simulate travel demand and compare operational changes with proposed infrastructure investments. Observations, estimates and simulations will be labeled separately.
 

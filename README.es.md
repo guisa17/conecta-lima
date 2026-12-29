@@ -17,7 +17,7 @@ Proyecto de investigación abierta y planificador de viajes para el transporte p
 
 Para instalarla, abre el enlace en tu celular. En Chrome para Android, usa el menú y **Instalar app** o **Agregar a la pantalla principal**. En Safari para iPhone, usa **Compartir** y **Agregar a inicio**. Tras la primera carga también funciona sin conexión. Tu ubicación se lee solo cuando tocas el botón, y la app no la guarda ni la envía.
 
-Las caminatas parten de la estación más cercana. La app marca las calles sin vereda registrada y las direcciones ubicadas entre números conocidos. La [comprobación en campo](docs/field-check.md) está pendiente.
+Las caminatas parten de la estación más cercana. En el mapa sirve cualquier punto de Lima. Si su estación queda lejos para ir a pie, la app muestra ese tramo aparte y no lo suma al tiempo. La app marca las calles sin vereda registrada y las direcciones ubicadas entre números conocidos. La [comprobación en campo](docs/field-check.md) está pendiente.
 
 La investigación estudiará las colas y los flujos de pasajeros, simulará la demanda de viajes y comparará cambios operativos con inversiones en infraestructura propuestas. Se distinguirán las observaciones, las estimaciones y las simulaciones.
 

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { partial, plan } from "../apps/web/journey.ts";
+import { far, partial, plan } from "../apps/web/journey.ts";
 import { approximate } from "../apps/web/places.ts";
 import { distance } from "../apps/web/walking.ts";
 
@@ -32,6 +32,12 @@ function pairs(rows, count) {
   };
   return Array.from({ length: count }, () => [pick(), pick()]);
 }
+// Any spot in the city, most of them far from the corridor.
+const spots = Array.from({ length: 2000 }, (_, i) => [
+  "",
+  "",
+  [-77.15 + ((i * 0.6180339887) % 1) * 0.27, -12.22 + (i / 2000) * 0.36],
+]);
 const searches = [
   ["Stations · Weekday 08:00", stations, morning],
   ["Stations · Weekday 18:00", stations, { date: "2026-12-28", time: "18:00" }],
@@ -46,11 +52,18 @@ const searches = [
     ),
     morning,
   ],
+  ["Anywhere · Weekday 08:00", pairs(spots, 500), morning],
 ];
 for (const [label, ends, departure] of searches) {
   const counts = { direct: 0, transferOnly: 0, unserved: 0 };
   const between = typeof ends[0][0] === "string";
-  const walks = { closestLeads: 0, straightWalk: 0, sameOrTooClose: 0, far: 0 };
+  const walks = {
+    closestLeads: 0,
+    straightWalk: 0,
+    noUse: 0,
+    far: 0,
+    outside: 0,
+  };
   const all = [],
     shown = [];
   let slowest = 0;
@@ -68,8 +81,9 @@ for (const [label, ends, departure] of searches) {
           ? "transferOnly"
           : "unserved"
     ]++;
-    if (!starts.length || !exits.length) walks.far++;
-    else if (!best.length && !rest.length) walks.sameOrTooClose++;
+    if (!starts.length || !exits.length) walks.outside++;
+    else if (!best.length && !rest.length) walks.noUse++;
+    else if (far(starts[0]) || far(exits[0])) walks.far++;
     else if (partial(best[0] ?? rest[0])) walks.straightWalk++;
     if (best[0]?.start === starts[0] && best[0]?.end === exits[0])
       walks.closestLeads++;
@@ -100,7 +114,7 @@ for (const [label, ends, departure] of searches) {
     Math.round(slowest) + " ms",
   );
   // Almost every pair near the corridor must get a trip or a walk.
-  if (!between && counts.unserved - walks.sameOrTooClose > ends.length / 10)
+  if (!between && counts.unserved - walks.noUse > ends.length / 10)
     throw Error("Too many trips without an answer");
 }
 

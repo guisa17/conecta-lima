@@ -105,7 +105,19 @@ export default function MapView({
         ]
       : [];
   const here = network?.here;
+  // Ends without a mapped walk still need a place on the map.
+  const loose = (network ? [] : [journey?.start, journey?.end]).map(
+    (end) => (!walk && !active && end?.point) || undefined,
+  );
+  const chosen = network
+    ? network.ends.flatMap((end) =>
+        typeof end === "string"
+          ? []
+          : [Array.isArray(end) ? end : end.position],
+      )
+    : loose.flatMap((point) => (point ? [point] : []));
   const extrema = (axis: number) => [
+    ...(here ? [] : chosen).map((pos) => pos[axis]),
     ...(here
       ? [here, ...network.near.slice(0, 3).map((n) => n.station.position)]
       : points.map((s) => s.position)
@@ -442,6 +454,21 @@ export default function MapView({
             />
           ))}
         {map &&
+          loose.map(
+            (point, i) =>
+              point && (
+                <circle
+                  key={i}
+                  className="loose"
+                  {...at(map.project(point))}
+                  r="6"
+                  stroke="white"
+                  strokeWidth="2.5"
+                  fill={i ? "var(--pin)" : "var(--blue)"}
+                />
+              ),
+          )}
+        {map &&
           paths.map(({ walk, exit }) => {
             if (!walk) return null;
             const origin = map.project(exit ? walk.path.at(-1)! : walk.path[0]);
@@ -737,7 +764,12 @@ const dotted = (walk: Walk, map: GLMap) =>
   ));
 const at = ({ x, y }: { x: number; y: number }) => ({ cx: x, cy: y });
 
-export function useBasemap(initial: Position, remote: boolean) {
+// Place names show at every zoom when the map itself is the search.
+export function useBasemap(
+  initial: Position,
+  remote: boolean,
+  labelled = false,
+) {
   const host = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<GLMap>();
   const [simple, setSimple] = useState(false);
@@ -812,7 +844,7 @@ export function useBasemap(initial: Position, remote: boolean) {
         for (const layer of base.layers) {
           if (layer.type === "background")
             layer.paint = { ...layer.paint, "background-color": "#f2f3f4" };
-          if (layer.type === "symbol")
+          if (layer.type === "symbol" && !labelled)
             layer.minzoom = Math.max(13, layer.minzoom ?? 0);
           if (layer.type === "fill" && /water/.test(layer.id))
             layer.paint = { ...layer.paint, "fill-color": "#a5dcea" };
