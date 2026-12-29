@@ -44,7 +44,7 @@ export default function TripFields({
             >
               <i />
               <span className={text ? "" : "empty"}>
-                {text ?? (end ? "¿A dónde vas?" : "¿Desde dónde sales?")}
+                {text ?? (end ? "¿A dónde vas?" : "¿De dónde sales?")}
               </span>
             </button>
             {text && (

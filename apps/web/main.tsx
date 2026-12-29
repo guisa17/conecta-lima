@@ -2,30 +2,32 @@ import { useState, useRef, useMemo, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowLeft,
-  Clock3,
-  ArrowLeftRight,
-  ChevronDown,
+  ArrowUpDown,
+  BusFront,
   ChevronRight,
-  Info,
-  ListOrdered,
-  Route as RouteIcon,
-  BookOpen,
-  X,
   ExternalLink,
-  MapPin,
-  Check,
+  Footprints,
+  Info,
+  LocateFixed,
   Map as MapIcon,
+  MapPin,
+  Moon,
+  Search,
+  Sun,
+  X,
 } from "lucide-react";
-
-import { Moon, Sun } from "lucide-react";
 import { useSheet, type Level } from "./useSheet";
 import MapView from "./MapView";
 import PointPicker from "./PointPicker";
 import PlaceSearch from "./PlaceSearch";
 import TripFields from "./TripFields";
 import Library, { summarize } from "./Library";
-import { fromDevice, metresText, nearby } from "./places";
+import StationList, { type Near } from "./StationList";
+import Badge from "./Badge";
+import { fromDevice, locate, metresText, nearby, type Spot } from "./places";
 import {
+  connections,
+  interchangeable,
   plan,
   range,
   samePoint,
@@ -33,7 +35,15 @@ import {
   type Endpoint,
   type Journey,
 } from "./journey";
-import { code, hours, kind, track, type Network, type Route } from "./network";
+import {
+  corridor,
+  hours,
+  kind,
+  track,
+  type Network,
+  type Route,
+  type Station,
+} from "./network";
 import { limaNow, type Departure, type Service } from "./departure";
 import {
   dateText,
@@ -70,6 +80,7 @@ function serviceText({ state, from, name }: Service) {
   return "";
 }
 const none: [number, number][][] = [];
+const ignore = () => {};
 function App({ data }: { data: Network }) {
   const { routes, stations, pilot, validity } = data;
   const now = useLimaNow();
@@ -101,7 +112,8 @@ function App({ data }: { data: Network }) {
   const [active, setActive] = useState("");
   const [accessIndex, setAccessIndex] = useState(0);
   const [level, setLevel] = useState<Level>(1);
-  const sheet = useSheet(level, setLevel);
+  // Home shares the screen between the map and the list.
+  const sheet = useSheet(level, setLevel, home ? 0.46 : 0);
   const expanded = level === 2 && sheet.mobile;
   function expand(value: boolean) {
     setLevel(value ? 2 : 1);
@@ -119,7 +131,7 @@ function App({ data }: { data: Network }) {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", dark ? "#101b20" : "#f5f6f5");
+      ?.setAttribute("content", dark ? "#1f2023" : "#ffffff");
   }, [dark]);
   const [schedule, showSchedule] = useState(false);
   const [modal, open] = useState("");
@@ -130,8 +142,14 @@ function App({ data }: { data: Network }) {
   const [journey, setJourney] = useState<Journey>();
   const [leave, setLeave] = useState<Departure>();
   const [located, setLocated] = useState(false);
+  // The device position, to list the stations around it.
+  const [here, setHere] = useState<Spot>();
+  const [locating, setLocating] = useState(false);
+  const [problem, setProblem] = useState("");
   // Drop the remote map as soon as the device location is in use.
-  const nearDevice = fromDevice(a) || fromDevice(b);
+  const nearDevice = !!here || fromDevice(a) || fromDevice(b);
+  // Other second buses that serve the chosen trip equally well.
+  const [others, setOthers] = useState<Journey[]>([]);
   const shownDate = leave?.date ?? today;
   const [leg, setLeg] = useState<"start" | "end">();
   const [trip, setTrip] = useState<string[]>([]);
@@ -175,6 +193,27 @@ function App({ data }: { data: Network }) {
   ].flatMap(({ value, end, legs }) =>
     typeof value === "string" || legs.length ? [] : [{ value, end }],
   );
+  const groups = useMemo(
+    () => ({
+      best: interchangeable(best),
+      rest: interchangeable(rest),
+    }),
+    [best, rest],
+  );
+  // Compare at least three trips when their services run at that time.
+  const spare = groups.rest
+    .filter(([j]) => best.length && j.service?.state === "open")
+    .slice(0, Math.max(0, 3 - groups.best.length));
+  const more = groups.rest.filter((group) => !spare.includes(group));
+  const rows = useMemo(() => corridor(data), [data]);
+  const near = useMemo((): Near[] => {
+    if (!here) return [];
+    const walks = connections(stations, here, false);
+    return nearby(stations, here.position, 4).map((item) => ({
+      ...item,
+      walk: walks.find((w) => w.station === item.station)?.walk,
+    }));
+  }, [here, stations]);
   const withWalk = typeof a !== "string" || typeof b !== "string";
   const start = trip[0] ?? route.stops[0],
     end = trip[1] ?? route.stops.at(-1)!;
@@ -189,24 +228,36 @@ function App({ data }: { data: Network }) {
           ),
     [points, start, end, route, journey, stationsById],
   );
-  const line = useMemo(() => {
-    if (!transfer) return track(route, start, end, stationsById);
-    return [
-      ...track(route, start, transfer.at, stationsById),
-      ...track(transfer.next, transfer.at, end, stationsById),
-    ];
-  }, [route, start, end, transfer, stationsById]);
+  const lineOf = (r: Route, from: string, to: string, j?: Journey) =>
+    j?.transfer
+      ? [
+          ...track(r, from, j.transfer.at, stationsById),
+          ...track(j.transfer.next, j.transfer.at, to, stationsById),
+        ]
+      : track(r, from, to, stationsById);
+  const line = useMemo(
+    () => lineOf(route, start, end, journey),
+    [route, start, end, journey, stationsById],
+  );
+  // With both ends, home previews the first option on the map.
+  const first = home && a && b && !gaps.length ? best[0] : undefined;
+  const preview = useMemo(
+    () =>
+      first && {
+        journey: first,
+        points: first.stops.map((id) => stationsById.get(id)!),
+        line: lineOf(first.route, first.stops[0], first.stops.at(-1)!, first),
+      },
+    [first, stationsById],
+  );
   const times = hours(route);
-  // On a phone the visible map always belongs to the planner.
-  useEffect(() => {
-    if (home && sheet.mobile && level < 2) setTab("trip");
-  }, [home, sheet.mobile, level]);
   const scrolled = useRef(0);
   useEffect(() => {
     // The back gesture of the phone returns to the list, as the button does.
-    const back = () => {
-      setView("home");
-      setLevel(2);
+    const back = ({ state }: PopStateEvent) => {
+      setView(state?.view ?? "home");
+      setTab(state?.tab ?? "trip");
+      setLevel(state?.tab === "services" && !state.view ? 2 : 1);
       setActive("");
       setLeg(undefined);
       showSchedule(false);
@@ -221,28 +272,48 @@ function App({ data }: { data: Network }) {
   function setEnd(end: 0 | 1, value: Endpoint) {
     (end ? to : from)(value);
     scrolled.current = 0;
-    if (!value) setTarget(end);
-    else if (end ? a : b) {
-      setTarget(1);
-      expand(true);
-    } else setTarget(end ? 0 : 1);
+    list.current?.scrollTo(0, 0);
+    const other = end ? a : b;
+    setTarget(value && !other ? (end ? 0 : 1) : value ? 1 : end);
+    // Both ends show the trip on the map with its options below.
+    if (value && other) setLevel(1);
   }
-  function tapStation(id: string) {
-    setTab("trip");
-    if (id === a) setEnd(0, "");
-    else if (id === b) setEnd(1, "");
-    else setEnd(target, id);
+  function pickStation(value: string | Spot) {
+    if (value === a) setEnd(0, "");
+    else setEnd(target, value);
   }
-  function choose(r: Route, result?: Journey) {
+  function showNear() {
+    if (here) return setHere(undefined);
+    setProblem("");
+    setLocating(true);
+    locate()
+      .then(
+        (spot) => {
+          setHere(spot);
+          list.current?.scrollTo(0, 0);
+        },
+        (message: string) => setProblem(message),
+      )
+      .finally(() => setLocating(false));
+  }
+  function openServices() {
+    history.pushState({ tab: "services" }, "");
+    scrolled.current = 0;
+    setTab("services");
+    list.current?.scrollTo(0, 0);
+    expand(true);
+  }
+  function choose(r: Route, result?: Journey, group: Journey[] = []) {
     if (home) {
       scrolled.current = list.current?.scrollTop ?? 0;
-      history.pushState(null, "");
+      history.pushState({ view: "route", tab }, "");
       setView("route");
     }
     const segment = result
       ? [result.start.station.id, result.end.station.id]
       : [];
     setJourney(result);
+    setOthers(group);
     setLeave(result && departure);
     setLocated(!!result && (fromDevice(a) || fromDevice(b)));
     setLeg(undefined);
@@ -274,6 +345,7 @@ function App({ data }: { data: Network }) {
     if (modal) {
       dialog.current?.showModal();
       dialog.current?.scrollTo(0, 0);
+      dialog.current?.querySelector<HTMLElement>("input[type=search]")?.focus();
     } else dialog.current?.close();
   }, [modal]);
   const dates = (r: Route) => (
@@ -297,55 +369,133 @@ function App({ data }: { data: Network }) {
       ))}
     </>
   );
-  const row = (r: Route, result?: Journey) => (
-    <button
-      className="row"
-      key={[
-        r.id,
-        result?.transfer?.next.id,
-        result?.start.station.id,
-        result?.end.station.id,
-      ].join("/")}
-      onClick={() => choose(r, result)}
-    >
-      <span className="bus">{code(r)}</span>
+  const between = (segments: number) =>
+    segments < 2
+      ? "sin paradas intermedias"
+      : segments === 2
+        ? "1 parada intermedia"
+        : segments - 1 + " paradas intermedias";
+  const row = (r: Route) => (
+    <button className="row" key={r.id} onClick={() => choose(r)}>
+      <Badge route={r} />
       <span>
         <b>
-          {r.name}
-          {result?.transfer && " → " + result.transfer.next.name}
+          {name(r.stops[0])} → {name(r.stops.at(-1)!)}
         </b>
-        {result && (
-          <span className="duration">
-            ≈ {range(result.time)} ·{" "}
-            {result.transfer
-              ? "Cambio en " + name(result.transfer.at)
-              : "Directo"}
-          </span>
-        )}
-        {result && withWalk && (
-          <small>
-            {result.start.station.name} → {result.end.station.name} ·{" "}
-            {Math.round(result.metres)} m a pie
-          </small>
-        )}
-        <small>
-          {result?.transfer
-            ? result.segments + " tramos"
-            : result
-              ? result.segments +
-                " tramos · " +
-                (hours(r)
-                  .map((t) => t.day + " " + t.text)
-                  .join(" · ") || "Sin horario")
-              : name(r.stops[0]) + " → " + name(r.stops.at(-1)!)}
-        </small>
-        {result?.service && result.service.state !== "open" && (
-          <small className="suspended">{serviceText(result.service)}</small>
-        )}
+        <small>{r.stops.length} paradas</small>
       </span>
-      {r.id === route.id && !result ? <Check /> : <ChevronRight />}
+      <ChevronRight size={18} />
     </button>
   );
+  const badges = (j: Journey) => (
+    <span className="badges">
+      <Badge route={j.route} />
+      {j.transfer && (
+        <>
+          <ChevronRight size={14} />
+          <Badge route={j.transfer.next} />
+        </>
+      )}
+    </span>
+  );
+  const option = (group: Journey[]) => {
+    const [j] = group;
+    const { transfer } = j;
+    return (
+      <button
+        className={"row option" + (j === first ? " shown" : "")}
+        key={[
+          j.route.id,
+          transfer?.next.id,
+          j.start.station.id,
+          j.end.station.id,
+        ].join("/")}
+        onClick={() => choose(j.route, j, group)}
+      >
+        <span>
+          <span className="lead">
+            <b className="duration">{range(j.time)}</b>
+            {badges(j)}
+          </span>
+          <span>
+            {j.route.name}
+            {transfer
+              ? " y " + transfer.next.name
+              : " directo, " + between(j.segments)}
+          </span>
+          {transfer && (
+            <small>
+              Cambio en {name(transfer.at)}
+              {group.length > 1 &&
+                ". También sirve" +
+                  (group.length > 2 ? "n " : " ") +
+                  group
+                    .slice(1)
+                    .map((g) => g.transfer!.next.name)
+                    .join(", ")}
+            </small>
+          )}
+          {withWalk && (
+            <small>
+              {j.start.station.name} → {j.end.station.name} ·{" "}
+              {Math.round(j.metres)} m a pie
+            </small>
+          )}
+          {j.service && j.service.state !== "open" && (
+            <small className="suspended">{serviceText(j.service)}</small>
+          )}
+        </span>
+        <ChevronRight size={18} />
+      </button>
+    );
+  };
+  const stop = ({ id, name: label }: Station, className = "", note = "") => (
+    <button
+      key={id}
+      id={"stop-" + id}
+      className={"stop " + className}
+      aria-pressed={active === id}
+      onClick={() => focus(id)}
+    >
+      <i />
+      <span>
+        {label}
+        {transfer?.at === id && (
+          <small className="change-label">
+            Cambia a {transfer.next.name} hacia{" "}
+            {name(transfer.next.stops.at(-1)!)}. Confirma el andén.
+          </small>
+        )}
+      </span>
+      {note && <small>{note}</small>}
+    </button>
+  );
+  // One bus of the trip, with the stops in between folded.
+  const ride = (r: Route, ids: string[]) => {
+    const middle = ids.slice(1, -1);
+    const title = (
+      <>
+        <Badge route={r} />
+        <span>
+          {r.name} hacia {name(r.stops.at(-1)!)}
+          <small>
+            {between(ids.length - 1)}
+            {!transfer && " · " + journey!.time.ride + " min en bus"}
+          </small>
+        </span>
+      </>
+    );
+    return middle.length ? (
+      <details className="ride">
+        <summary>{title}</summary>
+        {middle.map((id) => stop(stationsById.get(id)!))}
+      </details>
+    ) : (
+      <div className="ride">
+        <div>{title}</div>
+      </div>
+    );
+  };
   const walkRow = (part: "start" | "end") => {
     const item = journey?.[part];
     if (!item?.walk) return null;
@@ -359,7 +509,7 @@ function App({ data }: { data: Network }) {
           setLeg(part === leg ? undefined : part);
         }}
       >
-        <MapPin size={19} />
+        <Footprints size={18} />
         <span>
           <b>
             {part === "start"
@@ -381,66 +531,130 @@ function App({ data }: { data: Network }) {
   return (
     <>
       <main
-        className={expanded ? "expanded" : ""}
+        className={
+          (expanded ? "expanded" : "") +
+          (home && tab === "trip" && (a || b) ? " planning" : "")
+        }
         data-level={level}
-        style={{ "--cover": sheet.cover + "px" } as React.CSSProperties}
+        style={
+          {
+            "--cover": sheet.cover + "px",
+            "--hidden": sheet.hidden + "px",
+          } as React.CSSProperties
+        }
       >
         <div className="tools">
-          {home ? (
-            <div className="plan brand">
-              <img src="./conecta.svg" alt="" width="28" height="28" />
-              <span>
-                Conecta Lima
-                <small>
-                  {offline ? "Sin conexión · Datos locales" : "Metropolitano"}
-                </small>
-              </span>
-            </div>
+          {home && tab === "trip" ? (
+            a || b ? (
+              <>
+                <button
+                  className="leave"
+                  aria-label="Empezar de nuevo"
+                  onClick={() => {
+                    from("");
+                    to("");
+                    setTarget(0);
+                    list.current?.scrollTo(0, 0);
+                  }}
+                >
+                  <ArrowLeft size={22} />
+                </button>
+                <TripFields
+                  ends={[a, b]}
+                  target={target}
+                  stations={stationsById}
+                  search={(end) =>
+                    open(end ? "Buscar destino" : "Buscar origen")
+                  }
+                  clear={(end) => setEnd(end, "")}
+                  swap={() => {
+                    from(b);
+                    to(a);
+                    setTarget(b ? 1 : 0);
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <button
+                  className="pick plan"
+                  aria-label="Origen: buscar"
+                  onClick={() => open("Buscar origen")}
+                >
+                  <img
+                    src="./conecta.svg"
+                    alt="Conecta Lima"
+                    width="28"
+                    height="28"
+                  />
+                  <span>
+                    Lugar, calle o estación
+                    {offline && <small>Sin conexión · Datos locales</small>}
+                  </span>
+                  <Search size={20} />
+                </button>
+                <button
+                  className="info"
+                  aria-label="Información y ajustes"
+                  onClick={() => open("Sobre el mapa")}
+                >
+                  <Info size={20} />
+                </button>
+              </>
+            )
           ) : (
             <button className="plan" onClick={() => history.back()}>
-              <ArrowLeft size={21} />
+              <ArrowLeft size={22} />
               <span>
-                {tab === "trip" ? "Opciones de viaje" : "Todos los servicios"}
+                {home
+                  ? "Planificar viaje"
+                  : tab === "trip"
+                    ? "Opciones de viaje"
+                    : "Todos los servicios"}
                 {offline && <small>Sin conexión · Datos locales</small>}
               </span>
             </button>
           )}
-          <button
-            className="theme"
-            aria-label={dark ? "Modo claro" : "Modo oscuro"}
-            onClick={() => setDark(!dark)}
-          >
-            {dark ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-          <button
-            className="info"
-            aria-label="Información del mapa"
-            onClick={() => open("Sobre el mapa")}
-          >
-            <Info size={20} />
-          </button>
         </div>
+        {home && tab === "trip" && !a && !b && (
+          <div className="chips" inert={expanded}>
+            <button
+              aria-pressed={!!here}
+              disabled={locating}
+              onClick={showNear}
+            >
+              <LocateFixed size={17} />
+              Cerca de mí
+              {here && <X size={15} />}
+            </button>
+            <button onClick={openServices}>
+              <BusFront size={17} />
+              Servicios
+            </button>
+          </div>
+        )}
         <div inert={expanded} className="mapFrame">
           <MapView
             network={
-              home
+              home && !preview
                 ? {
                     lines,
                     ends: [a, b],
-                    target,
                     major: lanes.flatMap((r) => [r.stops[0], r.stops.at(-1)!]),
-                    pick: tapStation,
+                    pick: pickStation,
+                    here: here?.position,
+                    near,
                   }
                 : undefined
             }
-            journey={home ? undefined : journey}
+            journey={home ? preview?.journey : journey}
             leg={home ? undefined : leg}
-            points={home ? stations : visible}
-            line={home ? none : line}
+            points={home ? (preview?.points ?? stations) : visible}
+            line={home ? (preview?.line ?? none) : line}
             active={active}
             accessIndex={accessIndex}
             nextAccess={setAccessIndex}
-            select={focus}
+            select={home ? ignore : focus}
             pilot={pilot}
             consulted={dateText(route.date)}
             remote={pilot && !nearDevice && (home || !located)}
@@ -463,71 +677,59 @@ function App({ data }: { data: Network }) {
           </button>
           <div
             className="summary"
-            {...sheet.summary(() => {
-              if (!home && !trip.length && variants.length === 2)
-                choose(variants.find((r) => r !== route)!);
-            })}
+            {...sheet.summary(
+              () => {
+                if (!home && !trip.length && variants.length === 2)
+                  choose(variants.find((r) => r !== route)!);
+              },
+              () => sheet.mobile && expand(!expanded),
+            )}
           >
             {home ? (
-              tab === "trip" ? (
-                <TripFields
-                  ends={[a, b]}
-                  target={target}
-                  stations={stationsById}
-                  search={(end) =>
-                    open(end ? "Buscar destino" : "Buscar origen")
-                  }
-                  clear={(end) => setEnd(end, "")}
-                  swap={() => {
-                    from(b);
-                    to(a);
-                    setTarget(b ? 1 : 0);
-                  }}
-                />
-              ) : (
-                <div className="destination heading">
-                  <strong>Servicios</strong>
-                  <span className="origin">
-                    {services.length} servicios · {running || "ninguno"}{" "}
-                    {running > 1 ? "operan" : "opera"} ahora
-                  </span>
-                </div>
-              )
+              <div className="heading">
+                <h1>
+                  {tab === "services"
+                    ? "Servicios"
+                    : a && b
+                      ? "Opciones de viaje"
+                      : target
+                        ? "¿A dónde vas?"
+                        : "¿De dónde sales?"}
+                </h1>
+                <small role="status">
+                  {tab === "services"
+                    ? services.length +
+                      " servicios · " +
+                      (running || "ninguno") +
+                      (running > 1 ? " operan" : " opera") +
+                      " ahora"
+                    : a && b
+                      ? "Tiempos estimados, con 5–15 min de espera por bus"
+                      : locating
+                        ? "Buscando tu ubicación…"
+                        : problem || "Elige una estación en la lista o el mapa"}
+                </small>
+              </div>
             ) : (
               <>
-                <button
-                  className="picker"
-                  aria-label={
-                    (journey
-                      ? "Cambiar viaje, actual "
-                      : "Cambiar servicio, actual ") + route.name
-                  }
-                  onClick={() => history.back()}
-                >
-                  <span className="destination" key={route.id + end}>
-                    <span className="service">
-                      {transfer
-                        ? code(route) + " → " + code(transfer.next)
-                        : pilot
-                          ? route.name
-                          : route.name + " · Datos ficticios"}{" "}
-                      <ChevronDown size={16} />
-                    </span>
-                    <strong>{name(end)}</strong>
-                    <span className="origin">
-                      {journey
-                        ? "≈ " + range(journey.time) + " · "
-                        : "Desde " + name(start) + " · "}
-                      {transfer
-                        ? "Cambio en " + name(transfer.at)
-                        : trip.length
-                          ? "Bus a " + name(route.stops.at(-1)!)
-                          : route.north
-                            ? "Hacia el norte"
-                            : "Hacia el sur"}
+                <div className="destination" key={route.id + end}>
+                  <span className="service">
+                    {journey ? badges(journey) : <Badge route={route} />}
+                    <span>
+                      {route.name}
+                      {transfer && " y " + transfer.next.name}
+                      {!pilot && " · Datos ficticios"}
                     </span>
                   </span>
-                </button>
+                  <strong>{journey ? range(journey.time) : name(end)}</strong>
+                  <span className="origin">
+                    {journey
+                      ? name(start) + " → " + name(end)
+                      : "Desde " +
+                        name(start) +
+                        (route.north ? " · Hacia el norte" : " · Hacia el sur")}
+                  </span>
+                </div>
                 <div className="ends">
                   {trip.length ? (
                     <button className="full" onClick={() => choose(route)}>
@@ -542,7 +744,7 @@ function App({ data }: { data: Network }) {
                           : open("Elegir recorrido")
                       }
                     >
-                      <ArrowLeftRight size={19} />
+                      <ArrowUpDown size={20} />
                     </button>
                   ) : (
                     <small>Sentido único</small>
@@ -553,33 +755,7 @@ function App({ data }: { data: Network }) {
           </div>
 
           <div className="tabs" inert={sheet.mobile && level === 0}>
-            {home ? (
-              <>
-                <button
-                  aria-pressed={tab === "trip"}
-                  onClick={() => {
-                    setTab("trip");
-                    list.current?.scrollTo(0, 0);
-                    // Without both ends the map is the way forward.
-                    expand(!!a && !!b && (tab !== "trip" || !expanded));
-                  }}
-                >
-                  <RouteIcon size={18} />
-                  {a && b ? "Opciones" : "Viajar"}
-                </button>
-                <button
-                  aria-pressed={tab === "services"}
-                  onClick={() => {
-                    setTab("services");
-                    list.current?.scrollTo(0, 0);
-                    expand(true);
-                  }}
-                >
-                  <BookOpen size={18} />
-                  Servicios
-                </button>
-              </>
-            ) : (
+            {!home && (
               <>
                 <button
                   aria-pressed={!schedule}
@@ -588,11 +764,7 @@ function App({ data }: { data: Network }) {
                     expand(true);
                   }}
                 >
-                  <ListOrdered size={19} />
-                  {journey &&
-                  (transfer || journey.start.walk || journey.end.walk)
-                    ? "Itinerario"
-                    : visible.length + " paradas"}
+                  {journey ? "Itinerario" : visible.length + " paradas"}
                 </button>
                 <button
                   aria-pressed={schedule}
@@ -601,14 +773,17 @@ function App({ data }: { data: Network }) {
                     expand(true);
                   }}
                 >
-                  <Clock3 size={18} />
                   Horarios
                 </button>
               </>
             )}
           </div>
 
-          <div className="content" ref={list} inert={sheet.mobile && !expanded}>
+          <div
+            className="content"
+            ref={list}
+            inert={sheet.mobile && !expanded && !(home && level)}
+          >
             {home && tab === "services" ? (
               <Library
                 data={data}
@@ -619,22 +794,18 @@ function App({ data }: { data: Network }) {
             ) : home ? (
               <div className="options">
                 {!a || !b ? (
-                  <>
-                    <p>
-                      <b>Toca dos estaciones en el mapa:</b> primero de dónde
-                      sales y luego a dónde vas.
-                    </p>
-                    <p>
-                      También puedes tocar los campos de arriba para buscar un
-                      lugar o una calle, o usar tu ubicación. Así se incluye la
-                      caminata.
-                    </p>
-                  </>
+                  <StationList
+                    rows={rows}
+                    origin={a}
+                    here={target ? undefined : here}
+                    near={near}
+                    pick={pickStation}
+                  />
                 ) : (
                   <>
                     <div className="departure">
                       <label>
-                        Salida · hora de Lima
+                        <span>Salida</span>
                         <input
                           type="datetime-local"
                           value={departure.date + "T" + departure.time}
@@ -682,32 +853,29 @@ function App({ data }: { data: Network }) {
                       <p>Elige un origen y un destino distintos.</p>
                     ) : best.length || rest.length ? (
                       <>
-                        <p>
+                        {!best.length && (
+                          <h3>Ningún servicio publica horario a esa hora</h3>
+                        )}
+                        {[...groups.best, ...spare].map(option)}
+                        {more.length > 0 && (
+                          <details className="more">
+                            <summary>
+                              {more.length === 1
+                                ? "Ver 1 opción más"
+                                : "Ver " + more.length + " opciones más"}
+                            </summary>
+                            {more.map(option)}
+                          </details>
+                        )}
+                        <p className="hint">
                           {!covers(departure.date) &&
                             "Horario publicado, consultado el " +
                               consulted +
                               ". Puede haber cambiado para el " +
                               weekdayText(departure.date).toLowerCase() +
                               ". "}
-                          Incluye 5–15 min de espera por bus. Horarios por
-                          confirmar.
+                          Hora de Lima. Confirma los horarios antes de viajar.
                         </p>
-                        <h3>
-                          {best.length
-                            ? "Mejores opciones"
-                            : "Ningún servicio publica horario a esa hora"}
-                        </h3>
-                        {best.map((result) => row(result.route, result))}
-                        {rest.length > 0 && (
-                          <details className="more">
-                            <summary>
-                              {rest.length === 1
-                                ? "Ver 1 opción más"
-                                : "Ver " + rest.length + " opciones más"}
-                            </summary>
-                            {rest.map((result) => row(result.route, result))}
-                          </details>
-                        )}
                       </>
                     ) : (
                       <p>
@@ -793,6 +961,68 @@ function App({ data }: { data: Network }) {
               </div>
             ) : (
               <>
+                {walkRow("start")}
+                {journey ? (
+                  <>
+                    {stop(visible[0], "first", "Sube")}
+                    {ride(
+                      route,
+                      transfer
+                        ? journey.stops.slice(
+                            0,
+                            journey.stops.indexOf(transfer.at) + 1,
+                          )
+                        : journey.stops,
+                    )}
+                    {transfer && (
+                      <>
+                        {stop(stationsById.get(transfer.at)!, "change")}
+                        {others.length > 1 && (
+                          <div className="others">
+                            <small>Desde aquí también sirven</small>
+                            {others
+                              .filter((j) => j.transfer!.next !== transfer.next)
+                              .map((j) => (
+                                <button
+                                  key={j.transfer!.next.id}
+                                  aria-label={
+                                    "Cambiar a " + j.transfer!.next.name
+                                  }
+                                  onClick={() => choose(j.route, j, others)}
+                                >
+                                  <Badge route={j.transfer!.next} />
+                                </button>
+                              ))}
+                          </div>
+                        )}
+                        {ride(
+                          transfer.next,
+                          journey.stops.slice(
+                            journey.stops.indexOf(transfer.at),
+                          ),
+                        )}
+                      </>
+                    )}
+                    {stop(visible.at(-1)!, "last", "Baja")}
+                  </>
+                ) : (
+                  visible.map((s, i) =>
+                    stop(
+                      s,
+                      i === 0
+                        ? "first"
+                        : i === visible.length - 1
+                          ? "last"
+                          : "",
+                      i === 0
+                        ? "Inicio"
+                        : i === visible.length - 1
+                          ? "Destino"
+                          : "",
+                    ),
+                  )
+                )}
+                {walkRow("end")}
                 {journey && (
                   <details className="estimate">
                     <summary>Tiempo estimado · {range(journey.time)}</summary>
@@ -819,50 +1049,6 @@ function App({ data }: { data: Network }) {
                     </p>
                   </details>
                 )}
-                {walkRow("start")}
-                {journey && (
-                  <p className="ride-label">
-                    {route.name} hacia {name(route.stops.at(-1)!)} ·{" "}
-                    {transfer
-                      ? "baja en " + name(transfer.at)
-                      : visible.length + " paradas"}
-                  </p>
-                )}
-                {visible.map(({ id, name }, i) => (
-                  <button
-                    key={id}
-                    id={"stop-" + id}
-                    className={
-                      "stop " +
-                      (i === 0
-                        ? "first"
-                        : i === visible.length - 1
-                          ? "last"
-                          : "")
-                    }
-                    aria-pressed={active === id}
-                    onClick={() => focus(id)}
-                  >
-                    <i />
-                    <span>
-                      {name}
-                      {transfer?.at === id && (
-                        <small className="change-label">
-                          Cambia a {transfer.next.name} hacia{" "}
-                          {stationsById.get(transfer.next.stops.at(-1)!)!.name}.
-                          Confirma el andén.
-                        </small>
-                      )}
-                    </span>
-                    {i === 0 ? (
-                      <small>{journey ? "Sube" : "Inicio"}</small>
-                    ) : i === visible.length - 1 ? (
-                      <small>{journey ? "Baja" : "Destino"}</small>
-                    ) : null}
-                    <ChevronRight size={16} />
-                  </button>
-                ))}
-                {walkRow("end")}
                 {route.north && route.service === "expreso-1" && (
                   <p>
                     Embarque de Canaval y Moreyra por confirmar en relación con
@@ -871,18 +1057,15 @@ function App({ data }: { data: Network }) {
                 )}
               </>
             )}
+            {(!home || (a && b)) && (
+              <button className="note" onClick={() => open("Sobre el mapa")}>
+                {pilot
+                  ? "Recorrido aproximado · Datos de la ATU"
+                  : "Prototipo con datos ficticios"}
+                <Info size={15} />
+              </button>
+            )}
           </div>
-          <button
-            className="note"
-            inert={sheet.mobile && !expanded}
-            onClick={() => open("Sobre el mapa")}
-          >
-            <Info size={16} />
-            {pilot
-              ? "Recorrido aproximado · Datos de la ATU"
-              : "Prototipo con datos ficticios"}
-            <ChevronRight size={15} />
-          </button>
           <button className="back" onClick={() => expand(false)}>
             <MapIcon size={17} />
             Volver al mapa
@@ -929,7 +1112,6 @@ function App({ data }: { data: Network }) {
           {(modal === "Buscar origen" || modal === "Buscar destino") && (
             <PlaceSearch
               stations={stations}
-              cancel={() => open("")}
               save={(value) => {
                 open("");
                 setEnd(modal === "Buscar origen" ? 0 : 1, value);
@@ -952,6 +1134,10 @@ function App({ data }: { data: Network }) {
           )}
           {modal === "Sobre el mapa" && (
             <>
+              <button className="row theme" onClick={() => setDark(!dark)}>
+                {dark ? <Sun size={20} /> : <Moon size={20} />}
+                <b>{dark ? "Usar modo claro" : "Usar modo oscuro"}</b>
+              </button>
               <p>
                 {pilot ? (
                   <>

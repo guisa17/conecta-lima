@@ -80,6 +80,31 @@ export function metresText(metres: number) {
     : (metres / 1000).toFixed(1).replace(".", ",") + " km";
 }
 
+const problems: Record<number, string> = {
+  1: "No diste permiso para usar tu ubicación. Puedes activarlo en los ajustes del navegador o buscar un lugar.",
+  2: "El celular no pudo obtener tu ubicación. Busca un lugar o elige una estación.",
+  3: "La ubicación tardó demasiado. Inténtalo de nuevo o busca un lugar.",
+};
+// Asked only on tap. The position stays in memory until the page closes.
+// Rejects with a message for the passenger.
+export function locate() {
+  return new Promise<Spot>((resolve, reject) => {
+    if (!navigator.geolocation) return reject(problems[2]);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) =>
+        resolve({
+          position: [coords.longitude, coords.latitude],
+          label:
+            "Mi ubicación (±" + metresText(Math.ceil(coords.accuracy)) + ")",
+          tolerance: SPOT_TOLERANCE,
+          device: true,
+        }),
+      ({ code }) => reject(problems[code] ?? problems[2]),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  });
+}
+
 let loading: Promise<Place[]> | undefined;
 export function loadPlaces() {
   loading ??= fetch("places.json")

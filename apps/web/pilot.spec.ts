@@ -22,10 +22,11 @@ async function pick(page: Page, end: 0 | 1, id: string) {
 const services = (page: Page) =>
   page.getByRole("button", { name: "Servicios", exact: true });
 async function openService(page: Page, name: string) {
-  await services(page).click();
+  await page.locator(".library, .chips").first().waitFor();
+  if (!(await page.locator(".library").count())) await services(page).click();
   await page.getByLabel("Buscar servicio o estación").fill(name);
   await page.locator(".library .row").first().click();
-  await expect(page.locator(".picker")).toBeVisible();
+  await expect(page.locator(".destination")).toBeVisible();
 }
 for (const width of [320, 390, 1366]) {
   test("station explorer at " + width, async ({ browser }) => {
@@ -45,8 +46,8 @@ for (const width of [320, 390, 1366]) {
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
     // Nothing is chosen for the passenger.
-    await expect(page.locator(".trip")).toBeVisible();
-    await expect(page.locator(".picker")).toHaveCount(0);
+    await expect(page.locator("h1")).toHaveText("¿De dónde sales?");
+    await expect(page.locator(".destination")).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
@@ -62,7 +63,7 @@ for (const width of [320, 390, 1366]) {
       await expect(page.locator(".hours")).toBeVisible();
       if (width < 760) await button("Volver al mapa").click();
       await button("Todos los servicios").click();
-      await button("Viajar").click();
+      await button("Planificar viaje").click();
       await pick(page, 0, "demo-south");
       await pick(page, 1, "demo-north");
       await expect(page.locator(".options .row")).toHaveCount(2);
@@ -115,7 +116,7 @@ for (const width of [320, 390, 1366]) {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
     await button("Todos los servicios").click();
-    await button("Viajar").click();
+    await button("Planificar viaje").click();
     await pick(page, 0, "matellini");
     await pick(page, 1, "balta");
     await showAll(page);
@@ -125,7 +126,7 @@ for (const width of [320, 390, 1366]) {
       .first()
       .click();
     await expect(page.locator(".stop")).toHaveCount(4);
-    if (width < 760) await button("4 paradas").click();
+    if (width < 760) await button("Itinerario").click();
     await page.locator(".stop").first().click();
     await expect(page.locator(".selection")).toContainText("Matellini");
     await button("Ver todo").click();
@@ -174,7 +175,9 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
   const handle = page.locator(".handle");
   const main = page.locator("main");
   await expect(handle).toBeVisible();
+  await page.locator(".info").tap();
   await page.locator(".theme").tap();
+  await page.getByRole("button", { name: "Cerrar" }).tap();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const drag = async (distance: number) => {
     const box = (await handle.boundingBox())!;
@@ -184,13 +187,13 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
     await page.mouse.move(190, y + distance, { steps: 8 });
     await page.mouse.up();
   };
-  await drag(62);
+  await drag(220);
   await expect(main).toHaveAttribute("data-level", "0");
   await handle.tap();
   await expect(main).toHaveAttribute("data-level", "1");
   await drag(-475);
   await expect(main).toHaveAttribute("data-level", "2");
-  await expect(page.locator(".options")).toBeInViewport();
+  await expect(page.locator(".station").first()).toBeInViewport();
   await page.getByRole("button", { name: "Volver al mapa" }).tap();
   await expect(main).toHaveAttribute("data-level", "1");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -199,7 +202,7 @@ test("sheet levels, theme and offline reload", async ({ browser }) => {
   await page.reload();
   await expect(page.locator(".plan")).toContainText("Sin conexión");
   await expect(page.locator(".marker").first()).toBeAttached();
-  await page.getByRole("button", { name: "Destino: buscar" }).tap();
+  await page.getByRole("button", { name: "Origen: buscar" }).tap();
   // "Museo" matches places in both datasets and no station.
   await page.getByLabel("Buscar lugar, calle o estación").fill("museo");
   await expect(page.locator("dialog .row").first()).toContainText("Museo");
@@ -290,8 +293,10 @@ test("the entire service header supports touch drag, swipe and tap", async ({
     await expect(page.locator(".destination strong")).toHaveText("Central");
     await expect(main).toHaveAttribute("data-level", "1");
   }
-  // A tap on the header returns to the list.
+  // A tap on the header opens the details, and the button leaves.
   await page.locator(".destination strong").tap();
+  await expect(main).toHaveAttribute("data-level", "2");
+  await page.getByRole("button", { name: "Todos los servicios" }).tap();
   await expect(page.locator(".library")).toBeVisible();
   await page.close();
 });
@@ -305,7 +310,7 @@ test("one tap opens the station search once on a slow phone", async ({
     reducedMotion: "reduce",
   });
   await page.goto("./");
-  await expect(page.locator(".trip")).toBeVisible();
+  await expect(page.locator(".pick")).toBeVisible();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 8 });
   // The native click arrives after the dialog opens and must not reach it.
@@ -510,9 +515,14 @@ test("departure time filters trips and keeps the rest one tap away", async ({
   const input = page.locator(".departure input");
   const visible = page.locator(".options .row:visible");
   await expect(input).toHaveValue("2026-12-15T10:00");
-  await expect(visible).toHaveCount(1);
-  await page.locator(".more summary").click();
-  expect(await visible.count()).toBeGreaterThan(1);
+  // At most three trips compete for attention.
+  const shown = await visible.count();
+  expect(shown).toBeGreaterThan(0);
+  expect(shown).toBeLessThan(4);
+  if (await page.locator(".more").count()) {
+    await page.locator(".more summary").click();
+    expect(await visible.count()).toBeGreaterThan(shown);
+  }
   await input.fill(pilot ? "2027-01-04T04:30" : "2026-12-15T06:30");
   await expect(visible.first()).toContainText("empieza a las 0");
   if (pilot) {
@@ -654,27 +664,80 @@ test("two stations tapped on the map plan a trip", async ({ browser }) => {
   const markers = page.locator(".overview .marker");
   await expect(markers).toHaveCount(stations.length);
   const hint = page.locator(".map-hint");
-  await expect(hint).toHaveText("Toca la estación de donde sales");
+  const title = page.locator("h1");
+  await expect(title).toHaveText("¿De dónde sales?");
   for (const [end, id] of ends.entries()) {
     const marker = page.getByRole("button", {
       name: "Elegir " + nameOf(id),
       exact: true,
     });
-    const field = page.locator(".pick").nth(end);
     // Crowded stations need one tap to zoom in and another one to choose.
     for (let taps = 0; taps < 3; taps++) {
       const box = (await marker.boundingBox())!;
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await page.waitForTimeout(400);
-      if ((await field.innerText()).includes(nameOf(id))) break;
+      const fields = await page.locator(".pick").allInnerTexts();
+      if (fields[end]?.includes(nameOf(id))) break;
       await expect(hint).toHaveText("Ahora toca tu estación");
     }
-    await expect(field).toHaveText(nameOf(id));
+    await expect(page.locator(".pick").nth(end)).toHaveText(nameOf(id));
   }
-  await expect(page.locator("main")).toHaveAttribute("data-level", "2");
+  // The map previews the first option while the list stays in reach.
   await expect(page.locator(".options .row").first()).toBeInViewport();
-  await page.getByRole("button", { name: "Volver al mapa" }).tap();
+  await expect(page.locator(".lines > polyline:not(.lane)")).toHaveCount(2);
+  await expect(page.locator(".tools")).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: "Borrar origen" }).tap();
-  await expect(hint).toHaveText("Toca la estación de donde sales");
+  await expect(title).toHaveText("¿De dónde sales?");
   await page.close();
+});
+
+test("nearby stations lead the list and keep the position private", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+    permissions: ["geolocation"],
+  });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(morning);
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("./");
+  const { pilot, stations } = await network(page);
+  const near = page.getByRole("button", { name: "Cerca de mí" });
+  const station = stations.find(
+    (s: any) => s.id === (pilot ? "matellini" : "demo-south"),
+  );
+  const [i] = station.walking.edges[0];
+  const [longitude, latitude] = station.walking.tree[i];
+  await context.setGeolocation({ latitude, longitude, accuracy: 20 });
+  await expect(page.locator(".station")).toHaveCount(stations.length);
+  const base = new URL(page.url()).origin;
+  await page.waitForTimeout(500);
+  const sent: string[] = [];
+  page.on("request", (request) => sent.push(request.url()));
+  await near.tap();
+  const rows = page.locator(".near .row");
+  await expect(rows.first()).toContainText("Mi ubicación");
+  await expect(rows.filter({ hasText: station.name }).first()).toContainText(
+    "min a pie",
+  );
+  await page.waitForTimeout(500);
+  expect(
+    sent.filter((url) => !/^blob:/.test(url) && !url.startsWith(base)),
+  ).toEqual([]);
+  // Far from every mapped path only straight distances are honest.
+  await near.tap();
+  await expect(rows).toHaveCount(0);
+  await context.setGeolocation({ latitude: -12.3, longitude: -76.8 });
+  await near.tap();
+  await expect(rows).toHaveCount(Math.min(4, stations.length));
+  await expect(rows.first()).toContainText("en línea recta");
+  await rows.first().tap();
+  await expect(page.locator("h1")).toHaveText("¿A dónde vas?");
+  await context.close();
 });
