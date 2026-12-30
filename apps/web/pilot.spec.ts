@@ -694,6 +694,27 @@ test("two addresses plan a walk, a bus and a walk", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("search covers Lima and names the district", async ({ page }) => {
+  await page.clock.setFixedTime(morning);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("./");
+  const { pilot } = await network(page);
+  await page.locator(".pick").first().click();
+  const input = page.getByLabel("Buscar lugar, calle o estación");
+  const [query, label, district] = pilot
+    ? ["aeropuerto", "Aeropuerto Internacional Jorge Chávez", "Callao"]
+    : ["museo", "Museo Lejano", "Distrito Lejano"];
+  await input.fill(query);
+  const row = page.locator("dialog .row").first();
+  await expect(row).toContainText(label);
+  await expect(row).toContainText(district);
+  await row.click();
+  await expect(page.locator(".pick").first()).toContainText(label);
+});
+
 test("any point of Lima works, with the long stretch apart", async ({
   page,
 }) => {

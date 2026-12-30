@@ -1,12 +1,29 @@
 import type { Station } from "./network.ts";
 import { distance, type Position } from "./walking.ts";
 
-export type Place = [label: string, detail: string, position: Position];
+export type Place = {
+  label: string;
+  detail: string;
+  district: string;
+  position: Position;
+};
+// Columns share the repeated parts, so the file is smaller to send and read.
+export type PlaceFile = {
+  labels: string;
+  details: string;
+  districts: string[];
+  district: number[];
+  lon: number[];
+  lat: number[];
+  // One digit per place: 2 for a common destination, 1 for a known place.
+  weight: string;
+};
 // A searched place or the device location. The device flag keeps its area
 // away from the remote map.
 export type Spot = {
   position: Position;
   label: string;
+  district?: string;
   device?: true;
   // Explains how an address missing from the map was placed.
   estimated?: string;
@@ -30,46 +47,162 @@ export function fold(text: string) {
     .join(" ");
 }
 
-const folded = new WeakMap<Place, [string, string]>();
-function text(place: Place) {
-  let value = folded.get(place);
-  if (!value)
-    folded.set(place, (value = [" " + fold(place[0]), " " + fold(place[1])]));
-  return value;
-}
-// Every word must start a word of the label or the detail.
-export function find(places: Place[], query: string, limit = 20) {
-  const wanted = fold(query);
-  if (!wanted) return [];
-  const words = wanted.split(" ").map((word) => " " + word);
-  const matches: { place: Place; rank: number }[] = [];
-  for (const place of places) {
-    const [label, detail] = text(place);
-    if (!words.every((word) => (label + detail).includes(word))) continue;
-    const rank = label.startsWith(" " + wanted)
-      ? 0
-      : words.every((word) => label.includes(word))
-        ? 1
-        : 2;
-    matches.push({ place, rank });
-  }
-  return matches
-    .sort(
-      (a, b) =>
-        a.rank - b.rank ||
-        a.place[0].length - b.place[0].length ||
-        a.place[0].localeCompare(b.place[0], "es"),
-    )
-    .slice(0, limit)
-    .map(({ place }) => place);
-}
-
 const kinds = new Set(
   (
     "avenida av jiron calle ca pasaje alameda paseo malecon prolongacion " +
     "carretera autopista ovalo plaza parque de del la las los el y"
   ).split(" "),
 );
+// Folds the whole list at once. Each place keeps one line and each part of its
+// text ends with a mark, so a word search runs over a single string.
+const PART = "\u0001",
+  DISTRICT = "\u0002";
+export type Index = {
+  labels: string[];
+  details: string[];
+  districts: string[];
+  file: PlaceFile;
+  text: string;
+  lines: string[];
+};
+export function createIndex(file: PlaceFile): Index {
+  const labels = file.labels.split("\n"),
+    details = file.details.split("\n");
+  const text = labels
+    .map(
+      (label, i) =>
+        label +
+        PART +
+        details[i].replaceAll(" · ", PART) +
+        DISTRICT +
+        file.districts[file.district[i]],
+    )
+    .join("\n")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\n\u0001\u0002]+/gu, " ")
+    .replace(/ ?([\n\u0001\u0002]) ?/g, "$1 ")
+    .replace(
+      / (jr|psje|urb)(?![\p{L}\p{N}])/gu,
+      (_, word) => " " + abbreviations[word],
+    );
+  const all = " " + text.trimStart();
+  return {
+    labels,
+    details,
+    districts: file.districts,
+    file,
+    text: all,
+    lines: all.split("\n"),
+  };
+}
+type Row = Place & { weight?: number };
+export function fromRows(rows: Row[]) {
+  const districts = [...new Set(rows.map((row) => row.district))];
+  return createIndex({
+    labels: rows.map((row) => row.label).join("\n"),
+    details: rows.map((row) => row.detail).join("\n"),
+    districts,
+    district: rows.map((row) => districts.indexOf(row.district)),
+    lon: rows.map((row) => row.position[0]),
+    lat: rows.map((row) => row.position[1]),
+    weight: rows.map((row) => row.weight ?? 0).join(""),
+  });
+}
+export const placeAt = (index: Index, i: number): Place => ({
+  label: index.labels[i],
+  detail: index.details[i],
+  district: index.districts[index.file.district[i]],
+  position: [index.file.lon[i], index.file.lat[i]],
+});
+const starts = (words: string) =>
+  words
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => " " + word);
+// Visits the lines that hold the longest word before checking the others.
+function* candidates({ text, lines }: Index, words: string[]) {
+  const key = words.reduce((a, b) => (b.length > a.length ? b : a));
+  let row = 0,
+    end = lines[0].length;
+  for (let at = text.indexOf(key); at >= 0; at = text.indexOf(key, end)) {
+    while (at > end) end += lines[++row].length + 1;
+    if (words.every((word) => lines[row].includes(word))) yield row;
+  }
+}
+// "avenida larco" also starts with "larco".
+function named(label: string, query: string) {
+  const wanted = untyped(query) || query;
+  let rest = label;
+  while (!rest.startsWith(" " + wanted)) {
+    const next = rest.indexOf(" ", 1);
+    if (next < 0 || !kinds.has(rest.slice(1, next))) return false;
+    rest = rest.slice(next);
+  }
+  return true;
+}
+// Every word must start a word of the label, the detail or the district. An
+// address needs its street and its number together.
+export function find(index: Index, query: string, limit = 20) {
+  const wanted = fold(query);
+  if (!wanted) return [];
+  const exact = address(query);
+  const words = starts(
+    exact
+      ? [untyped(exact.street), exact.block ?? exact.number, exact.near].join(
+          " ",
+        )
+      : wanted,
+  );
+  const number =
+    exact &&
+    new RegExp(
+      (exact.block === undefined
+        ? " " + exact.number
+        : " (cuadra|cdra) " + exact.block) + "[a-z]?(?![\\p{L}\\p{N}])",
+      "u",
+    );
+  const matches: { row: number; score: number }[] = [];
+  for (const row of candidates(index, words)) {
+    const line = index.lines[row];
+    const label = line.slice(0, line.indexOf(PART));
+    let score;
+    if (exact) {
+      const fits = (part: string) =>
+        number!.test(part) && onStreet(part, exact.street);
+      if (!line.split(DISTRICT)[0].split(PART).some(fits)) continue;
+      score = fits(label) ? 0 : 1;
+    } else if (words.every((word) => label.includes(word))) {
+      // A common destination goes before labels that match a little better.
+      score =
+        (label === " " + wanted ? -4 : named(label, wanted) ? 0 : 2) -
+        [0, 1, 3][Number(index.file.weight[row])];
+    } else score = 6;
+    matches.push({ row, score: score * 1000 + Math.min(999, label.length) });
+  }
+  return matches
+    .sort((a, b) => a.score - b.score || a.row - b.row)
+    .slice(0, limit)
+    .map(({ row }) => placeAt(index, row));
+}
+
+const types = new Set(
+  "avenida av jiron calle ca pasaje alameda paseo malecon carretera".split(" "),
+);
+const untyped = (text: string) =>
+  text
+    .split(" ")
+    .filter((word) => !types.has(word))
+    .join(" ");
+// Many records leave out the type of street, but another type is another street.
+function onStreet(part: string, street: string) {
+  if (starts(street).every((word) => part.includes(word))) return true;
+  return (
+    !part.split(" ").some((word) => types.has(word)) &&
+    starts(untyped(street)).every((word) => part.includes(word))
+  );
+}
 // "Av. Arequipa 2450, Lince" or "Arequipa cuadra 24".
 export function address(query: string) {
   const words = fold(query)
@@ -86,45 +219,65 @@ export function address(query: string) {
     street: street.join(" "),
     number: block ? number * 100 + 50 : number,
     block: block ? number : undefined,
+    // What follows the number usually names the district.
+    near: words.slice(at + 1).join(" "),
   };
 }
 
 type Numbered = { number: number; position: Position };
-type Street = { name: string; text: string; numbers: Numbered[] };
-const numbered = new WeakMap<Place[], Street[]>();
-function streetsOf(places: Place[]) {
-  let streets = numbered.get(places);
+type Street = {
+  name: string;
+  district: string;
+  text: string;
+  numbers: Numbered[];
+};
+const numbered = new WeakMap<Index, Street[]>();
+// Numbers of a street name count only within their district.
+function streetsOf(index: Index) {
+  let streets = numbered.get(index);
   if (!streets) {
     const found = new Map<string, Street>();
-    for (const [label, detail, position] of places)
+    index.labels.forEach((label, i) => {
+      const detail = index.details[i];
+      if (!/\d/.test(label) && !/\d/.test(detail)) return;
       for (const part of [label, ...detail.split(" · ")]) {
         const match = /^(.*\p{L}.*) (\d{1,5})[a-z]?$/iu.exec(part);
         if (!match) continue;
         const text = " " + fold(match[1]);
         // "Colegio No. 868" is a name, not an address.
         if (/ (no|nro|n)$/.test(text)) continue;
-        if (!found.has(text))
-          found.set(text, { name: match[1], text, numbers: [] });
-        found.get(text)!.numbers.push({ number: Number(match[2]), position });
+        const { district, position } = placeAt(index, i);
+        const key = text + DISTRICT + district;
+        if (!found.has(key))
+          found.set(key, { name: match[1], district, text, numbers: [] });
+        found.get(key)!.numbers.push({ number: Number(match[2]), position });
         break;
       }
+    });
     streets = [...found.values()];
     for (const street of streets)
       street.numbers.sort((a, b) => a.number - b.number);
-    numbered.set(places, streets);
+    numbered.set(index, streets);
   }
   return streets;
 }
 // Numbers advance about 100 per block of 100 m. Two known numbers can place
 // the ones between them when their distance agrees with that.
-export function approximate(places: Place[], query: string, limit = 3) {
+export function approximate(index: Index, query: string, limit = 3) {
   const wanted = address(query);
   if (!wanted) return [];
   const { number, block } = wanted;
-  const words = wanted.street.split(" ").map((word) => " " + word);
+  const near = starts(wanted.near);
+  const streets = streetsOf(index).filter(({ text }) =>
+    onStreet(text, wanted.street),
+  );
+  const within = (district: string) =>
+    near.every((word) => (" " + fold(district)).includes(word));
+  // Words that name no district say nothing about where the street is.
+  const known = index.districts.some(within);
   const results: { spot: Spot; span: number }[] = [];
-  for (const { name, text, numbers } of streetsOf(places)) {
-    if (!words.every((word) => text.includes(word))) continue;
+  for (const { name, district, numbers } of streets) {
+    if (known && !within(district)) continue;
     const add = (position: Position, span: number, estimated: string) =>
       results.push({
         span,
@@ -132,6 +285,7 @@ export function approximate(places: Place[], query: string, limit = 3) {
           position,
           label:
             name + " " + (block === undefined ? number : "cuadra " + block),
+          district,
           estimated,
         },
       });
@@ -213,17 +367,23 @@ export function locate() {
   });
 }
 
-let loading: Promise<Place[]> | undefined;
-export function loadPlaces() {
-  loading ??= fetch("places.json")
-    .then((res) => {
-      if (!res.ok) throw Error("Places unavailable");
-      return res.json();
-    })
-    .then((data) => data.places as Place[])
-    .catch((error) => {
-      loading = undefined;
-      throw error;
-    });
-  return loading;
+export type Answer = {
+  query: string;
+  results: Place[];
+  // Estimated addresses, or else streets without that number.
+  guesses: Spot[];
+  streets: Place[];
+};
+export function search(index: Index, query: string): Answer {
+  const results = find(index, query);
+  // An address missing from the map sits between its known neighbours.
+  const guesses = results.length ? [] : approximate(index, query);
+  const wanted = address(query);
+  const streets =
+    wanted && !results.length && !guesses.length
+      ? ([wanted.street + " " + wanted.near, wanted.street]
+          .map((text) => find(index, text, 5))
+          .find((found) => found.length) ?? [])
+      : [];
+  return { query, results, guesses, streets };
 }

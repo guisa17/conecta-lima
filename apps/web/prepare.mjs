@@ -156,12 +156,24 @@ writeFileSync(
     walking,
   }),
 );
+// One column per field is smaller and faster to read than one array per place.
+const columns = ({ districts, places }) => ({
+  districts,
+  labels: places.map(([label]) => label).join("\n"),
+  details: places.map(([, detail]) => detail).join("\n"),
+  district: places.map((row) => row[2]),
+  lon: places.map((row) => row[3]),
+  lat: places.map((row) => row[4]),
+  weight: places.map((row) => row[5] ?? 0).join(""),
+});
 writeFileSync(
   "public/places.json",
   JSON.stringify({
     attribution,
-    places: read(
-      pilot ? real + "osm/places.json" : fixtures + "places.synthetic.json",
+    ...columns(
+      read(
+        pilot ? real + "osm/places.json" : fixtures + "places.synthetic.json",
+      ),
     ),
   }),
 );

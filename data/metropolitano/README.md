@@ -5,7 +5,7 @@ These files feed the app. They are independent work, not an official ATU release
 | Folder      | Contents                                                                               | Source and date                                                                                                              | Terms                                          |
 | ----------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | [atu](atu/) | 19 services, 35 directional patterns, 44 stations, week hours                          | Facts transcribed from 28 [ATU QR service cards](https://portal.atu.gob.pe/QR/) on 2026-12-13. Consulted again on 2026-12-27 | No reuse terms found. Facts only, no originals |
-| [osm](osm/) | Station pins, access candidates, walking paths, bus lanes, street outline, place names | [OpenStreetMap](https://www.openstreetmap.org/copyright) extracts of 2026-12-13                                              | [ODbL 1.0](osm/LICENSE.md)                     |
+| [osm](osm/) | Station pins, access candidates, walking paths, bus lanes, street outline, place names | [OpenStreetMap](https://www.openstreetmap.org/copyright) extracts of 2026-12-13. Place names from 2026-12-29                 | [ODbL 1.0](osm/LICENSE.md)                     |
 
 The MIT license of this repository covers neither folder. The maintainer decided on 2026-12-27 to publish these derived data. That decision does not state that ATU grants reuse. The original cards, images and map extracts stay out of Git, and no WikiRoutes content is included.
 
@@ -28,25 +28,32 @@ If a card changed, the command stops and lists it. Transcribe it by hand, review
 
 ## OpenStreetMap files
 
-| File                   | Contents                                                                                        |
-| ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `stations.osm.geojson` | One provisional pin per station with its OSM node                                               |
-| `access-review.json`   | Manual review used to detect access points                                                      |
-| `access.json`          | 64 [access candidates](../../docs/station-access.md)                                            |
-| `walking.json`         | One [walking network](../../docs/walking.md) within 2 km of the candidates                      |
-| `busway.json`          | One [line](#bus-lanes) per pair of consecutive stops of each directional pattern                |
-| `streets.json`         | Street centerlines for the offline map as `[level, name, coordinates]`                          |
-| `places.json`          | Public places, addresses and street names for the offline search as `[label, detail, position]` |
+| File                   | Contents                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `stations.osm.geojson` | One provisional pin per station with its OSM node                                                                                    |
+| `access-review.json`   | Manual review used to detect access points                                                                                           |
+| `access.json`          | 64 [access candidates](../../docs/station-access.md)                                                                                 |
+| `walking.json`         | One [walking network](../../docs/walking.md) within 2 km of the candidates                                                           |
+| `busway.json`          | One [line](#bus-lanes) per pair of consecutive stops of each directional pattern                                                     |
+| `streets.json`         | Street centerlines for the offline map as `[level, name, coordinates]`                                                               |
+| `places.json`          | Public places, addresses and street names of Lima and Callao for the offline search as `[label, detail, district, lon, lat, weight]` |
 
-With the original extracts in ignored `data/raw/osm/`, these commands rebuild `access.json`, `walking.json`, `busway.json`, `streets.json` and `places.json` with the same content:
+With the original extracts in ignored `data/raw/osm/`, these commands rebuild `access.json`, `walking.json`, `busway.json` and `streets.json` with the same content:
 
 ```sh
 python -B scripts/station_access.py data/metropolitano/osm data/raw/osm/*.osm
 python -B -m scripts.walking data/metropolitano/osm data/raw/osm/*.osm
 python -B -m scripts.busway data/metropolitano/osm data/raw/osm/*.osm
 python -B -m scripts.streets data/metropolitano/osm data/raw/osm/*.osm
-python -B -m scripts.places data/metropolitano/osm data/raw/osm/*.osm
 ```
+
+`places.json` comes from the [Overpass API](https://overpass-api.de/), because the extracts cover only the corridor. `--download` fetches the current OpenStreetMap data, about 75 MB, into ignored `data/raw/lima/`. Without it the script reuses the last download.
+
+```sh
+python -B -m scripts.places data/metropolitano/osm data/raw/lima --download
+```
+
+House numbers are scarce outside the center. For example, Puente Piedra has about 80 and Miraflores about 2,000. Elsewhere the search finds the street, and the map marks the exact point.
 
 ### Bus lanes
 
