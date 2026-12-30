@@ -1,5 +1,9 @@
-[
-  ["Bodega Ñandú", "Calle Ficticia 123", [-77.02985, -12.12025]],
-  ["Calle Lejana 50", "", [-77.021, -12.0719]],
-  ["Museo Lejano", "", [-77.05, -12.13]]
-]
+{
+  "date": "2026-12-15",
+  "districts": ["Distrito Ficticio", "Distrito Lejano"],
+  "places": [
+    ["Bodega Ñandú", "Calle Ficticia 123", 0, -77.02985, -12.12025],
+    ["Calle Lejana 50", "", 1, -77.021, -12.0719],
+    ["Museo Lejano", "", 1, -77.05, -12.13]
+  ]
+}

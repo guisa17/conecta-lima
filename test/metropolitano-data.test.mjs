@@ -57,12 +57,20 @@ test("OpenStreetMap data covers every station inside Lima and carries its licens
   assert.match(readFileSync(new URL("osm/LICENSE.md", root), "utf8"), /ODbL/);
   const access = read("osm/access.json"),
     walking = read("osm/walking.json");
-  const places = read("osm/places.json");
-  assert.ok(places.length > 10000);
-  for (const [label, detail, [lon, lat]] of places) {
+  const { districts, places } = read("osm/places.json");
+  assert.equal(districts.length, 50);
+  assert.ok(places.length > 80000);
+  const used = new Set();
+  for (const [label, detail, district, lon, lat] of places) {
     assert.ok(label && typeof detail === "string");
-    assert.ok(lon > -77.3 && lon < -76.8 && lat > -12.4 && lat < -11.7, label);
+    assert.ok(!/\n|\d{7}/.test(label + detail), label);
+    used.add(district);
+    assert.ok(
+      lon > -77.21 && lon < -76.61 && lat > -12.53 && lat < -11.69,
+      label,
+    );
   }
+  assert.equal(used.size, districts.length);
   const located = new Map(
     pins.features.map((f) => [f.properties.stationId, f.geometry.coordinates]),
   );

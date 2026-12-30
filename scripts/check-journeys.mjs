@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { far, partial, plan } from "../apps/web/journey.ts";
-import { approximate } from "../apps/web/places.ts";
+import {
+  approximate,
+  createIndex,
+  find,
+  fold,
+  fromRows,
+  placeAt,
+  search,
+} from "../apps/web/places.ts";
 import { distance } from "../apps/web/walking.ts";
 
 // Counts are enough to spot a regression.
@@ -12,7 +20,9 @@ const read = (name) =>
     ),
   );
 const network = read("network.json");
-const { places } = read("places.json");
+const file = read("places.json");
+const index = createIndex(file);
+const places = index.labels.map((_, i) => placeAt(index, i));
 const quantile = (rows, q) =>
   rows.sort((a, b) => a - b)[Math.floor((rows.length - 1) * q)];
 const summary = (rows) =>
@@ -27,17 +37,19 @@ function pairs(rows, count) {
   let seed = 7;
   const pick = () => {
     seed = (seed * 16807) % 2147483647;
-    const [label, , position] = rows[seed % rows.length];
+    const { label, position } = rows[seed % rows.length];
     return { label, position };
   };
   return Array.from({ length: count }, () => [pick(), pick()]);
 }
 // Any spot in the city, most of them far from the corridor.
-const spots = Array.from({ length: 2000 }, (_, i) => [
-  "",
-  "",
-  [-77.15 + ((i * 0.6180339887) % 1) * 0.27, -12.22 + (i / 2000) * 0.36],
-]);
+const spots = Array.from({ length: 2000 }, (_, i) => ({
+  label: "",
+  position: [
+    -77.15 + ((i * 0.6180339887) % 1) * 0.27,
+    -12.22 + (i / 2000) * 0.36,
+  ],
+}));
 const searches = [
   ["Stations · Weekday 08:00", stations, morning],
   ["Stations · Weekday 18:00", stations, { date: "2026-12-28", time: "18:00" }],
@@ -47,7 +59,7 @@ const searches = [
   [
     "Addresses · Weekday 08:00",
     pairs(
-      places.filter(([label]) => / \d+$/.test(label)),
+      places.filter(({ label }) => / \d+$/.test(label)),
       500,
     ),
     morning,
@@ -119,15 +131,31 @@ for (const [label, ends, departure] of searches) {
 }
 
 // Hide known addresses and place them again from their neighbours.
-const numbered = places.filter(([label]) => /^\p{L}.* \d+$/u.test(label));
+const numbered = places.filter(({ label }) => /^\p{L}.* \d+$/u.test(label));
+const withNumber = places
+  .filter(({ label, detail }) => /\d/.test(label + detail))
+  .map((place) => ({ place, text: fold(place.label + " " + place.detail) }));
 const errors = [];
 let missing = 0;
 const hidden = pairs(numbered, 150).flat();
 for (const { label, position } of hidden) {
-  const rest = places.filter(
-    ([name, detail]) => name !== label && !detail.split(" · ").includes(label),
+  const { district } = numbered.find(
+    (place) => place.label === label && place.position === position,
   );
-  const [guess] = approximate(rest, label);
+  // Only places that name the street can help, so index just those.
+  const words = fold(label).split(" ").slice(0, -1);
+  const rest = withNumber
+    .filter(
+      ({ place, text }) =>
+        words.every((word) => text.includes(word)) &&
+        (place.district !== district ||
+          (place.label !== label &&
+            !place.detail.split(" · ").includes(label))),
+    )
+    .map(({ place }) => place);
+  const [guess] = rest.length
+    ? approximate(fromRows(rest), label + " " + district)
+    : [];
   if (guess) errors.push(Math.round(distance(guess.position, position)));
   else missing++;
 }
@@ -139,4 +167,24 @@ console.log(
   "· error in metres, median / p90 / max:",
   summary(errors),
 );
+console.log("  farther than 500 m:", errors.filter((m) => m > 500).length);
 if (quantile(errors, 0.5) > 50) throw Error("Address estimates got worse");
+
+// Everyday searches must stay fast and lead with the expected place.
+const expected = [
+  ["aeropuerto", "Aeropuerto Internacional Jorge Chávez"],
+  ["jockey plaza", "Jockey Plaza Shopping Center"],
+  ["plaza san miguel", "Plaza San Miguel"],
+  ["av universitaria 1801", "Avenida Universitaria 1801"],
+];
+for (const [query, label] of expected) {
+  const [first] = find(index, query);
+  if (first?.label !== label)
+    throw Error(query + " leads to " + (first?.label ?? "nothing"));
+}
+const times = ["a", "av la marina", "jr lima 455", "comas"].map((query) => {
+  const began = performance.now();
+  search(index, query);
+  return query + " " + Math.round(performance.now() - began) + " ms";
+});
+console.log("Search ·", places.length, "places ·", times.join(" · "));

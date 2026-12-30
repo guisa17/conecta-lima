@@ -310,6 +310,44 @@ test("the entire service header supports touch drag, swipe and tap", async ({
   await expect(page.locator(".library")).toBeVisible();
   await page.close();
 });
+test("a late click after a header tap opens nothing", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  await page.goto("./");
+  const { pilot } = await network(page);
+  await openService(page, pilot ? "Expreso 1" : "Demo");
+  // A slow phone sends the click once the sheet has moved under the finger.
+  await page.evaluate(async () => {
+    Element.prototype.setPointerCapture = () => {};
+    const header = document.querySelector(".destination strong")!;
+    for (const type of ["pointerdown", "pointerup"])
+      header.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          isPrimary: true,
+          pointerId: 1,
+          pointerType: "touch",
+        }),
+      );
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    document
+      .querySelector(".note")!
+      .dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+      );
+  });
+  await expect(page.locator("main")).toHaveAttribute("data-level", "2");
+  await expect(page.locator("dialog")).not.toBeVisible();
+  // The next real tap works.
+  await page.locator(".note").tap();
+  await expect(page.locator("dialog")).toBeVisible();
+  await page.close();
+});
+
 test("one tap opens the station search once on a slow phone", async ({
   browser,
 }) => {
@@ -692,6 +730,27 @@ test("two addresses plan a walk, a bus and a walk", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Marcar el punto en el mapa" }),
   ).toBeVisible();
+});
+
+test("search covers Lima and names the district", async ({ page }) => {
+  await page.clock.setFixedTime(morning);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("./");
+  const { pilot } = await network(page);
+  await page.locator(".pick").first().click();
+  const input = page.getByLabel("Buscar lugar, calle o estación");
+  const [query, label, district] = pilot
+    ? ["aeropuerto", "Aeropuerto Internacional Jorge Chávez", "Callao"]
+    : ["museo", "Museo Lejano", "Distrito Lejano"];
+  await input.fill(query);
+  const row = page.locator("dialog .row").first();
+  await expect(row).toContainText(label);
+  await expect(row).toContainText(district);
+  await row.click();
+  await expect(page.locator(".pick").first()).toContainText(label);
 });
 
 test("any point of Lima works, with the long stretch apart", async ({

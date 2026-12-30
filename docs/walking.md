@@ -29,18 +29,18 @@ Choose a date and time in Lima, or keep **Ahora**. The planner adds the walk, th
 
 Outside validity the app uses the published week, labels it as a reference and gives the consultation date. The first list keeps the options that no other option equals or beats on mean estimated time, walking and changes. The rest stays under **Ver más**.
 
-Measured on 2026-12-29 with `node scripts/check-journeys.mjs` over all 1,892 ordered station pairs and 500 fixed random pairs of places, of numbered addresses and of points anywhere in a box around the city:
+Measured on 2026-12-30 with `node scripts/check-journeys.mjs` over all 1,892 ordered station pairs and 500 fixed random pairs of places, of numbered addresses and of points anywhere in a box around the city:
 
 | Search                           | Options, median / p90 / max | Shown first |
 | -------------------------------- | --------------------------- | ----------- |
 | Between stations, weekday 08:00  | 9 / 24 / 66                 | 1 / 1 / 1   |
 | Between stations, weekday 18:00  | 9 / 24 / 66                 | 1 / 1 / 1   |
 | Between stations, Sunday 12:00   | 9 / 24 / 66                 | 1 / 1 / 1   |
-| Between places, weekday 08:00    | 10 / 26 / 51                | 1 / 2 / 4   |
-| Between addresses, weekday 08:00 | 10 / 25 / 56                | 1 / 2 / 3   |
+| Between places, weekday 08:00    | 7 / 20 / 49                 | 1 / 1 / 2   |
+| Between addresses, weekday 08:00 | 9 / 24 / 53                 | 1 / 1 / 3   |
 | Anywhere, weekday 08:00          | 5 / 17 / 42                 | 1 / 1 / 3   |
 
-Of the 500 pairs of places, 466 got a trip, one of them with a long stretch apart, and 34 were too close for a bus or shared their station. Of the 500 pairs of addresses, 421 got a trip and 79 were too close or shared their station. With the earlier network of mapped sidewalks alone, about 9% of random place pairs got a trip. Of the 500 pairs of points anywhere, 356 got a trip, 352 of them with a long stretch apart, and for 144 the Metropolitano did not help.
+Places and addresses come from all of Lima and Callao. Of the 500 pairs of places, 398 got a trip, 366 of them with a long stretch apart, and for 102 the Metropolitano did not help. Of the 500 pairs of addresses, 399 got a trip, 339 of them with a long stretch apart, and for 101 it did not help. Of the 500 pairs of points anywhere, 356 got a trip, 352 of them with a long stretch apart, and for 144 the Metropolitano did not help.
 
 Open **Tiempo estimado** to review the components. Sum distances between consecutive stop coordinates and use 25 km/h for all services, a rounded scenario based on a [historical commercial speed comparison](https://cpsv.upc.edu/ca/shared/tesis/tmbarch16presentacio_jara.pdf#page=16). This approximation can underestimate curves and cannot predict congestion. Add walking time rounded up at 75 m/min, 5–15 minutes per boarding and three minutes per change. The last two values are pilot assumptions without measured headways. The range varies only the wait. It excludes entry queues and internal access delays.
 
@@ -85,8 +85,9 @@ These checks use synthetic inputs, including one-way links, barriers, isolated p
 
 ## Search and device location
 
-- The search runs on the phone over station names and 16,241 OpenStreetMap records: public places, full addresses and named streets. It ignores accents, case and word order. The service worker keeps the list for offline use.
-- A street has one entry for each station it passes. A place outline uses its known vertex closest to the walking network.
-- A missing house number is placed between two known numbers of the same street, up to 300 numbers away on each side, if their distance agrees with about 100 numbers per 100 m. Otherwise it takes a neighbour within 60 numbers. The app labels the result as approximate and names the numbers used. It also accepts blocks, such as "Arequipa cuadra 24".
-- The same script hides 300 known addresses and places them again. On 2026-12-29 the median error was 18 m, with 62 m at the 90th percentile and 40 addresses without an estimate. Then the app offers the street or the map instead. Streets that share a name across districts can be off by kilometres, so each result shows its closest station.
+- The search runs on the phone over station names and 91,369 OpenStreetMap records of Lima and Callao: public places, full addresses and named streets. It ignores accents, case and word order, and each result names its district. The list takes about 1.1 MB to download. The service worker keeps it for offline use.
+- A separate thread reads the list and searches it, so typing never waits. An address needs its street and number in the same record. Airports, malls, hospitals, universities and stations go before similar names.
+- A street has one entry per district, or one for each station it passes there. A place outline uses its vertex closest to the walking network, or its middle when it is far from it. An airport uses its open terminal.
+- A missing house number is placed between two known numbers of the same street and district, up to 300 numbers away on each side, if their distance agrees with about 100 numbers per 100 m. Otherwise it takes a neighbour within 60 numbers. The app labels the result as approximate and names the numbers used. It also accepts blocks, such as "Arequipa cuadra 24".
+- The same script hides 300 known addresses and places them again. On 2026-12-30, with the district in the query, the median error was 19 m, with 89 m at the 90th percentile. Ten were more than 500 m off and 86 had no estimate. Then the app offers the street or the map instead. Without the district, streets that share a name can be kilometres apart, so each result shows its district and closest station.
 - **Usar mi ubicación** asks for the position once per tap. The app keeps it in memory only. While a trip starts or ends there, the map uses the local street outline and requests nothing from the remote map, because those requests would reveal the area.

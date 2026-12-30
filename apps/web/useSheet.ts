@@ -143,12 +143,13 @@ export function useSheet(
     drag.current = null;
     if (d.axis !== "y" || !full) {
       settle(level);
-      // Chromium can suppress the first native click immediately after a flick.
-      if (!d.axis && !(e.target as Element).closest("button")) tap?.();
-      if (!d.axis && e.pointerType === "touch") {
+      if (!d.axis) {
+        // Chromium can suppress the first native click immediately after a flick.
         const button = (e.target as Element).closest("button");
-        if (button) {
-          button.click();
+        const touch = e.pointerType === "touch";
+        if (!button) tap?.();
+        else if (touch) button.click();
+        if (touch) {
           // The late native click can land on whatever this one just opened.
           const swallow = (event: MouseEvent) => {
             if (!event.detail) return;
