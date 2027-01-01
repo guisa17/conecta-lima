@@ -122,6 +122,58 @@ test("the closest station leads and another one must save time", () => {
   assert.deepEqual(found, [["near", false]]);
 });
 
+// The origin sits 100 m from "a" and 19 minutes on foot from "near".
+const walkOrWait = (week, other) => {
+  const near = { id: "near", position: [0.0135, 0] };
+  const last = { id: "last", position: [0.3, 0] };
+  const routes = [
+    { service: "x", stops: ["a", "near", "last"], week, exceptions: {} },
+  ];
+  if (other)
+    routes.push({
+      service: "y",
+      stops: ["near", "last"],
+      week: other,
+      exceptions: {},
+    });
+  const data = {
+    ...network([a, near, last], routes, [[1, 2, 3]]),
+    validity: { from: "2026-12-28", through: "2027-01-03" },
+  };
+  return (date, time) => {
+    const { best, rest } = plan(data, [0.0009, 0], "last", { date, time });
+    const row = (j) => [j.start.station.id, j.service.state];
+    return { best: best.map(row), rest: rest.map(row) };
+  };
+};
+const hours = (start, end) => ({ status: "known", windows: [{ start, end }] });
+
+test("a walk past midnight does not turn the next opening into an option", () => {
+  const day = hours("05:00", "21:00");
+  const search = walkOrWait({ mon: day, tue: day });
+  const closed = { best: [], rest: [["a", "closed"]] };
+  assert.deepEqual(search("2026-12-28", "23:30"), closed);
+  assert.deepEqual(search("2026-12-28", "23:47"), closed);
+  // The calendar of the next day may be missing.
+  assert.deepEqual(walkOrWait({ mon: day })("2026-12-28", "23:47"), closed);
+  // A service that runs after midnight still counts.
+  const night = walkOrWait({ mon: day }, { tue: hours("00:00", "04:00") });
+  assert.deepEqual(night("2026-12-28", "23:47").best, [["near", "open"]]);
+});
+
+test("waiting for the first bus does not pay for a longer walk", () => {
+  const week = { mon: hours("05:00", "21:00") };
+  const search = walkOrWait(week);
+  for (const time of ["04:30", "04:45", "04:55"])
+    assert.deepEqual(search("2026-12-28", time), {
+      best: [["a", "later"]],
+      rest: [],
+    });
+  // Another service that starts an hour earlier is worth the walk.
+  const early = walkOrWait(week, { mon: hours("04:00", "21:00") });
+  assert.deepEqual(early("2026-12-28", "03:50").best[0], ["near", "open"]);
+});
+
 test("a trip that walks as far as the whole way is not offered", () => {
   const near = { id: "near", position: [0.002, 0] };
   const { best, rest } = plan(
