@@ -8,7 +8,7 @@ Open **Itinerario** and select either walk for a closer view. The walk out follo
 
 ## Closest station
 
-The best trip between the closest station at each end leads the list. A trip from another station appears only if it saves at least three minutes, or if the closest one has no open service. Trips that walk as far as the straight distance between both ends are dropped. If none remains within 2 km, the app suggests walking.
+The best trip between the closest station at each end leads the list. A trip from another station appears only if it saves at least three minutes, or if the closest one has no service left that day or no published hours. Before the first bus, a walk that only fills the wait does not count as time saved. Trips that walk as far as the straight distance between both ends are dropped. If none remains within 2 km, the app suggests walking.
 
 A point without a mapped walk keeps the closest station in a straight line. The app shows that distance, says that the total excludes that part and never turns it into minutes. Beyond 1.5 km it also says that the stretch is too long to walk and counts the departure time from the station, because the app has no data on taxis or other buses. If reaching and leaving the stations adds up to at least the straight distance between both ends, the app says that the Metropolitano does not help. More than 45 km from every station it treats the point as outside Lima and offers the three closest stations.
 
@@ -18,7 +18,7 @@ A point without a mapped walk keeps the closest station in a straight line. The 
 
 ## Departure time and shown options
 
-Choose a date and time in Lima, or keep **Ahora**. The planner adds the walk, then checks whether the published window is open at that moment. For the second bus it also adds the longest estimated wait, the ride and the change, so a connection near closing time is not offered. After midnight it uses the next day's calendar. The contract splits night services at midnight, so Lechucero works across both days.
+Choose a date and time in Lima, or keep **Ahora**. The planner adds the walk, then checks whether the published window is open at that moment. For the second bus it also adds the longest estimated wait, the ride and the change, so a connection near closing time is not offered. After midnight it uses the next day's calendar. If the walk itself crosses midnight, only a service that runs at that moment counts, not the next morning's opening. The contract splits night services at midnight, so Lechucero works across both days.
 
 | Result     | Meaning                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------- |

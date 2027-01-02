@@ -94,8 +94,10 @@ const reach = (leg: Leg) => leg.walk?.metres ?? leg.straight ?? 0;
 export const onFoot = (j: Journey) =>
   [j.start, j.end].reduce((sum, leg) => sum + (far(leg) ? 0 : reach(leg)), 0);
 export const partial = (j: Journey) => unmapped(j.start) || unmapped(j.end);
-const midpoint = (j: Journey) =>
-  (j.time.low + j.time.high) / 2 + (j.delay ?? 0);
+const moving = (j: Journey) => (j.time.low + j.time.high) / 2;
+const midpoint = (j: Journey) => moving(j) + (j.delay ?? 0);
+// Minutes until the passenger is at the station and the service runs.
+const ready = (j: Journey) => walkingMinutes(j.start) + (j.delay ?? 0);
 const state = (j: Journey) => order[j.service?.state ?? "open"];
 function compare(a: Journey, b: Journey) {
   return (
@@ -171,7 +173,15 @@ export function plan(
   function check(route: Route, after: number) {
     if (!departure) return {};
     const board = shift(departure, after);
-    const service = serviceAt(route, data.validity, board);
+    let service = serviceAt(route, data.validity, board);
+    // Walking past midnight is not a way to reach the next opening. Unless the
+    // service runs by then, that night is over, as at the closest station.
+    if (board.date !== departure.date && service.state !== "open") {
+      const night = { date: departure.date, time: "23:59" };
+      service = serviceAt(route, data.validity, night);
+      if (service.state === "open")
+        service = { state: "closed", covered: service.covered };
+    }
     return {
       service,
       delay: service.from ? minutes(service.from) - minutes(board.time) : 0,
@@ -277,13 +287,18 @@ export function plan(
   const [reference] = [...options, ...transfers]
     .filter((j) => closest(j) && sensible(j))
     .sort(compare);
+  const runs = (j: Journey) => state(j) <= order.later;
+  // A walk that only fills the wait for the first bus saves nothing, so the
+  // wait counts only when the other service starts earlier.
+  const worth = (j: Journey, than: Journey) =>
+    midpoint(j) <= midpoint(than) - WORTH &&
+    (ready(j) < ready(than) || moving(j) <= moving(than) - WORTH);
   const keep = (j: Journey) =>
     sensible(j) &&
     (closest(j) ||
       !reference ||
-      state(j) < state(reference) ||
-      (state(j) === state(reference) &&
-        midpoint(j) <= midpoint(reference) - WORTH));
+      (state(j) < state(reference) && !runs(reference)) ||
+      (state(j) <= state(reference) && worth(j, reference)));
   const kept = options.filter(keep).sort(compare),
     changes = transfers.filter(keep).sort(compare);
   const { best, rest } = undominated([...kept, ...changes]);
