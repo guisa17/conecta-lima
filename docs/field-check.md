@@ -49,7 +49,14 @@ Compare the signs in the station with the hours in the app, consulted on 2026-12
 - [ ] Does the sign give a start or end date, or special hours for holidays?
 - [ ] Do the hours mean the first and last bus at the terminal or at this station?
 
-## 4. After this segment
+## 4. Ride time and frequency
+
+The app estimates both from assumptions, explained in the [travel estimates](walking.md#one-transfer-and-travel-estimates). A manual look at another trip planner on 2027-01-02 raised two doubts. Its figures are not evidence, so none are recorded here.
+
+- [ ] How much longer does Regular C take than Expreso 1 from Matellini to Balta? The app gives both 11 minutes on the bus, although Regular C makes three more stops. Note when each bus leaves and arrives.
+- [ ] How often does Lechucero leave Matellini? The app assumes a wait of 5–15 minutes for every service, which may be too short at night. A sign or an answer from ATU is enough, so nobody has to wait there at that hour.
+
+## 5. After this segment
 
 - [ ] Expreso 9 from UNI to Benavides. Its card prints the hours of the opposite direction, so the app shows none.
 - [ ] Canaval y Moreyra northbound. Confirm the boarding point in relation to Andrés Reyes.
